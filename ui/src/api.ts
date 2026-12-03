@@ -427,6 +427,10 @@ export const api = {
   dbmlIncludePath: (written: string, base: string) => invoke<string>("dbml_include_path", { written, base }),
   /** Abre um link (http, https ou mailto) no navegador do sistema. */
   openUrl: (url: string) => invoke<void>("open_url", { url }),
+  /** Põe o arquivo da aba na área de transferência como arquivo (colar no Explorer). Só no Windows. */
+  copyFile: (id: string) => invoke<void>("copy_file", { id }),
+  /** Abre a pasta do arquivo da aba no gerenciador de arquivos, com ele selecionado. */
+  revealFile: (id: string) => invoke<void>("reveal_file", { id }),
   exportFile: (path: string, bytes: number[]) => invoke<void>("export_file", { path, bytes }),
   /**
    * Grava o arquivo da aba. Sem `force`, o erro que começa por `conflito:` diz que o arquivo mudou

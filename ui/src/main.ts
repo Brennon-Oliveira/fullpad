@@ -3378,7 +3378,40 @@ function tearEnd(id: string, p: TearPoint, cancelled: boolean) {
   });
 }
 
-/** Menu de contexto da aba: dividir, mover para outra janela, fechar. */
+/** Este é o Windows? ("Copiar arquivo" usa o CF_HDROP do Windows; fora dele o item fica desabilitado.) */
+const IS_WINDOWS = navigator.userAgent.includes("Windows");
+
+/** Nome do arquivo de um caminho (aceita `\` e `/`). */
+const fileNameOf = (p: string) => p.split(/[\\/]/).filter(Boolean).pop() ?? p;
+
+/** Copia um texto (caminho ou nome do arquivo) e avisa na faixa do painel. */
+function copyTabText(tab: TabState, text: string, note: string) {
+  navigator.clipboard.writeText(text).then(
+    () => flashDiskInfo(tab, note),
+    () => void message("Não foi possível copiar para a área de transferência.", { title: "Copiar", kind: "error" }),
+  );
+}
+
+/** "Copiar arquivo": o arquivo vai à área de transferência como um Ctrl+C no Explorer. */
+async function copyTabFile(tab: TabState) {
+  try {
+    await api.copyFile(tab.id);
+    flashDiskInfo(tab, "Arquivo copiado");
+  } catch (e) {
+    await message(String(e), { title: "Copiar arquivo", kind: "error" });
+  }
+}
+
+/** "Mostrar no Explorer": abre a pasta do arquivo com ele já selecionado. */
+async function revealTabFile(tab: TabState) {
+  try {
+    await api.revealFile(tab.id);
+  } catch (e) {
+    await message(String(e), { title: "Mostrar no Explorer", kind: "error" });
+  }
+}
+
+/** Menu de contexto da aba: copiar o arquivo/caminho/nome, dividir, mover para outra janela, fechar. */
 async function openTabMenu(tab: TabState, anchor: HTMLElement) {
   const others = (await api.listWindows()).filter((w) => w.label !== winLabel);
   const g = groups.get(tab.group)!;
@@ -3388,6 +3421,17 @@ async function openTabMenu(tab: TabState, anchor: HTMLElement) {
     ...(effectiveLang(tab) === "markdown"
       ? [exportItem({ exportHtml: asTab(menuActions.exportHtml), exportPdf: asTab(menuActions.exportPdf), copyHtml: asTab(menuActions.copyHtml) }, true), "sep" as const]
       : []),
+    {
+      label: "Copiar",
+      disabled: !tab.path,
+      submenu: [
+        { label: "Copiar caminho", action: () => copyTabText(tab, tab.path!, "Caminho copiado") },
+        { label: "Copiar arquivo", disabled: !IS_WINDOWS, action: () => void copyTabFile(tab) },
+        { label: "Copiar nome", action: () => copyTabText(tab, fileNameOf(tab.path!), "Nome copiado") },
+      ],
+    },
+    { label: "Mostrar no Explorer", disabled: !tab.path, action: () => void revealTabFile(tab) },
+    "sep",
     split("Dividir à direita", "right"),
     split("Dividir abaixo", "bottom"),
     split("Dividir à esquerda", "left"),

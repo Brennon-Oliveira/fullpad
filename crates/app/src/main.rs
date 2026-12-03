@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod clipfile;
 mod largefile;
 
 use fullpad_core::dbmlx;
@@ -1651,6 +1652,37 @@ fn open_url(app: AppHandle, url: String) -> Result<(), String> {
     app.opener().open_url(url, None::<&str>).map_err(err)
 }
 
+/// O caminho do arquivo de uma aba, resolvido pelo id na sessão (o caminho nunca vem da UI),
+/// conferindo que o arquivo existe.
+fn tab_file_path(state: &AppState, id: &str) -> Result<PathBuf, String> {
+    let id = parse_id(id)?;
+    let _g = state.session_lock.lock().unwrap();
+    let session = state.store.load_session().map_err(err)?;
+    let tab = session.tabs.iter().find(|t| t.id == id).ok_or("aba não encontrada")?;
+    let path = tab.path.clone().ok_or("a aba não está ligada a um arquivo")?;
+    if !path.is_file() {
+        return Err(format!("arquivo não encontrado: {}", path.display()));
+    }
+    Ok(path)
+}
+
+/// "Copiar arquivo" do menu da aba: põe o arquivo na área de transferência como um Ctrl+C no
+/// Explorer. Só a referência vai; o conteúdo não é lido. Só no Windows (a UI desabilita o item
+/// fora dele); a tentativa com espera roda em thread de fundo.
+#[tauri::command]
+async fn copy_file(state: State<'_, AppState>, id: String) -> Result<(), String> {
+    let path = tab_file_path(&state, &id)?;
+    tauri::async_runtime::spawn_blocking(move || clipfile::copy_file(&path)).await.map_err(err)?
+}
+
+/// "Mostrar no Explorer" do menu da aba: abre a pasta do arquivo com ele já selecionado (no Linux,
+/// o gerenciador de arquivos padrão).
+#[tauri::command]
+fn reveal_file(state: State<AppState>, id: String) -> Result<(), String> {
+    let path = tab_file_path(&state, &id)?;
+    tauri_plugin_opener::reveal_item_in_dir(&path).map_err(err)
+}
+
 /// Ajustes do ambiente gráfico do Linux, antes de o GTK/WebKit iniciarem.
 ///
 /// - Sessão Wayland: usa o backend X11 (XWayland). O Wayland não deixa o app posicionar as próprias
@@ -1849,7 +1881,9 @@ fn main() {
             image_import,
             dbml_includes,
             dbml_include_path,
-            open_url
+            open_url,
+            copy_file,
+            reveal_file
         ])
         .run(tauri::generate_context!())
         .expect("erro ao executar o Fullpad");

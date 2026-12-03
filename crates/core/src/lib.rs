@@ -2,6 +2,7 @@
 
 pub mod atomic;
 pub mod changelog;
+pub mod clipboard;
 pub mod css;
 pub mod csv;
 pub mod dbmlinc;

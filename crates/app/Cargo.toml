@@ -17,6 +17,11 @@ tauri-plugin-single-instance = "2"
 tauri-plugin-updater = "2"
 uuid = "1.29.0"
 
+# "Copiar arquivo" da aba (CF_HDROP do Windows): o crate já está na árvore pelo Tauri; só chamadas
+# de área de transferência e memória global.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_DataExchange", "Win32_System_Memory"] }
+
 [features]
 # Build de desenvolvimento: outra pasta de dados (`fullpad-dev`), sem atalho global nem atualização automática e com
 # a marca "DEV" na tela. Combina com `TAURI_CONFIG` de `tauri.dev.conf.json` (outro identificador e ícone vermelho).
