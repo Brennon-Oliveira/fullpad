@@ -53,7 +53,8 @@ FRACO = {"MPL-2.0", "EPL-2.0"}
 
 # Pacotes cujo `package.json`/`Cargo.toml` não declara a licença, mas o arquivo no pacote declara.
 # Conferido à mão em cada caso; se o pacote mudar de versão, o script avisa para conferir de novo.
-DECLARADAS_A_MAO = {("khroma", "2.1.0"): "MIT"}
+# `duck` declara só "BSD"; o texto no pacote é o de duas cláusulas
+DECLARADAS_A_MAO = {("khroma", "2.1.0"): "MIT", ("duck", "0.1.12"): "BSD-2-Clause"}
 
 # Dependências da UI que o pnpm lista como de produção mas que não vão no app (só rodam em Node,
 # nos testes): o pdf.js as pede como opcionais para renderizar fora do navegador.
@@ -162,8 +163,8 @@ def pacotes_ui():
                 continue
             for versao, pasta in zip(p["versions"], p["paths"]):
                 lic = licenca
-                if lic == "Unknown":
-                    lic = DECLARADAS_A_MAO.get((p["name"], versao), "Unknown")
+                if lic in ("Unknown", "BSD"):
+                    lic = DECLARADAS_A_MAO.get((p["name"], versao), lic)
                 pacotes.append({
                     "eco": "npm", "nome": p["name"], "versao": versao, "licenca": lic,
                     "repo": p.get("homepage") or "",

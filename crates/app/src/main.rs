@@ -298,6 +298,15 @@ fn export_file(path: PathBuf, bytes: Vec<u8>) -> Result<(), String> {
     fullpad_core::atomic::write_atomic(&path, &bytes).map_err(err)
 }
 
+/// Guarda uma imagem do markdown exportado de um documento em `imagens/<nome>/`, ao lado do arquivo
+/// escolhido no diálogo "Salvar", e devolve o destino do `![](…)`. Nunca sobrescreve (`images::save`).
+#[tauri::command]
+fn export_image(markdown: PathBuf, bytes: Vec<u8>) -> Result<String, String> {
+    let dir = fullpad_core::images::dir_for_file(&markdown).ok_or("caminho sem nome de arquivo")?;
+    let saved = fullpad_core::images::save(&dir, &bytes).map_err(err)?;
+    Ok(fullpad_core::images::markdown_target(Some(&markdown), &saved.path))
+}
+
 /// Carrega a parte da sessão que é da janela `window`. A principal sempre tem ao menos uma aba.
 #[tauri::command]
 fn load_startup(state: State<AppState>, window: WebviewWindow) -> Result<Startup, String> {
@@ -1837,6 +1846,7 @@ fn main() {
             layout_commit,
             layout_discard,
             export_file,
+            export_image,
             list_windows,
             move_tab,
             new_window,

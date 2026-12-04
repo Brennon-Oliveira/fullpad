@@ -53,7 +53,7 @@ const MAX_TEX_CHARS = 500_000; // mesmo valor de latex/panel.ts
 const MAX_DIAGRAM_CHARS = 500_000; // mesmo valor de dbml/panel.ts (não importamos o módulo no boot)
 const MAX_JSON_CHARS = 8_000_000; // mesmo valor de json/panel.ts
 const MAX_CSV_CHARS = 50_000_000; // mesmo valor de csv/panel.ts
-import { codeLangItems, exportItem, isTree, languageItems, mountMenuBar, sideOnly, topMenus, viewItems, zoomItems } from "./menus";
+import { type ConvertFormat, codeLangItems, documentExportItem, exportItem, isTree, languageItems, mountMenuBar, sideOnly, topMenus, viewItems, zoomItems } from "./menus";
 import { type FormatId, runFormat } from "./mdtoolbar";
 import { type Outline, type OutlineSide, createOutline } from "./outline";
 import { type OutlineItem, activeIndex, treeOutline } from "./outlinecore";
@@ -3423,8 +3423,9 @@ async function openTabMenu(tab: TabState, anchor: HTMLElement) {
   const asTab = (fn: () => void) => () => void activate(tab.id).then(fn);
   const items: MenuItem[] = [
     ...(effectiveLang(tab) === "markdown"
-      ? [exportItem({ exportHtml: asTab(menuActions.exportHtml), exportPdf: asTab(menuActions.exportPdf), copyHtml: asTab(menuActions.copyHtml) }, true), "sep" as const]
+      ? [exportItem({ exportHtml: asTab(menuActions.exportHtml), exportPdf: asTab(menuActions.exportPdf), copyHtml: asTab(menuActions.copyHtml), convertTo: (f) => void activate(tab.id).then(() => convertTo(f)) }, true), "sep" as const]
       : []),
+    ...(tab.kind === "docx" ? [documentExportItem({ convertTo: (f) => void activate(tab.id).then(() => convertTo(f)) }), "sep" as const] : []),
     {
       label: "Copiar",
       disabled: !tab.path,
@@ -3696,6 +3697,57 @@ async function copyHtml() {
     await copyAsHtml(cur.view.state.doc.toString(), exportImages(activeTab()));
   } catch (e) {
     await message(String(e), { title: "Não foi possível copiar", kind: "error" });
+  }
+}
+
+/** O arquivo inteiro de uma aba de documento, depois da mesma conferência de antes de carregar. */
+async function documentBytes(id: string): Promise<Uint8Array> {
+  const info = await api.readerInfo(id);
+  if (info.status === "missing") throw "Arquivo não encontrado.";
+  if (info.size > 100 * 1024 * 1024) throw "O documento é grande demais para converter (mais de 100 MB).";
+  if ((await api.readerCheck(id)).verdict !== "ok") throw "O arquivo parece uma bomba de compressão e não será convertido.";
+  const out = new Uint8Array(info.size);
+  for (let at = 0; at < info.size; ) {
+    const part = new Uint8Array(await api.readerRead(id, at, Math.min(1024 * 1024, info.size - at)));
+    if (part.length === 0) throw "O arquivo mudou durante a leitura.";
+    out.set(part, at);
+    at += part.length;
+  }
+  return out;
+}
+
+/** Markdown, DOCX, ODT e OTT entre si. Os conversores só carregam aqui. */
+async function convertTo(format: ConvertFormat) {
+  const tab = activeTab();
+  const fromDoc = tab.kind === "docx";
+  if (!fromDoc && effectiveLang(tab) !== "markdown") return;
+  const text = fromDoc ? "" : cur.view.state.doc.toString();
+  try {
+    const base = fromDoc ? tab.title.replace(/\.(docx|odt|ott|wps)$/i, "") : exportBaseName(tab);
+    const path = await saveDialog({ defaultPath: `${base}.${format}`, filters: [{ name: format.toUpperCase(), extensions: [format] }] });
+    if (!path) return;
+    if (path === tab.path) throw "Escolha outro nome: o arquivo de origem não é sobrescrito.";
+    const source = await import("./convert/source");
+    const root = fromDoc ? await source.fromDocument(await documentBytes(tab.id)) : await source.fromMarkdown(text, exportImages(tab));
+    let bytes: Uint8Array;
+    if (format === "md") {
+      const { toMarkdown } = await import("./convert/tomarkdown");
+      const { dataBytes } = await import("./convert/model");
+      const markdown = await toMarkdown(root, async (uri) => {
+        const image = dataBytes(uri);
+        // formato ou tamanho recusado: fica só o texto alternativo
+        return image ? api.exportImage(path, Array.from(image.data)).catch(() => null) : null;
+      });
+      bytes = new TextEncoder().encode(markdown);
+    } else {
+      const { toBlocks } = await import("./convert/model");
+      const blocks = toBlocks(root);
+      bytes = format === "docx" ? await (await import("./convert/todocx")).toDocx(blocks) : await (await import("./convert/toodt")).toOdt(blocks, format === "ott");
+    }
+    await api.exportFile(path, Array.from(bytes));
+    await message(`Salvo em ${path}.\n\nA conversão leva texto, títulos, listas, tabelas, imagens e links. Cores, fontes, margens, cabeçalhos e a divisão de páginas não vão junto.`, { title: "Exportado" });
+  } catch (e) {
+    await message(String(e), { title: "Não foi possível exportar", kind: "error" });
   }
 }
 
@@ -4213,6 +4265,7 @@ const menuActions = {
   exportHtml: () => void exportHtml(),
   exportPdf: () => void exportPdf(),
   copyHtml: () => void copyHtml(),
+  convertTo: (format: ConvertFormat) => void convertTo(format),
   exit: () => void thisWindow.close(),
   checkUpdates: () => void checkUpdates(true),
   releaseNotes: () => void showReleaseNotes(),

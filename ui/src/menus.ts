@@ -32,6 +32,8 @@ export interface MenuActions {
   exportHtml(): void;
   exportPdf(): void;
   copyHtml(): void;
+  /** Converte o documento ou o markdown atual e salva no formato escolhido. */
+  convertTo(format: ConvertFormat): void;
   exit(): void;
   undo(): void;
   redo(): void;
@@ -155,13 +157,25 @@ export function viewItems(a: MenuActions, withLayout = false): MenuItem[] {
 }
 
 /** Submenu "Exportar" do markdown (Arquivo, menu da aba e menu do conteúdo). */
-export function exportItem(a: Pick<MenuActions, "exportHtml" | "exportPdf" | "copyHtml">, enabled: boolean): MenuItem {
+export type ConvertFormat = "md" | "docx" | "odt" | "ott";
+
+const CONVERT_LABEL: Record<ConvertFormat, string> = { md: "Markdown…", docx: "DOCX (Word)…", odt: "ODT…", ott: "OTT (modelo)…" };
+
+const convertItems = (a: Pick<MenuActions, "convertTo">, formats: ConvertFormat[]): MenuItem[] => formats.map((f) => ({ label: CONVERT_LABEL[f], action: () => a.convertTo(f) }));
+
+/** "Exportar" de um documento (DOCX, ODT, OTT): os formatos para os quais ele se converte. */
+export function documentExportItem(a: Pick<MenuActions, "convertTo">): MenuItem {
+  return { label: "Exportar", submenu: convertItems(a, ["md", "docx", "odt", "ott"]) };
+}
+
+export function exportItem(a: Pick<MenuActions, "exportHtml" | "exportPdf" | "copyHtml" | "convertTo">, enabled: boolean): MenuItem {
   return {
     label: "Exportar",
     disabled: !enabled,
     submenu: [
       { label: "HTML…", action: a.exportHtml },
       { label: "PDF…", action: a.exportPdf },
+      ...convertItems(a, ["docx", "odt", "ott"]),
       "sep",
       { label: "Copiar como HTML", action: a.copyHtml },
     ],
@@ -311,6 +325,9 @@ export function langMenuItems(a: MenuActions): MenuItem[] {
         "sep",
         { label: "Exportar como HTML…", action: a.exportHtml },
         { label: "Exportar como PDF…", action: a.exportPdf },
+        { label: "Exportar como DOCX…", action: () => a.convertTo("docx") },
+        { label: "Exportar como ODT…", action: () => a.convertTo("odt") },
+        { label: "Exportar como OTT…", action: () => a.convertTo("ott") },
         "sep",
         { label: "Copiar como HTML", action: a.copyHtml },
         "sep",
@@ -324,6 +341,7 @@ export function langMenuItems(a: MenuActions): MenuItem[] {
     case "docx":
       return [
         { label: "Carregar DOCX", action: a.readerLoad },
+        documentExportItem(a),
         { label: "Localizar arquivo…", action: a.readerLocate },
         "sep",
         { label: "Buscar no documento…", shortcut: "Ctrl+F", action: a.find },
@@ -422,7 +440,7 @@ export function topMenus(a: MenuActions): { label: () => string; items: () => Me
         { label: "Fechar", shortcut: "Ctrl+W", action: a.closeTab },
         ...reopenItems(a),
         "sep",
-        exportItem(a, md()),
+        a.current().lang === "docx" ? documentExportItem(a) : exportItem(a, md()),
         "sep",
         { label: "Sair", shortcut: "Alt+F4", action: a.exit },
       ],

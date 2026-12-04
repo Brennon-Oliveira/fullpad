@@ -431,6 +431,8 @@ export const api = {
   copyFile: (id: string) => invoke<void>("copy_file", { id }),
   /** Abre a pasta do arquivo da aba no gerenciador de arquivos, com ele selecionado. */
   revealFile: (id: string) => invoke<void>("reveal_file", { id }),
+  /** Grava uma imagem ao lado do markdown exportado e devolve o destino a escrever nele. */
+  exportImage: (markdown: string, bytes: number[]) => invoke<string>("export_image", { markdown, bytes }),
   exportFile: (path: string, bytes: number[]) => invoke<void>("export_file", { path, bytes }),
   /**
    * Grava o arquivo da aba. Sem `force`, o erro que começa por `conflito:` diz que o arquivo mudou

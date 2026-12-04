@@ -121,7 +121,7 @@ export interface ExportImages {
 }
 
 /** Troca os endereços locais das imagens por `data:` (ou pelo texto alternativo se não der). */
-async function embedImages(tokens: ReturnType<InstanceType<typeof import("marked").Marked>["lexer"]>, md: InstanceType<typeof import("marked").Marked>, images: ExportImages) {
+export async function embedImages(tokens: ReturnType<InstanceType<typeof import("marked").Marked>["lexer"]>, md: InstanceType<typeof import("marked").Marked>, images: ExportImages) {
   const found: { href: string; text: string }[] = [];
   md.walkTokens(tokens, (t) => {
     if (t.type !== "image") return;
