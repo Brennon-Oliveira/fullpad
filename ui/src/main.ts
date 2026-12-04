@@ -3752,6 +3752,26 @@ async function showChangelog() {
   scheduleSave();
 }
 
+/**
+ * DBML > "Referência DBMLX (para IA)": o guia numa nota comum (dá para copiar, ajustar e salvar como `.md`).
+ * Se já há uma intacta nesta janela, só a ativa.
+ */
+async function showDbmlxReference() {
+  const { default: text } = await import("./dbml/reference.md?raw"); // fora do bundle de abertura
+  const existing = session.tabs.find((t) => !t.path && states.get(t.id)?.doc.toString() === text);
+  if (existing) return void (await activate(existing.id));
+  snapshotActive();
+  const tab = await api.newNote();
+  tab.title = titleOf(text);
+  tab.language = "markdown";
+  tab.mode = "rendered";
+  placeInGroup(tab, cur);
+  await show(tab, text);
+  dirtyNotes.add(tab.id);
+  sessionDirty = true;
+  scheduleSave();
+}
+
 async function openPaths(paths: string[]) {
   for (const path of paths) {
     const existing = session.tabs.find((t) => t.path === path);
@@ -4211,6 +4231,7 @@ const menuActions = {
   setView,
   toggleDetached,
   renameSymbol: renameSymbolAtCursor,
+  dbmlxReference: () => void showDbmlxReference(),
   toggleLayoutView,
   toggleWrap,
   toggleLineNumbers,

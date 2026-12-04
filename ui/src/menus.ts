@@ -50,6 +50,8 @@ export interface MenuActions {
   toggleDetached(): void;
   /** F2 no DBML: renomeia o símbolo sob o cursor (tabela, coluna, enum, valor, grupo) com as referências. */
   renameSymbol(): void;
+  /** DBML > "Referência DBMLX (para IA)": abre o guia da linguagem numa nota nova. */
+  dbmlxReference(): void;
   /** "Ver layout" / "Ver diagrama" do `.dbmlx`. */
   toggleLayoutView(): void;
   toggleWrap(): void;
@@ -315,7 +317,7 @@ export function langMenuItems(a: MenuActions): MenuItem[] {
         ...viewItems(a),
       ];
     case "dbml":
-      return [{ label: "Renomear símbolo…", shortcut: "F2", action: a.renameSymbol }, "sep", ...viewItems(a)];
+      return [{ label: "Renomear símbolo…", shortcut: "F2", action: a.renameSymbol }, "sep", ...viewItems(a), "sep", { label: "Referência DBMLX (para IA)", action: a.dbmlxReference }];
     case "mermaid":
     case "latex":
       return viewItems(a);
