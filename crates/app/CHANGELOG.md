@@ -2,6 +2,16 @@
 
 Uma seção por versão, da mais nova para a mais antiga. A skill `gerar-versao` acrescenta a versão nova no topo; o app embute este arquivo (Ajuda > "Histórico de versões…"). As versões até a 2.0.0 foram reconstruídas das mensagens das tags.
 
+## 4.6.0 · 2026-12-03
+
+### Novidades
+
+- **Referência DBMLX para IA**: num arquivo DBML, o menu **DBML > "Referência DBMLX (para IA)"** abre uma nota com o guia da linguagem (sintaxe, extensões do DBMLX e o que o Fullpad aceita), pronta para copiar para um agente de IA ou salvar como `.md`.
+
+### Correções
+
+- A barra de localizar não fica mais por cima dos menus e das janelinhas do app.
+
 ## 4.5.0 · 2026-12-02
 
 ### Novidades
