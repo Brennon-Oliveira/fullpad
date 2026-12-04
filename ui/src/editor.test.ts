@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import { createState, createView, tabEffects, type TabConfig } from "./editor";
 import { runFormat } from "./mdtoolbar";
 
+// o jsdom não mede texto; sem isto a medição adiada do CodeMirror estoura depois do teste
+Range.prototype.getClientRects ??= () => [] as unknown as DOMRectList;
+
 const cfg = (over: Partial<TabConfig> = {}): TabConfig => ({
   markdown: false,
   dbml: false,
