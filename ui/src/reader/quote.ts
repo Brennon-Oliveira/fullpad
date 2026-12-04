@@ -6,7 +6,7 @@ export function pageLabel(first: number, last: number): string {
 }
 
 /** Nome do arquivo sem a extensão, para citar ("Livro.pdf" vira "Livro"). */
-export const sourceName = (title: string) => title.replace(/\.(pdf|epub)$/i, "").trim() || title;
+export const sourceName = (title: string) => title.replace(/\.(pdf|epub|docx)$/i, "").trim() || title;
 
 const escapeMd = (s: string) => s.replace(/([\\`*_[\]])/g, "\\$1");
 

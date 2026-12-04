@@ -7,6 +7,7 @@ pub mod css;
 pub mod csv;
 pub mod dbmlinc;
 pub mod dbmlx;
+pub mod docx;
 pub mod epub;
 pub mod error;
 pub mod disk;

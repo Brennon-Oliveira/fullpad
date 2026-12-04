@@ -5,7 +5,7 @@ export type ViewMode = "rendered" | "source" | "split" | "only";
 export type Language = "auto" | "plain" | "markdown" | "dbml" | "mermaid" | "latex" | "json" | "csv" | "yaml" | "toml";
 export type Eol = "lf" | "crlf";
 /** O que a aba mostra: o editor ("text") ou um leitor só de leitura. "unknown": tipo de uma versão mais nova. */
-export type TabKind = "text" | "pdf" | "epub" | "unknown";
+export type TabKind = "text" | "pdf" | "epub" | "docx" | "unknown";
 /** Uma imagem guardada (ou que seria guardada) para o markdown. */
 export interface ImageSaved {
   /** O destino para `![](…)`: relativo à pasta da nota ou `file:///…` (nota solta). */

@@ -256,6 +256,7 @@ function effectiveLang(tab: TabState): Lang {
   if (tab.large) return largeCsv(tab) ? "csv" : "plain"; // o resto: só o destaque pela extensão; nada que precise do texto inteiro
   if (tab.kind === "pdf") return "pdf";
   if (tab.kind === "epub") return "epub";
+  if (tab.kind === "docx") return "docx";
   return tab.language === "auto" ? (detected.get(tab.id) ?? "plain") : tab.language;
 }
 
@@ -1629,7 +1630,7 @@ const ENC_LABEL: Record<Encoding, string> = {
   utf16be: "UTF-16 BE BOM",
   windows1252: "Windows-1252",
 };
-const LANG_LABEL: Record<Lang, string> = { plain: "Texto simples", markdown: "Markdown", dbml: "DBML", mermaid: "Mermaid", latex: "LaTeX", json: "JSON", csv: "CSV", yaml: "YAML", toml: "TOML", pdf: "PDF", epub: "EPUB" };
+const LANG_LABEL: Record<Lang, string> = { plain: "Texto simples", markdown: "Markdown", dbml: "DBML", mermaid: "Mermaid", latex: "LaTeX", json: "JSON", csv: "CSV", yaml: "YAML", toml: "TOML", pdf: "PDF", epub: "EPUB", docx: "DOCX" };
 
 function langLabel(tab: TabState): string {
   const l = LANG_LABEL[effectiveLang(tab)];
@@ -3641,7 +3642,7 @@ async function checkUpdates(manual: boolean) {
 // ---- arquivos ---------------------------------------------------------------
 
 const OPEN_FILTERS = [
-  { name: "Texto, Markdown, DBML, Mermaid, LaTeX, JSON, YAML, TOML, CSV, PDF e EPUB", extensions: ["md", "markdown", "txt", "dbml", "dbmlx", "mmd", "mermaid", "tex", "latex", "ltx", "json", "jsonc", "yaml", "yml", "toml", "csv", "tsv", "pdf", "epub"] },
+  { name: "Texto, Markdown, DBML, Mermaid, LaTeX, JSON, YAML, TOML, CSV, PDF, EPUB e DOCX", extensions: ["md", "markdown", "txt", "dbml", "dbmlx", "mmd", "mermaid", "tex", "latex", "ltx", "json", "jsonc", "yaml", "yml", "toml", "csv", "tsv", "pdf", "epub", "docx"] },
   { name: "Todos os arquivos", extensions: ["*"] },
 ];
 
@@ -3783,7 +3784,7 @@ async function openPaths(paths: string[]) {
     snapshotActive();
     try {
       // PDF/EPUB abrem como aba de leitura (o arquivo só é lido quando o usuário clicar em "Carregar")
-      const reader = /\.(pdf|epub)$/i.test(path);
+      const reader = /\.(pdf|epub|docx)$/i.test(path);
       // arquivo de texto muito grande: modo de lotes (o arquivo nem é lido; os comuns seguem o caminho de sempre)
       const probe = reader ? ({ kind: "normal" } as const) : await api.largeProbe(path);
       if (probe.kind === "utf16" && !(await confirmWholeLoad(path, probe.size))) continue;

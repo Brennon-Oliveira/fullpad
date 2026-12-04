@@ -309,7 +309,7 @@ impl Store {
     /// em `notes/` fica vazia, só para a aba seguir o mesmo caminho das outras (sessão, lixeira,
     /// mover entre janelas). O conteúdo continua sendo do arquivo do usuário, que nunca é gravado.
     pub fn open_reader(&self, path: &Path) -> Result<TabState> {
-        let kind = TabKind::for_path(path).ok_or_else(|| Error::Invalid(format!("{} não é um PDF nem um EPUB", path.display())))?;
+        let kind = TabKind::for_path(path).ok_or_else(|| Error::Invalid(format!("{} não é um PDF, EPUB ou DOCX", path.display())))?;
         if reader::status(path)? == reader::FileStatus::Missing {
             return Err(Error::Invalid(format!("arquivo não encontrado: {}", path.display())));
         }
@@ -326,8 +326,8 @@ impl Store {
         let session = self.load_session()?;
         let tab = session.tabs.iter().find(|t| t.id == id).ok_or_else(|| Error::Invalid("aba não encontrada".into()))?;
         match (tab.kind, &tab.path) {
-            (kind @ (TabKind::Pdf | TabKind::Epub), Some(path)) => Ok((kind, path.clone())),
-            _ => Err(Error::Invalid("a aba não é um leitor de PDF ou EPUB".into())),
+            (kind @ (TabKind::Pdf | TabKind::Epub | TabKind::Docx), Some(path)) => Ok((kind, path.clone())),
+            _ => Err(Error::Invalid("a aba não é um leitor de PDF, EPUB ou DOCX".into())),
         }
     }
 
@@ -387,7 +387,7 @@ impl Store {
         let tab = session.tabs.iter().find(|t| t.id == id);
         // última trava: o texto de uma aba de PDF/EPUB (vazio) jamais pode ir parar no arquivo dele
         if tab.is_some_and(|t| t.kind.is_reader()) {
-            return Err(Error::Invalid("abas de PDF e EPUB são só de leitura".into()));
+            return Err(Error::Invalid("abas de PDF, EPUB e DOCX são só de leitura".into()));
         }
         if let (false, Some(tab)) = (force, tab) {
             if tab.path.as_deref() == Some(path) {

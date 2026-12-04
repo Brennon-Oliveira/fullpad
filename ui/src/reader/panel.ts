@@ -53,7 +53,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return e;
 };
 
-const KIND_NAME = { pdf: "PDF", epub: "EPUB" } as const;
+const KIND_NAME = { pdf: "PDF", epub: "EPUB", docx: "DOCX" } as const;
 type Supported = keyof typeof KIND_NAME;
 
 export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPanel {
@@ -79,8 +79,8 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
     if (p) void api.readerRemember(p.key, p.pos).catch((e) => console.error("não lembrou a posição de leitura", e));
   }
 
-  const kindName = () => KIND_NAME[tab?.kind === "epub" ? "epub" : "pdf"];
-  const supported = (t: TabState): t is TabState & { kind: Supported } => t.kind === "pdf" || t.kind === "epub";
+  const kindName = () => KIND_NAME[tab && supported(tab) ? tab.kind : "pdf"];
+  const supported = (t: TabState): t is TabState & { kind: Supported } => t.kind === "pdf" || t.kind === "epub" || t.kind === "docx";
   /** "Página" no PDF, "Capítulo" no EPUB. */
   const unit = () => (tab?.kind === "epub" ? "Capítulo" : "Página");
   // ---- busca no documento ----
@@ -271,7 +271,7 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
     if (tab) loaded.delete(tab.id);
     const unpacked = `${scan.at_least ? "mais de " : ""}${formatBytes(scan.unpacked)}`;
     card(
-      "Este PDF parece uma bomba de compressão",
+      `Este ${kindName()} parece uma bomba de compressão`,
       [`Um trecho de ${formatBytes(scan.packed)} vira ${unpacked} ao abrir. Carregar pode travar o app e consumir toda a memória.`, "Se você confia no arquivo, pode carregar mesmo assim."],
       [{ label: "Carregar mesmo assim", run: () => void loadNow(st, true) }],
       "warn",
@@ -335,7 +335,7 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
       }
       // o leitor do formato (e o pdf.js ou o resto dele) só é importado agora
       const epub = t.kind === "epub";
-      const mod = epub ? await import("./epubview") : await import("./pdfview");
+      const mod = epub ? await import("./epubview") : t.kind === "docx" ? await import("./docxview") : await import("./pdfview");
       if (my !== token) return;
       stamp = { size: st.size, mtime: st.mtime };
       const bar = el("div", "rd-bar");
@@ -360,7 +360,11 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
           host.onInfo(`${unit()} ${page} de ${total} · ${formatBytes(st.size)}`);
         },
       };
-      const v = await ("openEpubView" in mod ? mod.openEpubView(body, t.id, start, hooks) : mod.openPdfView(body, t.id, st.size, start, hooks));
+      const v = await ("openEpubView" in mod
+        ? mod.openEpubView(body, t.id, start, hooks)
+        : "openDocxView" in mod
+          ? mod.openDocxView(body, t.id, st.size, t.title || t.path || "", start, hooks)
+          : mod.openPdfView(body, t.id, st.size, start, hooks));
       if (my !== token) return void (await v.dispose());
       view = v;
     } catch (e) {
@@ -411,7 +415,7 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
     const t = tab;
     if (!t) return;
     void (async () => {
-      const ext = t.kind === "epub" ? "epub" : "pdf";
+      const ext = supported(t) ? t.kind : "pdf";
       const picked = await openDialog({ multiple: false, filters: [{ name: kindName(), extensions: [ext] }] });
       if (!picked || Array.isArray(picked)) return;
       try {
@@ -495,7 +499,7 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
   /** A citação da seleção atual: no PDF, lida da tela; no EPUB, do documento dentro do iframe. */
   function quoteMarkdown(): string | null {
     if (!tab) return null;
-    if (tab.kind === "epub") {
+    if (tab.kind === "epub" || tab.kind === "docx") {
       const s = view?.selection?.();
       return s ? formatQuoteAt(s.text, s.source || tab.title, s.where) : null;
     }
@@ -518,10 +522,11 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
 
   /** Menu do botão direito sobre o documento (no EPUB vem do iframe, com as coordenadas já da janela). */
   function contextMenu(x: number, y: number) {
+    const framed = tab?.kind === "epub" || tab?.kind === "docx"; // documento num iframe
     const epub = tab?.kind === "epub";
     const has = !!quoteMarkdown();
     showMenuAt(x, y, [
-      { label: "Copiar", shortcut: "Ctrl+C", disabled: !has, action: () => (epub ? view?.copySelection?.() : void document.execCommand("copy")) },
+      { label: "Copiar", shortcut: "Ctrl+C", disabled: !has, action: () => (framed ? view?.copySelection?.() : void document.execCommand("copy")) },
       { label: "Copiar como citação", shortcut: "Ctrl+Shift+C", disabled: !has, action: () => void quote() },
       "sep",
       epub ? { label: "Tamanho normal do texto", action: () => view?.setZoom(null) } : { label: "Ajustar à largura", action: () => view?.setZoom(null) },

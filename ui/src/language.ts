@@ -1,5 +1,5 @@
-/** `pdf` e `epub`: aba de leitura (sem texto). Só `effectiveLang` o devolve; `detectLanguage` nunca. */
-export type Lang = "plain" | "markdown" | "dbml" | "mermaid" | "latex" | "json" | "csv" | "yaml" | "toml" | "pdf" | "epub";
+/** `pdf`, `epub` e `docx`: aba de leitura (sem texto). Só `effectiveLang` o devolve; `detectLanguage` nunca. */
+export type Lang = "plain" | "markdown" | "dbml" | "mermaid" | "latex" | "json" | "csv" | "yaml" | "toml" | "pdf" | "epub" | "docx";
 
 const MD_EXT = new Set(["md", "markdown", "mdown", "mkd", "mdx"]);
 const DBML_EXT = new Set(["dbml", "dbmlx"]);

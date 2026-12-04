@@ -55,6 +55,7 @@ pub enum TabKind {
     Text,
     Pdf,
     Epub,
+    Docx,
     #[serde(other)]
     Unknown,
 }
@@ -66,6 +67,7 @@ impl TabKind {
         match ext.as_str() {
             "pdf" => Some(Self::Pdf),
             "epub" => Some(Self::Epub),
+            "docx" => Some(Self::Docx),
             _ => None,
         }
     }

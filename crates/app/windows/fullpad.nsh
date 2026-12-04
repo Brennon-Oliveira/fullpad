@@ -85,6 +85,11 @@ Var FpNeedsChoice ; 1: outro programa já é a escolha do usuário para algum ti
   !insertmacro ${M} "ps1" "Fullpad.text"
 !macroend
 
+; Documentos que o Fullpad só lê: entram no "Abrir com", nunca viram o padrão.
+!macro FP_EACH_READER M
+  !insertmacro ${M} "docx" "Fullpad.docx"
+!macroend
+
 ; Associações gravadas pelo instalador 0.1.0 (o padrão do Tauri): ProgIDs "Markdown", "Texto" e "DBML".
 !macro FP_EACH_LEGACY M
   !insertmacro ${M} "md" "Markdown"
@@ -182,9 +187,11 @@ Var FpNeedsChoice ; 1: outro programa já é a escolha do usuário para algum ti
 
   !insertmacro FP_EACH_OWN FP_UNSET
   !insertmacro FP_EACH_TEXT FP_UNSET
+  !insertmacro FP_EACH_READER FP_UNSET
   DeleteRegKey HKCU "${FP_CLASSES}\Fullpad.md"
   DeleteRegKey HKCU "${FP_CLASSES}\Fullpad.dbml"
   DeleteRegKey HKCU "${FP_CLASSES}\Fullpad.text"
+  DeleteRegKey HKCU "${FP_CLASSES}\Fullpad.docx"
   DeleteRegKey HKCU "${FP_APP}"
   DeleteRegKey HKCU "${FP_CLASSES}\SystemFileAssociations\text\OpenWithList\${MAINBINARYNAME}.exe"
   DeleteRegValue HKCU "Software\RegisteredApplications" "Fullpad"
@@ -274,6 +281,8 @@ FunctionEnd
 
   ${If} $FpOpenWith = 1
     !insertmacro FP_EACH_TEXT FP_OPENWITH
+    !insertmacro FP_PROGID "Fullpad.docx" "Documento do Word"
+    !insertmacro FP_EACH_READER FP_OPENWITH
     WriteRegStr HKCU "${FP_CLASSES}\SystemFileAssociations\text\OpenWithList\${MAINBINARYNAME}.exe" "" ""
   ${EndIf}
 
