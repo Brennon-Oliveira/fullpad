@@ -309,10 +309,10 @@ impl Store {
     /// em `notes/` fica vazia, só para a aba seguir o mesmo caminho das outras (sessão, lixeira,
     /// mover entre janelas). O conteúdo continua sendo do arquivo do usuário, que nunca é gravado.
     pub fn open_reader(&self, path: &Path) -> Result<TabState> {
-        let kind = TabKind::for_path(path).ok_or_else(|| Error::Invalid(format!("{} não é um PDF, EPUB ou DOCX", path.display())))?;
         if reader::status(path)? == reader::FileStatus::Missing {
             return Err(Error::Invalid(format!("arquivo não encontrado: {}", path.display())));
         }
+        let kind = crate::docx::reader_kind(path)?.ok_or_else(|| Error::Invalid(format!("{} não é um PDF, EPUB ou DOCX", path.display())))?;
         let mut tab = self.create_note()?;
         tab.path = Some(path.to_path_buf());
         tab.title = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();

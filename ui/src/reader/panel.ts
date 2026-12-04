@@ -416,7 +416,7 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
     if (!t) return;
     void (async () => {
       const ext = supported(t) ? t.kind : "pdf";
-      const picked = await openDialog({ multiple: false, filters: [{ name: kindName(), extensions: [ext] }] });
+      const picked = await openDialog({ multiple: false, filters: [{ name: kindName(), extensions: ext === "docx" ? ["docx", "wps"] : [ext] }] });
       if (!picked || Array.isArray(picked)) return;
       try {
         const updated = await api.readerRelocate(t.id, picked);

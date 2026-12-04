@@ -4,10 +4,27 @@
 //! tem limite. Aqui cada entrada é desinflada **só contando bytes** (o tamanho declarado no ZIP
 //! pode mentir), com teto: nada é extraído nem guardado.
 
-use crate::error::{IoContext, Result};
+use crate::error::{Error, IoContext, Result};
+use crate::model::TabKind;
 use crate::reader::PdfScan;
 use std::io::Read;
 use std::path::Path;
+
+/// O leitor para o arquivo (`None`: não é de leitura). Quase sempre vale a extensão; `.wps` é a
+/// exceção, porque serve a formatos diferentes: só o que por dentro é um DOCX abre, e os formatos
+/// binários (WPS Writer antigo, Microsoft Works) são recusados em vez de virarem texto embaralhado.
+pub fn reader_kind(path: &Path) -> Result<Option<TabKind>> {
+    if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("wps")) {
+        return Ok(TabKind::for_path(path));
+    }
+    let file = std::fs::File::open(path).at(path)?;
+    let docx = zip::ZipArchive::new(std::io::BufReader::new(file)).is_ok_and(|z| z.index_for_name("word/document.xml").is_some());
+    if docx {
+        Ok(Some(TabKind::Docx))
+    } else {
+        Err(Error::Invalid("Este arquivo .wps está em um formato binário que o Fullpad não abre. Salve-o como DOCX no programa de origem.".into()))
+    }
+}
 
 #[derive(Debug, Clone, Copy)]
 struct Limits {
@@ -83,6 +100,20 @@ mod tests {
     fn suspicious(entries: &[(&str, Vec<u8>)]) -> bool {
         let (_dir, path) = zip_with(entries);
         matches!(scan_with(&path, SMALL).unwrap(), PdfScan::Suspicious { .. })
+    }
+
+    #[test]
+    fn wps_so_abre_se_for_docx_por_dentro() {
+        let (dir, docx) = zip_with(&[("word/document.xml", b"<w:document/>".to_vec())]);
+        let wps = dir.path().join("copia.WPS");
+        std::fs::copy(&docx, &wps).unwrap();
+        assert_eq!(reader_kind(&wps).unwrap(), Some(TabKind::Docx));
+        std::fs::write(&wps, [0xD0, 0xCF, 0x11, 0xE0]).unwrap();
+        assert!(reader_kind(&wps).is_err());
+        let (_other, zip) = zip_with(&[("outra.txt", vec![1])]);
+        std::fs::copy(&zip, &wps).unwrap();
+        assert!(reader_kind(&wps).is_err());
+        assert_eq!(reader_kind(&dir.path().join("nota.md")).unwrap(), None);
     }
 
     #[test]

@@ -3642,7 +3642,7 @@ async function checkUpdates(manual: boolean) {
 // ---- arquivos ---------------------------------------------------------------
 
 const OPEN_FILTERS = [
-  { name: "Texto, Markdown, DBML, Mermaid, LaTeX, JSON, YAML, TOML, CSV, PDF, EPUB e DOCX", extensions: ["md", "markdown", "txt", "dbml", "dbmlx", "mmd", "mermaid", "tex", "latex", "ltx", "json", "jsonc", "yaml", "yml", "toml", "csv", "tsv", "pdf", "epub", "docx"] },
+  { name: "Texto, Markdown, DBML, Mermaid, LaTeX, JSON, YAML, TOML, CSV, PDF, EPUB e DOCX", extensions: ["md", "markdown", "txt", "dbml", "dbmlx", "mmd", "mermaid", "tex", "latex", "ltx", "json", "jsonc", "yaml", "yml", "toml", "csv", "tsv", "pdf", "epub", "docx", "wps"] },
   { name: "Todos os arquivos", extensions: ["*"] },
 ];
 
@@ -3784,7 +3784,7 @@ async function openPaths(paths: string[]) {
     snapshotActive();
     try {
       // PDF/EPUB abrem como aba de leitura (o arquivo só é lido quando o usuário clicar em "Carregar")
-      const reader = /\.(pdf|epub|docx)$/i.test(path);
+      const reader = /\.(pdf|epub|docx|wps)$/i.test(path);
       // arquivo de texto muito grande: modo de lotes (o arquivo nem é lido; os comuns seguem o caminho de sempre)
       const probe = reader ? ({ kind: "normal" } as const) : await api.largeProbe(path);
       if (probe.kind === "utf16" && !(await confirmWholeLoad(path, probe.size))) continue;

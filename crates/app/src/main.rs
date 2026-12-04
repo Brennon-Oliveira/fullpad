@@ -1025,7 +1025,7 @@ fn reader_relocate(state: State<AppState>, id: String, path: PathBuf) -> Result<
     let _g = state.session_lock.lock().unwrap();
     let mut session = state.store.load_session().map_err(err)?;
     let tab = session.tabs.iter_mut().find(|t| t.id == id).ok_or("aba não encontrada")?;
-    if !matches!(tab.kind, TabKind::Pdf | TabKind::Epub | TabKind::Docx) || TabKind::for_path(&path) != Some(tab.kind) {
+    if !matches!(tab.kind, TabKind::Pdf | TabKind::Epub | TabKind::Docx) || fullpad_core::docx::reader_kind(&path).map_err(err)? != Some(tab.kind) {
         return Err("escolha um arquivo do mesmo tipo".into());
     }
     if fullpad_core::reader::status(&path).map_err(err)? == FileStatus::Missing {
