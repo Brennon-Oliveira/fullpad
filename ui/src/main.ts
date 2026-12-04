@@ -1722,6 +1722,7 @@ function markModified(tab: TabState) {
 
 const status = mountStatusBar(statusEl, {
   onZoom: (a) => showMenu(a, zoomItems(menuActions), "above"),
+  onReaderGoto: () => void cur.reader?.gotoPage(),
   onZoomOut: () => menuActions.zoomOut(),
   onZoomIn: () => menuActions.zoomIn(),
   onLanguage: (a) => showMenu(a, languageItems(menuActions), "above"),
@@ -2487,6 +2488,8 @@ function paletteCommands() {
 }
 
 async function openPaletteWith(initial: string) {
+  // numa aba de leitura, "ir para linha" é "ir para a página"
+  if (initial.startsWith(":") && isReader(activeTab())) return void cur.reader?.gotoPage();
   const { openPalette } = await import("./palette");
   // `show` restaura a rolagem da aba num requestAnimationFrame e desfaria o salto: espera esse quadro passar
   const jump = (line?: number, col?: number) => {
@@ -3642,7 +3645,7 @@ async function checkUpdates(manual: boolean) {
 // ---- arquivos ---------------------------------------------------------------
 
 const OPEN_FILTERS = [
-  { name: "Texto, Markdown, DBML, Mermaid, LaTeX, JSON, YAML, TOML, CSV, PDF, EPUB e DOCX", extensions: ["md", "markdown", "txt", "dbml", "dbmlx", "mmd", "mermaid", "tex", "latex", "ltx", "json", "jsonc", "yaml", "yml", "toml", "csv", "tsv", "pdf", "epub", "docx", "wps"] },
+  { name: "Texto, Markdown, DBML, Mermaid, LaTeX, JSON, YAML, TOML, CSV, PDF, EPUB e documentos", extensions: ["md", "markdown", "txt", "dbml", "dbmlx", "mmd", "mermaid", "tex", "latex", "ltx", "json", "jsonc", "yaml", "yml", "toml", "csv", "tsv", "pdf", "epub", "docx", "odt", "ott", "wps"] },
   { name: "Todos os arquivos", extensions: ["*"] },
 ];
 
@@ -3784,7 +3787,7 @@ async function openPaths(paths: string[]) {
     snapshotActive();
     try {
       // PDF/EPUB abrem como aba de leitura (o arquivo só é lido quando o usuário clicar em "Carregar")
-      const reader = /\.(pdf|epub|docx|wps)$/i.test(path);
+      const reader = /\.(pdf|epub|docx|odt|ott|wps)$/i.test(path);
       // arquivo de texto muito grande: modo de lotes (o arquivo nem é lido; os comuns seguem o caminho de sempre)
       const probe = reader ? ({ kind: "normal" } as const) : await api.largeProbe(path);
       if (probe.kind === "utf16" && !(await confirmWholeLoad(path, probe.size))) continue;

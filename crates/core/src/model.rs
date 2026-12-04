@@ -67,7 +67,8 @@ impl TabKind {
         match ext.as_str() {
             "pdf" => Some(Self::Pdf),
             "epub" => Some(Self::Epub),
-            "docx" => Some(Self::Docx),
+            // OpenDocument usa o mesmo leitor: quem diferencia é o conteúdo
+            "docx" | "odt" | "ott" => Some(Self::Docx),
             _ => None,
         }
     }

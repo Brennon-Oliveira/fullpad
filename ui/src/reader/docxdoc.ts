@@ -5,6 +5,7 @@
 // resultado é limpo aqui e o iframe não roda scripts e tem CSP sem rede.
 
 import { parseAsync, renderDocument } from "docx-preview";
+import JSZip from "jszip";
 import { CSP } from "./epubdoc";
 
 export interface Heading {
@@ -78,6 +79,16 @@ export function findHeadings(root: Element, styles: { id?: string; name?: string
 }
 
 export async function renderDocx(bytes: ArrayBuffer | Uint8Array): Promise<DocxDoc> {
+  // pelo conteúdo, não pela extensão: `content.xml` é OpenDocument (ODT, OTT)
+  const zip = await JSZip.loadAsync(bytes);
+  if (zip.file("content.xml")) {
+    const { renderOdt } = await import("./odtdoc");
+    const odt = await renderOdt(zip);
+    const box = document.implementation.createHTMLDocument("").body;
+    box.innerHTML = odt.body;
+    sanitize(box);
+    return { ...odt, body: box.innerHTML };
+  }
   const parsed = await parseAsync(bytes, OPTIONS);
   const det = document.implementation.createHTMLDocument("");
   const nodes: Node[] = await renderDocument(parsed, OPTIONS);

@@ -41,6 +41,8 @@ export interface ReaderPanel {
   quote(): boolean;
   /** Abre a busca no documento (Ctrl+F). `false` se não há documento carregado. */
   find(): boolean;
+  /** Põe o foco no campo da página (Ctrl+G). `false` se não há documento carregado. */
+  gotoPage(): boolean;
 }
 
 /** Abas que o usuário mandou carregar nesta execução: ao voltar a elas, carregam sozinhas. */
@@ -79,7 +81,8 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
     if (p) void api.readerRemember(p.key, p.pos).catch((e) => console.error("não lembrou a posição de leitura", e));
   }
 
-  const kindName = () => KIND_NAME[tab && supported(tab) ? tab.kind : "pdf"];
+  // o leitor de documento serve a DOCX, ODT e OTT: o nome na tela é o da extensão
+  const kindName = () => (tab?.kind === "docx" ? (/\.(odt|ott)$/i.exec(tab.path ?? "")?.[1].toUpperCase() ?? "DOCX") : KIND_NAME[tab && supported(tab) ? tab.kind : "pdf"]);
   const supported = (t: TabState): t is TabState & { kind: Supported } => t.kind === "pdf" || t.kind === "epub" || t.kind === "docx";
   /** "Página" no PDF, "Capítulo" no EPUB. */
   const unit = () => (tab?.kind === "epub" ? "Capítulo" : "Página");
@@ -416,7 +419,7 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
     if (!t) return;
     void (async () => {
       const ext = supported(t) ? t.kind : "pdf";
-      const picked = await openDialog({ multiple: false, filters: [{ name: kindName(), extensions: ext === "docx" ? ["docx", "wps"] : [ext] }] });
+      const picked = await openDialog({ multiple: false, filters: [{ name: kindName(), extensions: ext === "docx" ? ["docx", "odt", "ott", "wps"] : [ext] }] });
       if (!picked || Array.isArray(picked)) return;
       try {
         const updated = await api.readerRelocate(t.id, picked);
@@ -573,5 +576,11 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
     zoomWheel: (deltaY) => !!view && (view.zoomBy(wheelFactor(deltaY)), true),
     quote,
     find: openFind,
+    gotoPage() {
+      const input = view ? root.querySelector<HTMLInputElement>(".rd-page-input") : null;
+      input?.focus();
+      input?.select();
+      return !!input;
+    },
   };
 }

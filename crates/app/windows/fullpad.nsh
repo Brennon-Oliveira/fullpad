@@ -88,6 +88,8 @@ Var FpNeedsChoice ; 1: outro programa já é a escolha do usuário para algum ti
 ; Documentos que o Fullpad só lê: entram no "Abrir com", nunca viram o padrão.
 !macro FP_EACH_READER M
   !insertmacro ${M} "docx" "Fullpad.docx"
+  !insertmacro ${M} "odt" "Fullpad.docx"
+  !insertmacro ${M} "ott" "Fullpad.docx"
 !macroend
 
 ; Associações gravadas pelo instalador 0.1.0 (o padrão do Tauri): ProgIDs "Markdown", "Texto" e "DBML".
@@ -281,7 +283,7 @@ FunctionEnd
 
   ${If} $FpOpenWith = 1
     !insertmacro FP_EACH_TEXT FP_OPENWITH
-    !insertmacro FP_PROGID "Fullpad.docx" "Documento do Word"
+    !insertmacro FP_PROGID "Fullpad.docx" "Documento de texto formatado"
     !insertmacro FP_EACH_READER FP_OPENWITH
     WriteRegStr HKCU "${FP_CLASSES}\SystemFileAssociations\text\OpenWithList\${MAINBINARYNAME}.exe" "" ""
   ${EndIf}

@@ -39,6 +39,8 @@ export interface StatusHandlers {
   onZoom(anchor: HTMLElement): void;
   onZoomOut(): void;
   onZoomIn(): void;
+  /** Clicou na posição de leitura: ir para uma página. */
+  onReaderGoto(): void;
 }
 
 const lens = (sign: "+" | "-") =>
@@ -99,6 +101,7 @@ export function mountStatusBar(root: HTMLElement, h: StatusHandlers) {
   ins.addEventListener("click", () => h.onOverwrite());
 
   layoutBtn.addEventListener("click", () => h.onLayout());
+  path.addEventListener("click", () => path.classList.contains("goto") && h.onReaderGoto());
 
   root.append(lang, layoutBtn, view, editBox, path, spacer, size, cursor, eol, enc, ins, zoomBox);
 
@@ -120,7 +123,8 @@ export function mountStatusBar(root: HTMLElement, h: StatusHandlers) {
       for (const e of [view, size, cursor, eol, enc, ins]) e.hidden = reading;
       path.textContent = (reading ? i.reader : i.path) ?? "";
       path.hidden = !path.textContent;
-      path.title = reading ? "Posição de leitura" : i.path ? "Caminho do nó sob o cursor" : "";
+      path.classList.toggle("goto", reading);
+      path.title = reading ? "Posição de leitura: clique para ir a uma página (Ctrl+G)" : i.path ? "Caminho do nó sob o cursor" : "";
       size.textContent = `tamanho: ${nf.format(i.size)}   linhas: ${nf.format(i.lines)}`;
       cursor.textContent = `Ln: ${nf.format(i.ln)}   Col: ${nf.format(i.col)}${i.pos === null ? "" : `   Pos: ${nf.format(i.pos)}`}`;
       eol.textContent = i.eolLabel;

@@ -16,6 +16,7 @@ Arquivos para abrir no app (Ctrl+O, ou arraste-os para a janela) e ver o que ele
 | `example.pdf` | Aba de leitura: sumário clicável, gráficos, tabelas, busca (`Ctrl+F`), citação (`Ctrl+Shift+C`) |
 | `example.epub` | Livro com 8 capítulos e posfácio: sumário, busca, zoom do texto, tema escuro, citação com capítulo |
 | `example.docx` | Aba de leitura de documento do Word: páginas com cabeçalho, tabela, imagem e nota de rodapé; sumário pelos títulos, zoom, busca (`Ctrl+F`) e citação (`Ctrl+Shift+C`) |
+| `example.odt` | O mesmo leitor para OpenDocument (ODT e OTT): texto corrido que o Fullpad divide em páginas, miniaturas na lateral ("Páginas"), `Ctrl+G` para ir a uma página, lista, tabela, imagem e nota |
 | `example.py` `.ts` `.rs` `.cs` `.sql` `.html` `.css` `.sh` | Código em cada linguagem. Hoje o destaque de sintaxe vale nos blocos do markdown (veja `example.md`); abertos direto, esses arquivos são texto puro |
 | `example.yaml` `example.toml` | Configuração. Abrem com a árvore ao lado do código (Ctrl+E), como o JSON, e o erro de sintaxe fica sublinhado |
 | `example.txt` | Texto puro: quebra de linha, localizar, substituir, ir para linha (`Ctrl+Alt+G`) |
@@ -23,7 +24,7 @@ Arquivos para abrir no app (Ctrl+O, ou arraste-os para a janela) e ver o que ele
 
 ## Regenerar
 
-`example.docx` sai de `_gerar/docx.mjs` (`node examples/_gerar/docx.mjs`, com as dependências da UI instaladas). `example.json`, `.csv` e `.tsv` saem de `_gerar/dados.py` (só Python 3). `imagens/example/*.png` (a imagem do `example.md`, nomeada pelo hash) sai de `_gerar/imagem.py`. `example.pdf` e `example.epub` saem de `_gerar/pdf.py` e `_gerar/epub.py`, que precisam de `reportlab` e `pillow` (o reportlab ainda não roda no Python 3.14; use 3.12):
+`example.docx` sai de `_gerar/docx.mjs` (`node examples/_gerar/docx.mjs`, com as dependências da UI instaladas) e `example.odt` de `_gerar/odt.py`. `example.json`, `.csv` e `.tsv` saem de `_gerar/dados.py` (só Python 3). `imagens/example/*.png` (a imagem do `example.md`, nomeada pelo hash) sai de `_gerar/imagem.py`. `example.pdf` e `example.epub` saem de `_gerar/pdf.py` e `_gerar/epub.py`, que precisam de `reportlab` e `pillow` (o reportlab ainda não roda no Python 3.14; use 3.12):
 
 ```sh
 uv venv --python 3.12 /tmp/v && uv pip install --python /tmp/v/bin/python reportlab pillow

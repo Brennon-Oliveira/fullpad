@@ -3,6 +3,8 @@
 
 import { api } from "../api";
 import { buildDocxDocument, renderDocx } from "./docxdoc";
+import { paginate } from "./docxpages";
+import { createThumbs } from "./docxthumbs";
 import { type EpubLink, attachFrameHandlers, fragmentToText } from "./epubdoc";
 import type { Hit } from "./find";
 import { applyHighlights, clearHighlights, revealRange, textRanges } from "./highlight";
@@ -44,19 +46,29 @@ export async function openDocxView(host: HTMLElement, id: string, size: number, 
 
   const root = el("div", "rd-epub");
   const toc = el("aside", "rd-toc");
-  toc.hidden = content.headings.length === 0 || (host.clientWidth > 0 && host.clientWidth < 720);
+  toc.hidden = true;
+  const thumbs = createThumbs((page) => goTo(page));
+  thumbs.el.hidden = host.clientWidth > 0 && host.clientWidth < 720;
   const main = el("div", "rd-epub-main");
   const bar = el("div", "rd-epub-bar");
-  const toggle = el("button", "rd-tool", "☰");
-  toggle.title = "Mostrar ou esconder o sumário";
+  const side = (label: string, title: string, show: HTMLElement, other: HTMLElement) => {
+    const b = el("button", "rd-tool", label);
+    b.title = title;
+    b.addEventListener("click", () => {
+      show.hidden = !show.hidden;
+      other.hidden = true;
+      if (zoom === null) applyZoom(); // a largura disponível mudou
+    });
+    return b;
+  };
+  const toggle = side("☰ Sumário", "Mostrar ou esconder o sumário", toc, thumbs.el);
   toggle.disabled = content.headings.length === 0;
-  toggle.addEventListener("click", () => (toc.hidden = !toc.hidden));
-  bar.append(toggle, el("span", "rd-epub-title", "A paginação pode ser diferente da do Word"));
+  bar.append(side("▤ Páginas", "Mostrar ou esconder as miniaturas das páginas", thumbs.el, toc), toggle, el("span", "rd-epub-title", "A paginação pode ser diferente da do Word"));
   const frame = el("iframe", "rd-epub-frame");
   frame.setAttribute("sandbox", "allow-same-origin"); // sem allow-scripts: nada do arquivo executa
   frame.title = title;
   main.append(bar, frame);
-  root.append(toc, main);
+  root.append(thumbs.el, toc, main);
   host.replaceChildren(root);
 
   let disposed = false;
@@ -88,7 +100,9 @@ export async function openDocxView(host: HTMLElement, id: string, size: number, 
 
   function report() {
     if (!ready) return;
-    hooks.onView(place().page, total, scale, zoom === null);
+    const { page } = place();
+    thumbs.mark(page);
+    hooks.onView(page, total, scale, zoom === null);
     window.clearTimeout(posTimer);
     posTimer = window.setTimeout(() => !disposed && hooks.onPosition(position()), 300);
   }
@@ -166,7 +180,9 @@ export async function openDocxView(host: HTMLElement, id: string, size: number, 
   frame.onload = () => {
     const d = doc();
     if (!d || disposed) return;
+    paginate(d);
     ready = true;
+    thumbs.build(content.head, pages());
     total = Math.max(1, pages().length);
     detach?.();
     detach = attachFrameHandlers(d, {
@@ -236,6 +252,7 @@ export async function openDocxView(host: HTMLElement, id: string, size: number, 
       detach?.();
       frame.onload = null;
       frame.srcdoc = "";
+      thumbs.dispose();
       host.replaceChildren();
     },
   };
