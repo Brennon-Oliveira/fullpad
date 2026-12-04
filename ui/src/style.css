@@ -260,6 +260,8 @@ button { font: inherit; color: inherit; }
 .cm-selectionBackground, .cm-focused .cm-selectionBackground { background: color-mix(in srgb, var(--accent) 30%, transparent) !important; }
 .cm-overwrite .cm-cursor { border-left: 0 !important; border-bottom: 2px solid var(--fg) !important; width: .6em; }
 .cm-panels { background: var(--bar); color: var(--fg); border-color: var(--border); }
+/* o CodeMirror põe os painéis em z-index 300, por cima do menu superior e das janelinhas do app */
+.cm-editor .cm-panels { z-index: 10; }
 .cm-panels input, .cm-panels button { font: inherit; }
 
 /* ---- cores do markdown no modo código (o preview renderizado tem as suas) ---- */
