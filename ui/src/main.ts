@@ -3745,7 +3745,11 @@ async function convertTo(format: ConvertFormat) {
       bytes = format === "docx" ? await (await import("./convert/todocx")).toDocx(blocks) : await (await import("./convert/toodt")).toOdt(blocks, format === "ott");
     }
     await api.exportFile(path, Array.from(bytes));
-    await message(`Salvo em ${path}.\n\nA conversão leva texto, títulos, listas, tabelas, imagens e links. Cores, fontes, margens, cabeçalhos e a divisão de páginas não vão junto.`, { title: "Exportado" });
+    const open = await ask(`Salvo em ${path}.\n\nA conversão leva texto, títulos, listas, tabelas, imagens e links. Cores, fontes, margens, cabeçalhos e a divisão de páginas não vão junto.`, { title: "Exportado", okLabel: "Abrir", cancelLabel: "Fechar" });
+    if (open) {
+      // se o destino já estava aberto, a aba relê o arquivo ao ser mostrada
+      await openPaths([path]);
+    }
   } catch (e) {
     await message(String(e), { title: "Não foi possível exportar", kind: "error" });
   }
