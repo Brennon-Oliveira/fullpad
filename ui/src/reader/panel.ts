@@ -388,10 +388,15 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
     page.min = "1";
     page.title = "Ir para a página";
     const total = el("span", "rd-total", "");
+    const jump = () => {
+      const n = Number(page.value);
+      if (page.value && Number.isFinite(n)) current()?.goTo(n);
+    };
+    // `change` pega as setinhas do campo e quem clica fora sem teclar Enter
+    page.addEventListener("change", jump);
     page.addEventListener("keydown", (e) => {
       if (e.key !== "Enter") return;
-      const n = Number(page.value);
-      if (Number.isFinite(n)) current()?.goTo(n);
+      jump();
       page.blur();
     });
     bar.append(
