@@ -166,4 +166,111 @@
     }, { rootMargin: '150px 0px', threshold: 0.2 });
     document.querySelectorAll('main video[preload="none"]').forEach(function (v) { io.observe(v); });
   }
+
+})();
+
+/* ---------- baixar: arquivo direto da última versão, pelo sistema de quem visita ----------
+   IIFE próprio: um erro nas animações acima não impede a troca dos botões. */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var REL_PAGE = 'https://github.com/Brennon-Oliveira/fullpad-releases/releases/latest';
+  var REL_API = 'https://api.github.com/repos/Brennon-Oliveira/fullpad-releases/releases/latest';
+  var REL_DL = 'https://github.com/Brennon-Oliveira/fullpad-releases/releases/download/';
+  var REL_KEY = 'fullpad-release-v1', REL_TTL = 30 * 60 * 1000, REL_FAIL_TTL = 5 * 60 * 1000;
+  var hero = $('dlHero'), nav = $('dlNav'), infoEl = $('dlInfo');
+  if (!hero) return;
+
+  // 'windows' | 'linux' | 'mac' | 'mobile' | '' (não sabemos: a seção "baixar" deixa escolher)
+  function visitorOS() {
+    var n = window.navigator || {}, ua = n.userAgent || '', d = n.userAgentData;
+    var plat = (d && d.platform) || n.platform || '';
+    var arm = /arm|aarch/i.test(n.platform || '');
+    if ((d && d.mobile) || /Android|iPhone|iPad|iPod/i.test(plat) || /Android|iPhone|iPad|iPod|Mobi|Windows Phone/i.test(ua)) return 'mobile';
+    // Android no modo "versão para computador": o user agent diz X11/Linux, mas a plataforma é ARM e a tela é de toque
+    if (arm && n.maxTouchPoints > 0 && /Linux/i.test(ua)) return 'mobile';
+    if (/Mac/i.test(plat) || /Macintosh|Mac OS X/i.test(ua)) return n.maxTouchPoints > 1 ? 'mobile' : 'mac';
+    if (/Win/i.test(plat) || /Windows/i.test(ua)) return 'windows';
+    if (/CrOS/i.test(ua)) return '';
+    // os pacotes são só x86_64: Linux em ARM (Raspberry Pi) fica como desconhecido
+    if ((/Linux/i.test(plat) || /Linux/i.test(ua)) && !arm) return 'linux';
+    return '';
+  }
+
+  var okUrl = function (u) { return typeof u === 'string' && u.indexOf(REL_DL) === 0 ? u : ''; };
+
+  // só aceita arquivos x86_64 do próprio repositório de releases
+  function pickAssets(rel) {
+    var out = { version: '' }, list = (rel && rel.assets) || [];
+    if (rel && /^v?\d+(\.\d+)*$/i.test(rel.tag_name || '')) out.version = rel.tag_name.replace(/^v/i, '');
+    var find = function (re) {
+      for (var i = 0; i < list.length; i++) {
+        var a = list[i] || {};
+        if (typeof a.name === 'string' && re.test(a.name) && okUrl(a.browser_download_url)) return a.browser_download_url;
+      }
+      return '';
+    };
+    out.windows = find(/_x64-setup\.exe$/i);
+    out.appimage = find(/_(amd64|x86_64)\.AppImage$/i);
+    out.deb = find(/_amd64\.deb$/i);
+    return out;
+  }
+
+  // falha (limite de 60 chamadas por hora sem login, rede) fica guardada 5 min, para não gastar outra chamada a cada recarga
+  var save = function (v) { try { sessionStorage.setItem(REL_KEY, JSON.stringify(v)); } catch (e) {} };
+
+  function loadRelease(done) {
+    try {
+      var c = JSON.parse(sessionStorage.getItem(REL_KEY) || 'null');
+      if (c && c.at && c.fail && Date.now() - c.at < REL_FAIL_TTL) return done(null);
+      if (c && c.at && Date.now() - c.at < REL_TTL && c.rel) {
+        var r = c.rel;
+        return done({ version: /^[\d.]+$/.test(r.version || '') ? r.version : '', windows: okUrl(r.windows), appimage: okUrl(r.appimage), deb: okUrl(r.deb) });
+      }
+    } catch (e) {}
+    if (!window.fetch) return done(null);
+    fetch(REL_API, { headers: { Accept: 'application/vnd.github+json' } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) {
+        var rel = pickAssets(j);
+        // release sem nenhum dos arquivos: não guarda, para pegar logo quando eles subirem
+        if (rel.windows || rel.appimage || rel.deb) save({ at: Date.now(), rel: rel });
+        done(rel);
+      })
+      .catch(function () { save({ at: Date.now(), fail: true }); done(null); });
+  }
+
+  var os = visitorOS(), FREE = 'grátis e de código aberto';
+  var none = os === 'mac' ? 'macOS' : (os === 'mobile' ? 'celular e tablet' : '');
+
+  // os botões do topo são criados uma vez; depois só os links mudam (não perde o foco de quem já chegou neles)
+  var mk = function (txt) { var a = document.createElement('a'); a.className = 'btn btn-p'; a.href = REL_PAGE; a.textContent = txt; return a; };
+  var heroBtns = {};
+  hero.textContent = '';
+  if (os === 'windows') hero.appendChild(heroBtns.windows = mk('Baixar para Windows'));
+  else if (os === 'linux') { hero.appendChild(heroBtns.appimage = mk('Baixar AppImage')); hero.appendChild(heroBtns.deb = mk('Baixar .deb')); }
+  else if (none) {
+    // aria-disabled em vez de disabled: continua no Tab e o leitor de tela anuncia o aviso
+    var b = document.createElement('button');
+    b.className = 'btn'; b.type = 'button'; b.setAttribute('aria-disabled', 'true');
+    b.textContent = 'Ainda sem suporte para ' + none;
+    hero.appendChild(b);
+    var warn = $('dlWarn');
+    if (warn) { warn.textContent = 'O fullpad ainda não tem suporte para ' + none + '. Os arquivos abaixo são para Windows e Linux.'; warn.hidden = false; }
+  } else { var a = mk('Baixar'); a.href = '#baixar'; hero.appendChild(a); }
+  // no Mac e no celular, o "Baixar" do menu leva ao aviso do topo
+  if (nav) nav.href = none ? '#topo' : '#baixar';
+
+  function apply(rel) {
+    rel = rel || {};
+    var link = function (el, url) { if (el && url) el.href = url; };
+    link($('dlWin'), rel.windows); link($('dlAppImage'), rel.appimage); link($('dlDeb'), rel.deb);
+    link(heroBtns.windows, rel.windows); link(heroBtns.appimage, rel.appimage); link(heroBtns.deb, rel.deb);
+    if (nav && os === 'windows' && rel.windows) nav.href = rel.windows;
+    var info = os === 'windows' ? 'Windows 10 e 11 · instalador .exe' : os === 'linux' ? 'Linux x86_64 · precisa do WebKitGTK 4.1' : none ? 'Por enquanto, só Windows 10/11 e Linux' : 'Windows 10/11 e Linux';
+    if (rel.version && (os === 'windows' || os === 'linux')) info += ' · versão ' + rel.version;
+    if (infoEl) infoEl.textContent = none ? info : info + ' · ' + FREE;
+  }
+  apply(null);
+  loadRelease(apply);
 })();
