@@ -166,4 +166,91 @@
     }, { rootMargin: '150px 0px', threshold: 0.2 });
     document.querySelectorAll('main video[preload="none"]').forEach(function (v) { io.observe(v); });
   }
+
+  /* ---------- baixar: arquivo direto da última versão, pelo sistema de quem visita ---------- */
+  var REL_PAGE = 'https://github.com/Brennon-Oliveira/fullpad-releases/releases/latest';
+  var REL_API = 'https://api.github.com/repos/Brennon-Oliveira/fullpad-releases/releases/latest';
+  var REL_DL = 'https://github.com/Brennon-Oliveira/fullpad-releases/releases/download/';
+  var REL_KEY = 'fullpad-release', REL_TTL = 30 * 60 * 1000;
+
+  // 'windows' | 'linux' | 'mac' | 'mobile' | '' (não sabemos)
+  function visitorOS() {
+    var n = window.navigator || {}, ua = n.userAgent || '', d = n.userAgentData;
+    var plat = (d && d.platform) || n.platform || '';
+    if ((d && d.mobile) || /Android|iPhone|iPad|iPod|Mobi|Windows Phone/i.test(ua)) return 'mobile';
+    if (/Mac/i.test(plat) || /Macintosh|Mac OS X/i.test(ua)) return n.maxTouchPoints > 1 ? 'mobile' : 'mac';
+    if (/Win/i.test(plat) || /Windows/i.test(ua)) return 'windows';
+    if (/CrOS/i.test(ua)) return '';
+    if (/Linux/i.test(plat) || /Linux|X11/i.test(ua)) return 'linux';
+    return '';
+  }
+
+  // só aceita arquivos do próprio repositório de releases
+  function pickAssets(rel) {
+    var out = { version: '' }, list = (rel && rel.assets) || [];
+    if (rel && /^v?\d+(\.\d+)*$/i.test(rel.tag_name || '')) out.version = rel.tag_name.replace(/^v/i, '');
+    var find = function (re) {
+      for (var i = 0; i < list.length; i++) {
+        var a = list[i] || {}, u = a.browser_download_url;
+        if (typeof a.name === 'string' && re.test(a.name) && typeof u === 'string' && u.indexOf(REL_DL) === 0) return u;
+      }
+      return '';
+    };
+    out.windows = find(/-setup\.exe$/i) || find(/\.exe$/i);
+    out.appimage = find(/\.AppImage$/i);
+    out.deb = find(/\.deb$/i);
+    return out;
+  }
+
+  function loadRelease(done) {
+    try {
+      var c = JSON.parse(sessionStorage.getItem(REL_KEY) || 'null');
+      if (c && c.at && Date.now() - c.at < REL_TTL && c.rel) return done(c.rel);
+    } catch (e) {}
+    if (!window.fetch) return done(null);
+    fetch(REL_API, { headers: { Accept: 'application/vnd.github+json' } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) {
+        var rel = pickAssets(j);
+        try { sessionStorage.setItem(REL_KEY, JSON.stringify({ at: Date.now(), rel: rel })); } catch (e) {}
+        done(rel);
+      })
+      .catch(function () { done(null); });
+  }
+
+  function renderDownloads(os, rel) {
+    rel = rel || {};
+    var link = function (id, url) { var el = $(id); if (el && url) el.href = url; };
+    // seção "baixar": sem o arquivo, o cartão continua indo para a página da versão
+    link('dlWin', rel.windows); link('dlAppImage', rel.appimage); link('dlDeb', rel.deb);
+
+    var btn = function (url, txt) { return '<a class="btn btn-p" href="' + esc(url) + '">' + esc(txt) + '</a>'; };
+    var off = function (txt) { return '<button class="btn" type="button" disabled>' + esc(txt) + '</button>'; };
+    var hero = '', info = '', nav = '#baixar';
+    if (os === 'windows') {
+      hero = btn(rel.windows || REL_PAGE, 'Baixar para Windows');
+      if (rel.windows) nav = rel.windows;
+      info = 'Windows 10 e 11 · instalador .exe';
+    } else if (os === 'linux') {
+      hero = btn(rel.appimage || REL_PAGE, 'Baixar AppImage') + btn(rel.deb || REL_PAGE, 'Baixar .deb');
+      info = 'Linux x86_64 · precisa do WebKitGTK 4.1';
+    } else if (os === 'mac') {
+      hero = off('Ainda sem suporte para macOS');
+      info = 'Por enquanto, só Windows 10/11 e Linux';
+    } else if (os === 'mobile') {
+      hero = off('Ainda sem suporte para celular');
+      info = 'Por enquanto, só Windows 10/11 e Linux';
+    } else {
+      hero = btn('#baixar', 'Baixar');
+      info = 'Windows 10/11 e Linux · grátis e de código aberto';
+    }
+    if (rel.version && (os === 'windows' || os === 'linux')) info += ' · versão ' + rel.version;
+    $('dlHero').innerHTML = hero;
+    $('dlInfo').textContent = info;
+    $('dlNav').href = nav;
+  }
+
+  var visOS = visitorOS();
+  renderDownloads(visOS, null);
+  loadRelease(function (rel) { renderDownloads(visOS, rel); });
 })();
