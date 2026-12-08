@@ -10,6 +10,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { type ImagePlan, allImages, createFileDrop, imageDropText } from "./filedrop";
 import { type FeedbackType, feedbackUrl } from "./feedback";
+import { showFeedbackTip } from "./feedbacktip";
 import { getVersion } from "@tauri-apps/api/app";
 import { api, type ClosedTab, type Encoding, type Eol, type Language, type LargeHit, type LayoutEdit, type LayoutState, type SaveMode, type Session, type TabState, type ViewMode } from "./api";
 import { acceptsImages, insertImage, registerImageHost, startPending } from "./mdimage";
@@ -4729,6 +4730,8 @@ async function boot() {
     shown = true;
     if (isMain) {
       await win.show(); // janela nasce escondida: sem flash branco
+      // só depois do primeiro quadro: antes disso o editor ainda toma o foco
+      requestAnimationFrame(() => showFeedbackTip(menubarEl.querySelector<HTMLElement>(".feedbackbtn")!));
       // com a janela já na tela, prepara a reserva para tirar abas sem demora
       window.setTimeout(() => void api.prewarm().catch(() => {}), 1500);
     } else {
