@@ -187,7 +187,8 @@ fn safe_selector(sel: &str) -> bool {
 }
 
 fn safe_media(q: &str) -> bool {
-    !q.is_empty() && q.len() < 200 && q.chars().all(|c| c.is_ascii_alphanumeric() || " (),:.-/<>=_".contains(c)) && !q.to_ascii_lowercase().contains("url")
+    // `</` fecharia o `<style>` do documento que recebe este CSS (o `<` sozinho é da sintaxe de faixa)
+    !q.is_empty() && q.len() < 200 && !q.contains("</") && q.chars().all(|c| c.is_ascii_alphanumeric() || " (),:.-/<>=_".contains(c)) && !q.to_ascii_lowercase().contains("url")
 }
 
 fn declarations(body: &str) -> String {
@@ -276,6 +277,12 @@ mod tests {
     fn media_queries_are_kept_but_filtered_inside() {
         let css = "@media screen and (max-width: 600px) { p { color: red; position: fixed } @font-face { src: url(x) } }\n@media url(x) { p { color: blue } }";
         assert_eq!(sanitize(css), "@media screen and (max-width: 600px){p{color:red;}\n}\n");
+    }
+
+    #[test]
+    fn a_media_query_cannot_close_the_style_element() {
+        assert_eq!(sanitize("@media x</style><b>oi</b> { p { color: red } }"), "");
+        assert_eq!(sanitize("@media (width < 600px) { p { color: red } }"), "@media (width < 600px){p{color:red;}\n}\n");
     }
 
     #[test]
