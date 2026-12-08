@@ -757,8 +757,17 @@ pub fn image_mime(path: &std::path::Path) -> Option<&'static str> {
     })
 }
 
-/// Caminho de uma imagem citada num JSON: `file://`, absoluto ou relativo à pasta do arquivo
-/// (`base`). Só devolve caminhos de extensão de imagem.
+/// Caminho de rede ou de dispositivo escrito num documento (`\\servidor\pasta`, `//servidor/pasta`,
+/// `\\?\UNC\…`, `\??\…`). No Windows, só de olhar um desses o sistema conecta ao servidor e pode
+/// enviar a credencial da pessoa, então um conteúdo não confiável nunca pode escolhê-lo.
+pub fn is_network_path(raw: &str) -> bool {
+    let s = raw.replace('\\', "/");
+    s.starts_with("//") || s.starts_with("/??/")
+}
+
+/// Caminho de uma imagem citada num documento (JSON, markdown): `file://`, absoluto ou relativo à
+/// pasta do arquivo (`base`). Só devolve caminhos de extensão de imagem, nunca de rede escritos no
+/// documento (a nota que mora numa pasta de rede segue valendo para caminhos relativos).
 pub fn resolve_image_path(value: &str, base: Option<&std::path::Path>) -> crate::Result<std::path::PathBuf> {
     use std::path::PathBuf;
     let raw = if starts_with_ci(value, "file://") {
@@ -769,6 +778,9 @@ pub fn resolve_image_path(value: &str, base: Option<&std::path::Path>) -> crate:
     } else {
         value.to_string()
     };
+    if is_network_path(&raw) {
+        return Err(crate::Error::Invalid("imagem em caminho de rede não é carregada".into()));
+    }
     let path = PathBuf::from(&raw);
     if image_mime(&path).is_none() {
         return Err(crate::Error::Invalid("não é um arquivo de imagem".into()));
@@ -1050,5 +1062,26 @@ mod tests {
         let f = std::fs::File::create(&big).unwrap();
         f.set_len(MAX_IMAGE_BYTES + 1).unwrap();
         assert!(read_image(&big).is_err());
+    }
+
+    #[test]
+    fn imagem_em_caminho_de_rede_e_recusada() {
+        let base = std::path::Path::new("/notas");
+        for v in [
+            "//servidor/pasta/x.png",
+            "\\\\servidor\\pasta\\x.png",
+            "/\\servidor\\x.png",
+            "\\\\?\\UNC\\servidor\\x.png",
+            "\\??\\UNC\\servidor\\x.png",
+            "file:////servidor/x.png",
+            "FILE:////servidor/x.png",
+            "file:///%5C%5Cservidor/x.png",
+            "file:///%2F%2Fservidor/x.png",
+        ] {
+            assert!(resolve_image_path(v, Some(base)).is_err(), "{v}");
+        }
+        for v in ["imagens/x.png", "/home/a/x.png", "C:\\fotos\\x.png", "file:///C:/x.png", "file:///home/x.png"] {
+            assert!(resolve_image_path(v, Some(base)).is_ok(), "{v}");
+        }
     }
 }
