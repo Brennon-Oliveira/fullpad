@@ -51,6 +51,16 @@ beforeEach(() => {
 });
 
 describe("painel do leitor", () => {
+  it("a falha de uma imagem fala em 'a imagem' e mostra o motivo", async () => {
+    picture.open.mockRejectedValueOnce("imagem grande demais para mostrar");
+    const p = createReaderPanel(root, host);
+    p.show(tab("img2", { kind: "image", title: "g.png", path: "C:/f/g.png" }));
+    await settle();
+    expect(root.textContent).toContain("Não foi possível abrir a imagem");
+    expect(root.textContent).toContain("imagem grande demais para mostrar");
+    p.hide();
+  });
+
   it("a imagem abre direto, sem o cartão e sem controle de páginas", async () => {
     picture.open.mockResolvedValue({ pages: 1, position: view.position, dispose: view.dispose, zoomBy: view.zoomBy, setZoom: view.setZoom, goTo() {}, resize() {} });
     const p = createReaderPanel(root, host);

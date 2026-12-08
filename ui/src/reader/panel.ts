@@ -284,7 +284,7 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
 
   function failed(message: string) {
     if (tab) loaded.delete(tab.id);
-    card(`Não foi possível abrir o ${kindName()}`, [message], [{ label: "Tentar de novo", primary: true, run: () => void check(true) }], "error");
+    card(`Não foi possível abrir ${tab?.kind === "image" ? "a imagem" : `o ${kindName()}`}`, [message], [{ label: "Tentar de novo", primary: true, run: () => void check(true) }], "error");
     host.onInfo(null);
   }
 
