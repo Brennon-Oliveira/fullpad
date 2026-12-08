@@ -225,6 +225,182 @@ fn declarations(body: &str) -> String {
     out
 }
 
+// ---- perfil das páginas HTML --------------------------------------------------------------------
+//
+// Uma página precisa de muito mais CSS que um livro (variáveis, flex, grid, posicionamento,
+// animações), e o iframe confina o desenho à área dele. Aqui os **nomes** de propriedade são livres,
+// mas as **funções** nos valores e as regras `@` seguem sendo lista de permissão: nada que busque um
+// recurso (`url()`, `image-set()`, `@import`, `@font-face`) passa, e nada pode fechar o `<style>`.
+
+const WEB_FUNCTIONS: &[&str] = &[
+    "var", "env", "calc", "min", "max", "clamp", "round", "mod", "rem", "abs", "sign", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "pow",
+    "sqrt", "hypot", "log", "exp", "rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color", "color-mix", "light-dark",
+    "linear-gradient", "radial-gradient", "conic-gradient", "repeating-linear-gradient", "repeating-radial-gradient", "repeating-conic-gradient",
+    "translate", "translatex", "translatey", "translatez", "translate3d", "scale", "scalex", "scaley", "scalez", "scale3d", "rotate", "rotatex",
+    "rotatey", "rotatez", "rotate3d", "skew", "skewx", "skewy", "matrix", "matrix3d", "perspective", "cubic-bezier", "steps", "linear", "repeat",
+    "minmax", "fit-content", "blur", "brightness", "contrast", "drop-shadow", "grayscale", "hue-rotate", "invert", "opacity", "saturate", "sepia",
+    "circle", "ellipse", "inset", "polygon", "path", "xywh", "rect", "counter", "counters", "attr", "format",
+];
+
+/// Nomes de função que podem aparecer num seletor (`:not(…)`, `::slotted(…)`) não passam por aqui:
+/// um seletor nunca carrega recurso.
+const MAX_WEB_DEPTH: u8 = 8;
+
+/// CSS de uma página HTML (o conteúdo de `<style>` ou de uma folha local).
+pub fn sanitize_web(css: &str) -> String {
+    let clean = strip_comments(css);
+    let mut out = String::new();
+    web_rules(&clean, 0, &mut out);
+    out
+}
+
+/// O atributo `style="…"` de um elemento, filtrado como as declarações de uma regra.
+pub fn sanitize_web_style(style: &str) -> String {
+    web_declarations(&strip_comments(style))
+}
+
+fn web_rules(s: &str, depth: u8, out: &mut String) {
+    let mut at = 0;
+    while at < s.len() {
+        let Some(stop) = find_top(s, at, b"{;") else { break };
+        let prelude = collapse_ws(s[at..stop].trim());
+        if s.as_bytes()[stop] == b';' {
+            at = stop + 1;
+            // `@layer a, b;` ordena camadas; `@import` e o resto são descartados
+            if prelude.starts_with("@layer ") && safe_at_prelude(&prelude[7..]) {
+                out.push_str(&format!("{prelude};\n"));
+            }
+            continue;
+        }
+        let Some(end) = matching_brace(s, stop + 1) else { break };
+        let body = &s[stop + 1..end];
+        at = end + 1;
+        if let Some(rest) = prelude.strip_prefix('@') {
+            let name: String = rest.chars().take_while(|c| c.is_ascii_alphabetic() || *c == '-').collect::<String>().to_ascii_lowercase();
+            let query = rest[name.len()..].trim();
+            let nests = matches!(name.as_str(), "media" | "supports" | "container" | "layer" | "keyframes" | "-webkit-keyframes");
+            if nests && depth < MAX_WEB_DEPTH && safe_at_prelude(query) {
+                let mut inner = String::new();
+                web_rules(body, depth + 1, &mut inner);
+                if !inner.is_empty() {
+                    out.push_str(&format!("{prelude}{{{inner}}}\n"));
+                }
+            }
+            continue;
+        }
+        if prelude.is_empty() || !safe_selector(&prelude) || !balanced(&prelude) {
+            continue;
+        }
+        let decls = web_declarations(body);
+        if !decls.is_empty() {
+            out.push_str(&format!("{prelude}{{{decls}}}\n"));
+        }
+    }
+}
+
+/// O que vem depois do nome de `@media`, `@supports`…: sem `<`/`</` perigoso, sem chaves e sem
+/// referência externa. (`@supports` pode citar `url(`, mas aqui nada que o cite passa.)
+fn safe_at_prelude(q: &str) -> bool {
+    let lower = q.to_ascii_lowercase();
+    q.len() < 300
+        && !q.contains("</")
+        && !q.contains(['\\', '{', '}', ';', '@'])
+        && !q.chars().any(|c| c.is_control())
+        && !lower.contains("url(")
+        && balanced(q)
+}
+
+/// Aspas e parênteses fechados: o navegador precisa ler o mesmo que o filtro leu.
+fn balanced(s: &str) -> bool {
+    let (mut depth, mut quote) = (0i32, None);
+    for c in s.chars() {
+        match quote {
+            Some(q) if c == q => quote = None,
+            Some(_) => {}
+            None if c == '"' || c == '\'' => quote = Some(c),
+            None if c == '(' || c == '[' => depth += 1,
+            None if c == ')' || c == ']' => {
+                depth -= 1;
+                if depth < 0 {
+                    return false;
+                }
+            }
+            None => {}
+        }
+    }
+    depth == 0 && quote.is_none()
+}
+
+fn web_declarations(body: &str) -> String {
+    let mut out = String::new();
+    let mut at = 0;
+    while at < body.len() {
+        let stop = find_top(body, at, b";").unwrap_or(body.len());
+        let decl = &body[at..stop];
+        at = stop + 1;
+        let Some((name, value)) = decl.split_once(':') else { continue };
+        let mut name = name.trim().to_string();
+        if !name.starts_with("--") {
+            name.make_ascii_lowercase();
+        }
+        let ident = !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+        if !ident || matches!(name.as_str(), "behavior" | "-moz-binding" | "src") {
+            continue;
+        }
+        let value = value.trim();
+        if value.is_empty() || !safe_web_value(value) {
+            continue;
+        }
+        out.push_str(&format!("{name}:{};", value.split(['\n', '\r', '\t']).map(str::trim).collect::<Vec<_>>().join(" ").trim()));
+    }
+    out
+}
+
+fn safe_web_value(value: &str) -> bool {
+    // `\` permitiria escrever `url` com escapes; `<` fecharia o `<style>`; `{}` e `@` abririam outra regra
+    if value.contains(['\\', '<', '{', '}', '@']) || value.chars().any(|c| c.is_control() && !matches!(c, '\n' | '\r' | '\t')) {
+        return false;
+    }
+    if !balanced(value) {
+        return false;
+    }
+    // toda função fora de strings precisa estar na lista
+    let mut quote = None;
+    let mut word = String::new();
+    let mut spaced = false; // `url (` também é recusado: a palavra vale até outra começar
+    for c in value.chars() {
+        if let Some(q) = quote {
+            if c == q {
+                quote = None;
+            } else if matches!(c, '\n' | '\r') {
+                return false;
+            }
+            continue;
+        }
+        match c {
+            '"' | '\'' => {
+                quote = Some(c);
+                word.clear();
+            }
+            '(' => {
+                if !word.is_empty() && !WEB_FUNCTIONS.contains(&word.to_ascii_lowercase().as_str()) {
+                    return false;
+                }
+                word.clear();
+            }
+            c if c.is_alphanumeric() || c == '-' || c == '_' => {
+                if std::mem::take(&mut spaced) {
+                    word.clear();
+                }
+                word.push(c);
+            }
+            c if c.is_whitespace() => spaced = true,
+            _ => word.clear(),
+        }
+    }
+    true
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -290,6 +466,44 @@ mod tests {
         // o seletor com chaves na string é recusado (conservador), mas o que vem depois segue de pé
         let css = "a[title=\"}{;\"] { color: red }\np { font-family: \"A;B\", serif; color: blue }";
         assert_eq!(sanitize(css), "p{font-family:\"A;B\", serif;color:blue;}\n");
+    }
+
+    #[test]
+    fn web_keeps_modern_layout() {
+        let css = ":root { --destaque: #4f8cff } .c { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); position: sticky; box-shadow: 0 2px 8px rgb(0 0 0 / .08); background: linear-gradient(135deg, var(--destaque), #8e44ad) !important }\n@keyframes k { from { opacity: 0 } to { opacity: 1 } }\n@media (prefers-color-scheme: dark) { :root { --fundo: #14181f } }\n.q::before { content: \"url(x) é texto\" }";
+        let out = sanitize_web(css);
+        for want in ["--destaque:#4f8cff;", "repeat(auto-fit, minmax(220px, 1fr))", "position:sticky;", "rgb(0 0 0 / .08)", "linear-gradient(", "!important", "@keyframes k{from{opacity:0;}", "@media (prefers-color-scheme: dark){:root{--fundo:#14181f;}", "content:\"url(x) é texto\";"] {
+            assert!(out.contains(want), "faltou {want} em {out}");
+        }
+    }
+
+    #[test]
+    fn web_never_loads_anything() {
+        for css in [
+            "@import url(http://e.invalid/a.css);",
+            "@import 'a.css';",
+            "@font-face { font-family: x; src: url(f.woff) }",
+            "a { background: url(http://e.invalid/x.png) }",
+            "a { background: URL ( x ) }",
+            "a { background: ur/**/l(x) }",
+            "a { background: \\75rl(x) }",
+            "a { --x: url(x) }",
+            "a { background: image-set(\"x.png\" 1x) }",
+            "a { background: -webkit-image-set('x.png' 1x) }",
+            "a { background: image(\"x.png\") }",
+            "a { background: cross-fade(x, y) }",
+            "a { background: src(var(--x)) }",
+            "a { behavior: x }",
+            "a { width: expression(alert(1)) }",
+            "a { content: \"</style><b>\" }",
+            "@media x</style><b> { a { color: red } }",
+            "@layer x</style> { a { color: red } }",
+            "a</style> { color: red }",
+            "a { content: \"sem fim }",
+        ] {
+            assert_eq!(sanitize_web(css), "", "{css}");
+        }
+        assert_eq!(sanitize_web_style("color: red; background: url(x); margin: 0"), "color:red;margin:0;");
     }
 
     #[test]

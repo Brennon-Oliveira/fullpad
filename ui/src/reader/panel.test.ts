@@ -20,6 +20,9 @@ vi.mock("./pdfview", () => ({
 const epub = vi.hoisted(() => ({ open: vi.fn() }));
 vi.mock("./epubview", () => ({ openEpubView: epub.open }));
 
+const picture = vi.hoisted(() => ({ open: vi.fn() }));
+vi.mock("./imageview", () => ({ openImageView: picture.open }));
+
 import { createReaderPanel } from "./panel";
 
 const tab = (id: string, extra: Partial<TabState> = {}): TabState =>
@@ -48,6 +51,19 @@ beforeEach(() => {
 });
 
 describe("painel do leitor", () => {
+  it("a imagem abre direto, sem o cartão e sem controle de páginas", async () => {
+    picture.open.mockResolvedValue({ pages: 1, position: view.position, dispose: view.dispose, zoomBy: view.zoomBy, setZoom: view.setZoom, goTo() {}, resize() {} });
+    const p = createReaderPanel(root, host);
+    p.show(tab("img1", { kind: "image", title: "foto.png", path: "C:/f/foto.png" }));
+    await settle();
+    expect(picture.open).toHaveBeenCalledTimes(1);
+    expect(api.readerCheck).not.toHaveBeenCalled();
+    expect(root.querySelector(".rd-page-input")).toBeNull();
+    expect(buttons()).toContain("100%");
+    expect(p.gotoPage()).toBe(false);
+    p.hide();
+  });
+
   it("abrir a aba só mostra o botão: nada do arquivo é lido nem processado", async () => {
     const p = createReaderPanel(root, host);
     p.show(tab("a1"));

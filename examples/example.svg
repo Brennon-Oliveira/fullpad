@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Abra no Fullpad: o desenho fica ao lado do código (Ctrl+E). Ele é mostrado como imagem, então o
+     <script> não roda e a imagem da rede não é buscada. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 420" width="640" height="420">
+  <title>Mapa da estação meteorológica</title>
+  <desc>Um desenho fictício com degradês, formas reaproveitadas, texto em curva e animação.</desc>
+
+  <defs>
+    <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e3a8a" />
+      <stop offset="1" stop-color="#93c5fd" />
+    </linearGradient>
+    <radialGradient id="sol">
+      <stop offset="0" stop-color="#fff7ae" />
+      <stop offset="1" stop-color="#f59e0b" />
+    </radialGradient>
+    <symbol id="pinheiro" viewBox="0 0 40 60">
+      <rect x="17" y="46" width="6" height="14" fill="#7c4a21" />
+      <polygon points="20,0 38,26 26,26 40,48 0,48 14,26 2,26" fill="#166534" />
+    </symbol>
+    <path id="arco" d="M 120 130 Q 320 20 520 130" />
+  </defs>
+
+  <style>
+    .rotulo { font: 600 14px system-ui, sans-serif; fill: #0f172a; }
+    .titulo { font: 700 26px system-ui, sans-serif; fill: #ffffff; }
+    .linha { fill: none; stroke: #0f172a; stroke-width: 2; stroke-dasharray: 6 5; }
+  </style>
+
+  <rect width="640" height="420" fill="url(#ceu)" />
+
+  <!-- Sol que pulsa -->
+  <circle cx="540" cy="80" r="38" fill="url(#sol)">
+    <animate attributeName="r" values="34;42;34" dur="4s" repeatCount="indefinite" />
+  </circle>
+
+  <text class="titulo"><textPath href="#arco" startOffset="50%" text-anchor="middle">Serra do Vento · Estação 7</textPath></text>
+
+  <!-- Montanhas -->
+  <path d="M0 320 L150 150 L260 270 L370 120 L520 300 L640 210 L640 420 L0 420 Z" fill="#64748b" />
+  <path d="M370 120 L400 156 L385 152 L372 168 L356 150 L342 156 Z" fill="#f8fafc" />
+  <path d="M0 360 C 120 300, 260 380, 400 330 S 580 320, 640 340 L640 420 L0 420 Z" fill="#4d7c0f" />
+
+  <!-- Pinheiros (o mesmo símbolo, reaproveitado) -->
+  <use href="#pinheiro" x="40" y="300" width="40" height="60" />
+  <use href="#pinheiro" x="90" y="315" width="32" height="48" />
+  <use href="#pinheiro" x="560" y="290" width="44" height="66" />
+
+  <!-- Estação -->
+  <g transform="translate(300 262)">
+    <rect x="-3" y="0" width="6" height="80" fill="#e2e8f0" />
+    <g>
+      <path d="M0 0 L36 -6 L36 6 Z M0 0 L-24 28 L-34 20 Z M0 0 L-12 -35 L0 -37 Z" fill="#ef4444" />
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="3s" repeatCount="indefinite" />
+    </g>
+    <circle r="5" fill="#0f172a" />
+  </g>
+
+  <path class="linha" d="M300 262 C 340 200, 420 220, 470 190" />
+  <rect x="430" y="160" width="150" height="42" rx="8" fill="#ffffff" opacity="0.92" />
+  <text class="rotulo" x="445" y="178">Vento: 42 km/h</text>
+  <text class="rotulo" x="445" y="194">Umidade: 61%</text>
+
+  <!-- Nada disto acontece dentro de uma imagem -->
+  <script>alert("este script nunca roda");</script>
+  <image href="https://example.com/rastreador.png" x="0" y="0" width="1" height="1" />
+</svg>

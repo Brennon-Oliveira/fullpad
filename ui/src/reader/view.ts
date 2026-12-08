@@ -9,7 +9,7 @@ export interface ViewHooks {
   /** O arquivo não pôde ser processado: a visão já foi desfeita. */
   onFatal(message: string): void;
   /** Posição atual (página no PDF, capítulo no EPUB), total e escala em uso. */
-  onView(page: number, total: number, scale: number, fit: boolean): void;
+  onView(page: number, total: number, scale: number, fit: boolean, info?: string): void;
   /** Ctrl+Shift+C dentro do documento (o EPUB fica num iframe, onde o painel não ouve teclas). */
   onQuote?(): void;
   /** Botão direito dentro do documento, em coordenadas da janela. */
@@ -45,5 +45,7 @@ export interface ReaderView {
   find?: Findable;
   /** Copia a seleção como texto (o EPUB mora num iframe, onde o `copy` do painel não alcança). */
   copySelection?(): void;
+  /** Só a aba de imagem: o `<img>` na tela, para copiar. */
+  image?(): HTMLImageElement | null;
   dispose(): Promise<void>;
 }

@@ -1,10 +1,11 @@
-/** `pdf`, `epub` e `docx`: aba de leitura (sem texto). Só `effectiveLang` o devolve; `detectLanguage` nunca. */
-export type Lang = "plain" | "markdown" | "dbml" | "mermaid" | "latex" | "json" | "csv" | "yaml" | "toml" | "pdf" | "epub" | "docx";
+/** `pdf`, `epub`, `docx` e `image`: aba de leitura (sem texto). Só `effectiveLang` o devolve; `detectLanguage` nunca. */
+export type Lang = "plain" | "markdown" | "dbml" | "mermaid" | "latex" | "html" | "svg" | "json" | "csv" | "yaml" | "toml" | "pdf" | "epub" | "docx" | "image";
 
 const MD_EXT = new Set(["md", "markdown", "mdown", "mkd", "mdx"]);
 const DBML_EXT = new Set(["dbml", "dbmlx"]);
 const MERMAID_EXT = new Set(["mmd", "mermaid"]);
 const LATEX_EXT = new Set(["tex", "latex", "ltx"]);
+const HTML_EXT = new Set(["html", "htm", "xhtml"]);
 const JSON_EXT = new Set(["json", "jsonc", "geojson", "webmanifest"]);
 const YAML_EXT = new Set(["yaml", "yml"]);
 const TOML_EXT = new Set(["toml"]);
@@ -51,6 +52,8 @@ export function detectLanguage(text: string, path: string | null): Lang {
     if (DBML_EXT.has(ext)) return "dbml";
     if (MERMAID_EXT.has(ext)) return "mermaid";
     if (LATEX_EXT.has(ext)) return "latex";
+    if (HTML_EXT.has(ext)) return "html";
+    if (ext === "svg") return "svg";
     if (JSON_EXT.has(ext)) return "json";
     if (CSV_EXT.has(ext)) return "csv";
     if (YAML_EXT.has(ext)) return "yaml";

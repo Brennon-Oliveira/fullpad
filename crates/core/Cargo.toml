@@ -11,6 +11,7 @@ base64 = "0.22"
 dirs = "7.0.0"
 encoding_rs = "0.8.44"
 flate2 = "1.1.10"
+imagesize = { version = "0.15.0", default-features = false, features = ["bmp", "gif", "heif", "ico", "jpeg", "png", "webp"] }
 memchr = "2"
 quick-xml = "0.37"
 regex = "1.13.1"

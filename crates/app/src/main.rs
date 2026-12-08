@@ -1026,6 +1026,36 @@ async fn reader_read(state: State<'_, AppState>, id: String, offset: u64, len: u
     Ok(tauri::ipc::Response::new(bytes))
 }
 
+/// A imagem de uma aba de imagem, inteira, depois de conferir formato, tamanho e pixels.
+#[tauri::command]
+async fn image_view(state: State<'_, AppState>, id: String) -> Result<tauri::ipc::Response, String> {
+    let id = parse_id(&id)?;
+    let store = state.store.clone();
+    let bytes = tauri::async_runtime::spawn_blocking(move || {
+        let (kind, path) = store.reader_file(id).map_err(err)?;
+        if kind != TabKind::Image {
+            return Err("a aba não é uma imagem".to_string());
+        }
+        fullpad_core::picture::read_picture(&path).map_err(err)
+    })
+    .await
+    .map_err(err)??;
+    Ok(tauri::ipc::Response::new(bytes))
+}
+
+/// Confere se o SVG pode ser desenhado sem travar a janela (a UI o mostra só como `<img>`).
+#[tauri::command]
+async fn svg_check(text: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || fullpad_core::picture::check_svg(&text).map_err(err)).await.map_err(err)?
+}
+
+/// A visão segura de um HTML: o texto vem do editor e `base` é a pasta do arquivo da aba (como no
+/// `json_preview_image`). Só se lê o que estiver **dentro** dela (`htmlview`).
+#[tauri::command]
+async fn html_preview(text: String, base: Option<PathBuf>) -> Result<fullpad_core::htmlview::HtmlView, String> {
+    tauri::async_runtime::spawn_blocking(move || fullpad_core::htmlview::render(&text, base.as_deref()).map_err(err)).await.map_err(err)?
+}
+
 /// O arquivo sumiu ou foi movido: o usuário escolheu outro caminho para a mesma aba. Tem de ser
 /// do mesmo tipo (um PDF continua PDF); a posição de leitura é mantida.
 #[tauri::command]
@@ -1034,7 +1064,7 @@ fn reader_relocate(state: State<AppState>, id: String, path: PathBuf) -> Result<
     let _g = state.session_lock.lock().unwrap();
     let mut session = state.store.load_session().map_err(err)?;
     let tab = session.tabs.iter_mut().find(|t| t.id == id).ok_or("aba não encontrada")?;
-    if !matches!(tab.kind, TabKind::Pdf | TabKind::Epub | TabKind::Docx) || fullpad_core::docx::reader_kind(&path).map_err(err)? != Some(tab.kind) {
+    if !matches!(tab.kind, TabKind::Pdf | TabKind::Epub | TabKind::Docx | TabKind::Image) || fullpad_core::docx::reader_kind(&path).map_err(err)? != Some(tab.kind) {
         return Err("escolha um arquivo do mesmo tipo".into());
     }
     if fullpad_core::reader::status(&path).map_err(err)? == FileStatus::Missing {
@@ -1888,6 +1918,9 @@ fn main() {
             csv_structure,
             json_format,
             json_preview_image,
+            image_view,
+            svg_check,
+            html_preview,
             image_save,
             image_import,
             dbml_includes,

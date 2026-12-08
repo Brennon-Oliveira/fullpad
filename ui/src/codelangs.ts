@@ -124,6 +124,10 @@ export const pickableLanguages: readonly LanguageDescription[] = codeLanguages.f
 /** O destaque do LaTeX: a linguagem `latex` do app (arquivos `.tex`) é um tipo próprio, fora do seletor de Lang. */
 export const latexDescription = codeLanguages.find((l) => l.name === "LaTeX")!;
 
+/** HTML e SVG também são tipos próprios (têm visão), com o destaque fixo. */
+export const htmlDescription = codeLanguages.find((l) => l.name === "HTML")!;
+export const xmlDescription = codeLanguages.find((l) => l.name === "XML")!;
+
 /** Valor de `TabState.code_lang` para "sem destaque" (texto puro). */
 export const NO_CODE_LANG = "none";
 

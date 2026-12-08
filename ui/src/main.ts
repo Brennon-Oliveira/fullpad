@@ -45,7 +45,7 @@ import type { ReaderPos } from "./reader/pos";
 import { parseDelims, withDelim, withoutDelim } from "./csv/remember";
 import { type CsvSettings, activeDelimiter, readCsvSettings } from "./csv/settings";
 import { type Lang, detectLanguage, extOf } from "./language";
-import { codeLanguageFor, latexDescription } from "./codelangs";
+import { codeLanguageFor, htmlDescription, latexDescription, xmlDescription } from "./codelangs";
 import { pinnedFirst, toCloseAll, toCloseOthers, toCloseSaved, withUnsavedChanges } from "./tabsets";
 import { MAX_PREVIEW_CHARS } from "./livepreview";
 const MAX_MERMAID_CHARS = 100_000; // mesmo valor de mermaid/render.ts
@@ -53,7 +53,9 @@ const MAX_TEX_CHARS = 500_000; // mesmo valor de latex/panel.ts
 const MAX_DIAGRAM_CHARS = 500_000; // mesmo valor de dbml/panel.ts (não importamos o módulo no boot)
 const MAX_JSON_CHARS = 8_000_000; // mesmo valor de json/panel.ts
 const MAX_CSV_CHARS = 50_000_000; // mesmo valor de csv/panel.ts
-import { type ConvertFormat, codeLangItems, documentExportItem, exportItem, isTree, languageItems, mountMenuBar, sideOnly, topMenus, viewItems, zoomItems } from "./menus";
+const MAX_HTML_CHARS = 2_000_000; // o teto em bytes é do Rust (core::htmlview)
+const MAX_SVG_CHARS = 5_000_000; // idem (core::picture)
+import { type ConvertFormat, codeLangItems, documentExportItem, exportItem, isTree, isWeb, languageItems, mountMenuBar, sideOnly, topMenus, viewItems, zoomItems } from "./menus";
 import { type FormatId, runFormat } from "./mdtoolbar";
 import { type Outline, type OutlineSide, createOutline } from "./outline";
 import { type OutlineItem, activeIndex, treeOutline } from "./outlinecore";
@@ -140,7 +142,7 @@ interface Group {
   /** Muda a cada edição/troca de aba: o diagrama só se liga ao código se for da mesma versão. */
   rev: number;
   diagram?: DiagramPanel;
-  diagramKind?: "dbml" | "mermaid" | "latex"; // de qual linguagem é o painel que está em `diagram`
+  diagramKind?: "dbml" | "mermaid" | "latex" | "html" | "svg"; // de qual linguagem é o painel que está em `diagram`
   diagramLoading?: Promise<void>;
   diagramTab: string | null; // aba cujo diagrama está na tela
   /** "Ver layout" do `.dbmlx`: o JSON do layout no lugar do diagrama. */
@@ -257,6 +259,7 @@ function effectiveLang(tab: TabState): Lang {
   if (tab.kind === "pdf") return "pdf";
   if (tab.kind === "epub") return "epub";
   if (tab.kind === "docx") return "docx";
+  if (tab.kind === "image") return "image";
   return tab.language === "auto" ? (detected.get(tab.id) ?? "plain") : tab.language;
 }
 
@@ -264,7 +267,7 @@ function effectiveLang(tab: TabState): Lang {
 function previewAvailable(tab: TabState): boolean {
   const len = states.get(tab.id)?.doc.length ?? 0;
   const lang = effectiveLang(tab);
-  return (lang === "markdown" && len <= MAX_PREVIEW_CHARS) || (lang === "dbml" && len <= MAX_DIAGRAM_CHARS) || (lang === "mermaid" && len <= MAX_MERMAID_CHARS) || (lang === "latex" && len <= MAX_TEX_CHARS) || (isTree(lang) && len <= MAX_JSON_CHARS) || (lang === "csv" && len <= MAX_CSV_CHARS);
+  return (lang === "markdown" && len <= MAX_PREVIEW_CHARS) || (lang === "dbml" && len <= MAX_DIAGRAM_CHARS) || (lang === "mermaid" && len <= MAX_MERMAID_CHARS) || (lang === "latex" && len <= MAX_TEX_CHARS) || (lang === "html" && len <= MAX_HTML_CHARS) || (lang === "svg" && len <= MAX_SVG_CHARS) || (isTree(lang) && len <= MAX_JSON_CHARS) || (lang === "csv" && len <= MAX_CSV_CHARS);
 }
 
 /** Como o arquivo aparece: só código, renderizado no próprio texto (markdown) ou ao lado do código. */
@@ -273,7 +276,7 @@ type ViewKind = "source" | "inline" | "split" | "only";
 function viewKind(tab: TabState): ViewKind {
   if (!previewAvailable(tab) || tab.mode === "source") return "source";
   const lang = effectiveLang(tab);
-  if (tab.mode === "only" && (lang === "dbml" || lang === "mermaid") && !tab.detached) return "only"; // só o diagrama, sem o código
+  if (tab.mode === "only" && (lang === "dbml" || lang === "mermaid" || isWeb(lang)) && !tab.detached) return "only"; // só o diagrama, sem o código
   if (sideOnly(lang)) return "split"; // diagrama e árvore sempre ficam ao lado
   return tab.mode === "split" ? "split" : "inline";
 }
@@ -286,6 +289,7 @@ function viewLabel(tab: TabState): string {
   if (tab.detached) return "Janela separada";
   if (effectiveLang(tab) === "dbml" || effectiveLang(tab) === "mermaid") return k === "only" ? "Só diagrama" : "Diagrama";
   if (effectiveLang(tab) === "latex") return "Equações";
+  if (isWeb(effectiveLang(tab))) return k === "only" ? "Só visualização" : "Visualização";
   if (isTree(effectiveLang(tab))) return "Árvore";
   if (effectiveLang(tab) === "csv") return k === "inline" ? "Tabela" : "Tabela e código";
   return k === "inline" ? "Preview" : "Lado a lado";
@@ -399,6 +403,10 @@ function supportFor(tab: TabState): Extension | undefined {
       return mermaidLanguage;
     case "latex":
       return codeSupports.get(latexDescription.name);
+    case "html":
+      return codeSupports.get(htmlDescription.name);
+    case "svg":
+      return codeSupports.get(xmlDescription.name);
     case "json":
     case "yaml":
     case "toml":
@@ -421,6 +429,8 @@ const codeLoading = new Set<string>();
 function codeLangOf(tab: TabState) {
   if (isReader(tab)) return null;
   if (effectiveLang(tab) === "latex") return latexDescription; // tipo próprio, com destaque fixo
+  if (effectiveLang(tab) === "html") return htmlDescription;
+  if (effectiveLang(tab) === "svg") return xmlDescription;
   return effectiveLang(tab) === "plain" ? codeLanguageFor(tab.path, tab.code_lang) : null;
 }
 
@@ -641,7 +651,7 @@ function syncDetached(textChanged: boolean) {
 
 function toggleDetached() {
   const tab = activeTab();
-  if (!previewAvailable(tab) || ["yaml", "toml"].includes(effectiveLang(tab))) return; // a árvore de YAML/TOML não vai para janela própria
+  if (!previewAvailable(tab) || ["yaml", "toml", "html", "svg"].includes(effectiveLang(tab))) return; // a árvore de YAML/TOML não vai para janela própria
   if (tab.detached) tab.detached = false;
   else {
     tab.detached = true;
@@ -656,7 +666,7 @@ function toggleDetached() {
 
 // ---- diagrama DBML (carregado sob demanda) ------------------------------------
 
-const isDiagramLang = (l: Lang): l is "dbml" | "mermaid" | "latex" => l === "dbml" || l === "mermaid" || l === "latex";
+const isDiagramLang = (l: Lang): l is "dbml" | "mermaid" | "latex" | "html" | "svg" => l === "dbml" || l === "mermaid" || l === "latex" || isWeb(l);
 const diagramWanted = (tab: TabState) => previewOn(tab) && !tab.detached && isDiagramLang(effectiveLang(tab));
 
 // ---- árvore JSON ao lado do código (carregada sob demanda) ----------------------------
@@ -1525,7 +1535,7 @@ function syncDiagram(textChanged = false) {
     return;
   }
   void syncLayoutPane(g, tab); // "Ver layout": o JSON no lugar do código; o diagrama segue ao lado
-  const kind = effectiveLang(tab) as "dbml" | "mermaid" | "latex";
+  const kind = effectiveLang(tab) as "dbml" | "mermaid" | "latex" | "html" | "svg";
   if (g.diagram && g.diagramKind !== kind) {
     // a aba mudou de DBML para Mermaid (ou ao contrário): o painel de antes não serve
     g.diagram.hide();
@@ -1557,7 +1567,17 @@ function syncDiagram(textChanged = false) {
   if (g.diagram) return run();
   g.diagramEl.classList.add("on"); // já abre o espaço enquanto o módulo carrega
   g.diagramLoading ??=
-    kind === "mermaid"
+    kind === "html"
+      ? import("./web/htmlpanel").then((m) => {
+          g.diagram = m.createHtmlPanel(g.diagramEl, { base: () => dirOf(tabOf(g)?.path ?? null) });
+          g.diagramKind = "html";
+        })
+    : kind === "svg"
+      ? import("./web/svgpanel").then((m) => {
+          g.diagram = m.createSvgPanel(g.diagramEl);
+          g.diagramKind = "svg";
+        })
+    : kind === "mermaid"
       ? import("./mermaid/panel").then((m) => {
           g.diagram = m.createMermaidPanel(g.diagramEl, { isDark });
           g.diagramKind = "mermaid";
@@ -1630,7 +1650,7 @@ const ENC_LABEL: Record<Encoding, string> = {
   utf16be: "UTF-16 BE BOM",
   windows1252: "Windows-1252",
 };
-const LANG_LABEL: Record<Lang, string> = { plain: "Texto simples", markdown: "Markdown", dbml: "DBML", mermaid: "Mermaid", latex: "LaTeX", json: "JSON", csv: "CSV", yaml: "YAML", toml: "TOML", pdf: "PDF", epub: "EPUB", docx: "DOCX" };
+const LANG_LABEL: Record<Lang, string> = { plain: "Texto simples", markdown: "Markdown", dbml: "DBML", mermaid: "Mermaid", latex: "LaTeX", json: "JSON", csv: "CSV", yaml: "YAML", toml: "TOML", pdf: "PDF", epub: "EPUB", docx: "DOCX", html: "HTML", svg: "SVG", image: "Imagem" };
 
 function langLabel(tab: TabState): string {
   const l = LANG_LABEL[effectiveLang(tab)];
@@ -3646,12 +3666,12 @@ async function checkUpdates(manual: boolean) {
 // ---- arquivos ---------------------------------------------------------------
 
 const OPEN_FILTERS = [
-  { name: "Texto, Markdown, DBML, Mermaid, LaTeX, JSON, YAML, TOML, CSV, PDF, EPUB e documentos", extensions: ["md", "markdown", "txt", "dbml", "dbmlx", "mmd", "mermaid", "tex", "latex", "ltx", "json", "jsonc", "yaml", "yml", "toml", "csv", "tsv", "pdf", "epub", "docx", "odt", "ott", "wps"] },
+  { name: "Texto, Markdown, DBML, Mermaid, LaTeX, JSON, YAML, TOML, CSV, HTML, PDF, EPUB, documentos e imagens", extensions: ["html", "htm", "xhtml", "svg", "png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "avif", "md", "markdown", "txt", "dbml", "dbmlx", "mmd", "mermaid", "tex", "latex", "ltx", "json", "jsonc", "yaml", "yml", "toml", "csv", "tsv", "pdf", "epub", "docx", "odt", "ott", "wps"] },
   { name: "Todos os arquivos", extensions: ["*"] },
 ];
 
 const FILTERS = [
-  { name: "Texto, Markdown, DBML, Mermaid, LaTeX, JSON, YAML, TOML e CSV", extensions: ["md", "markdown", "txt", "dbml", "dbmlx", "mmd", "mermaid", "tex", "latex", "ltx", "json", "jsonc", "yaml", "yml", "toml", "csv", "tsv"] },
+  { name: "Texto, Markdown, DBML, Mermaid, LaTeX, JSON, YAML, TOML, CSV, HTML e SVG", extensions: ["html", "htm", "xhtml", "svg", "md", "markdown", "txt", "dbml", "dbmlx", "mmd", "mermaid", "tex", "latex", "ltx", "json", "jsonc", "yaml", "yml", "toml", "csv", "tsv"] },
   { name: "Todos os arquivos", extensions: ["*"] },
 ];
 
@@ -3843,7 +3863,7 @@ async function openPaths(paths: string[]) {
     snapshotActive();
     try {
       // PDF/EPUB abrem como aba de leitura (o arquivo só é lido quando o usuário clicar em "Carregar")
-      const reader = /\.(pdf|epub|docx|odt|ott|wps)$/i.test(path);
+      const reader = /\.(pdf|epub|docx|odt|ott|wps|png|jpe?g|gif|webp|bmp|ico|avif)$/i.test(path);
       // arquivo de texto muito grande: modo de lotes (o arquivo nem é lido; os comuns seguem o caminho de sempre)
       const probe = reader ? ({ kind: "normal" } as const) : await api.largeProbe(path);
       if (probe.kind === "utf16" && !(await confirmWholeLoad(path, probe.size))) continue;
@@ -3863,7 +3883,8 @@ function suggestedName(tab: TabState): string {
   const base = (tab.title && tab.title !== "Nova nota" ? tab.title : "nota")
     .replace(/[\\/:*?"<>|…]/g, "")
     .trim();
-  return `${base || "nota"}.${effectiveLang(tab) === "markdown" ? "md" : "txt"}`;
+  const lang = effectiveLang(tab);
+  return `${base || "nota"}.${lang === "markdown" ? "md" : isWeb(lang) ? lang : "txt"}`;
 }
 
 /** Salva a aba; sem caminho (ou `forceDialog`) abre "Salvar como". */
@@ -4235,6 +4256,7 @@ function setLanguage(l: Language) {
     flashLarge("Arquivos grandes abrem só como texto (o destaque de sintaxe segue a extensão, em Lang).");
     return;
   }
+  if (l === "html" || l === "svg") tab.detached = false; // essas visões não vão para janela separada
   tab.language = l;
   redetect(tab);
   sessionDirty = true;

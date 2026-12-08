@@ -17,14 +17,17 @@ Arquivos para abrir no app (Ctrl+O, ou arraste-os para a janela) e ver o que ele
 | `example.epub` | Livro com 8 capítulos e posfácio: sumário, busca, zoom do texto, tema escuro, citação com capítulo |
 | `example.docx` | Aba de leitura de documento do Word: páginas com cabeçalho, tabela, imagem e nota de rodapé; sumário pelos títulos, zoom, busca (`Ctrl+F`) e citação (`Ctrl+Shift+C`) |
 | `example.odt` | O mesmo leitor para OpenDocument (ODT e OTT): texto corrido que o Fullpad divide em páginas, miniaturas na lateral ("Páginas"), `Ctrl+G` para ir a uma página, lista, tabela, imagem e nota |
-| `example.py` `.ts` `.rs` `.cs` `.sql` `.html` `.css` `.sh` | Código em cada linguagem. Hoje o destaque de sintaxe vale nos blocos do markdown (veja `example.md`); abertos direto, esses arquivos são texto puro |
+| `example.html` + `example.png` | **Visão segura** ao lado do código (`Ctrl+E`; Visualizar: só visualização, só código ou lado a lado): grid, variáveis CSS, degradê, tema escuro do sistema, imagem local, `<details>`, âncora e link externo. A faixa no topo conta o que ficou de fora: o `<script>` não roda e a imagem da rede não é carregada |
+| `example.svg` | Desenho ao lado do código, com zoom e arrastar: degradês, símbolos reaproveitados, texto em curva e animação. O `<script>` e a imagem da rede não fazem nada; quebre uma tag para ver o erro na faixa embaixo |
+| `example.png` | Aba de imagem só de leitura: ajustar, 100%, `Ctrl`+roda, arrastar para mover, botão direito para copiar |
+| `example.py` `.ts` `.rs` `.cs` `.sql` `.css` `.sh` | Código em cada linguagem. Hoje o destaque de sintaxe vale nos blocos do markdown (veja `example.md`); abertos direto, esses arquivos são texto puro |
 | `example.yaml` `example.toml` | Configuração. Abrem com a árvore ao lado do código (Ctrl+E), como o JSON, e o erro de sintaxe fica sublinhado |
 | `example.txt` | Texto puro: quebra de linha, localizar, substituir, ir para linha (`Ctrl+Alt+G`) |
 | `large/` (**gera** arquivos de centenas de MB, que **não vão para o git**) | Modo de arquivo grande: `python3 examples/large/gerar_csv.py 200` (e `gerar_txt.py`, `gerar_md.py`, `gerar_json.py`) cria `grande.<ext>` com o tamanho pedido em MB. Abre na hora, com aviso fixo, barra de rolagem do arquivo, `Ctrl+G` imediato, `Ctrl+F` em fluxo, linha gigante com `↳` e edição com salvar em fluxo. O CSV grande abre na **tabela editável** (primeira coluna = linha do arquivo, sem ordenar nem filtrar; Ctrl+Shift+E lado a lado); JSON e Markdown abrem **como texto** (sem árvore nem renderizado). Passo a passo e o que testar em [`large/README.md`](large/README.md) |
 
 ## Regenerar
 
-`example.docx` sai de `_gerar/docx.mjs` (`node examples/_gerar/docx.mjs`, com as dependências da UI instaladas) e `example.odt` de `_gerar/odt.py`. `example.json`, `.csv` e `.tsv` saem de `_gerar/dados.py` (só Python 3). `imagens/example/*.png` (a imagem do `example.md`, nomeada pelo hash) sai de `_gerar/imagem.py`. `example.pdf` e `example.epub` saem de `_gerar/pdf.py` e `_gerar/epub.py`, que precisam de `reportlab` e `pillow` (o reportlab ainda não roda no Python 3.14; use 3.12):
+`example.docx` sai de `_gerar/docx.mjs` (`node examples/_gerar/docx.mjs`, com as dependências da UI instaladas) e `example.odt` de `_gerar/odt.py`. `example.json`, `.csv` e `.tsv` saem de `_gerar/dados.py` (só Python 3). `imagens/example/*.png` (a imagem do `example.md`, nomeada pelo hash) e `example.png` saem de `_gerar/imagem.py`. `example.pdf` e `example.epub` saem de `_gerar/pdf.py` e `_gerar/epub.py`, que precisam de `reportlab` e `pillow` (o reportlab ainda não roda no Python 3.14; use 3.12):
 
 ```sh
 uv venv --python 3.12 /tmp/v && uv pip install --python /tmp/v/bin/python reportlab pillow

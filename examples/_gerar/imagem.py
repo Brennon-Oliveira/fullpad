@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera a imagem de `example.md` em `examples/imagens/example/<hash>.png`.
+"""Gera a imagem de `example.md` em `examples/imagens/example/<hash>.png` e a `examples/example.png`.
 
 O nome é o hash do conteúdo (FNV-1a de 64 bits, igual ao `crates/core/src/images.rs`), como o Fullpad nomeia
 uma imagem colada. Só Python 3, sem dependências: o PNG é montado com `zlib`.
@@ -51,4 +51,6 @@ if __name__ == "__main__":
     name = f"{fnv1a(data):016x}.png"
     (out / name).write_bytes(data)
     print(f"imagens/example/{name}")
+    (out.parent.parent / "example.png").write_bytes(data)
+    print("example.png")
     sys.exit(0)

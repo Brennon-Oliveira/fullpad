@@ -39,6 +39,21 @@
         </tbody>
       </table>
 
+      <h2 id="visao">O que a visão segura mostra</h2>
+      <figure>
+        <img src="example.png" alt="Degradê azul e verde (arquivo ao lado)" width="200" height="90" />
+        <figcaption>Imagem local, na pasta do arquivo: aparece.</figcaption>
+      </figure>
+      <p><img src="https://example.com/rastreador.png" alt="[imagem da rede: não é carregada]" /></p>
+      <details>
+        <summary style="color: var(--destaque); cursor: pointer">Links e estilo no elemento</summary>
+        <p style="padding: .5rem 1rem; border-left: 4px solid var(--destaque)">
+          <a href="#visao">Âncora na própria página</a> ·
+          <a href="https://example.com/">Link externo (abre no navegador)</a> ·
+          <a href="javascript:alert('não roda')">link javascript: (vira texto)</a>
+        </p>
+      </details>
+
       <form onsubmit="return false">
         <label for="nome">Seu nome</label>
         <input id="nome" type="text" placeholder="Ana" required />

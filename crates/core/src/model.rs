@@ -20,7 +20,7 @@ pub enum ViewMode {
 }
 
 /// Linguagem escolhida para a aba. `Auto` detecta pelo conteúdo/extensão;
-/// `Plain`, `Markdown`, `Dbml`, `Mermaid`, `Latex`, `Json` e `Csv` são escolhas manuais que nunca mudam sozinhas.
+/// `Plain`, `Markdown`, `Dbml`, `Mermaid`, `Latex`, `Html`, `Svg`, `Json` e `Csv` são escolhas manuais que nunca mudam sozinhas.
 ///
 /// Uma linguagem que esta versão não conhece (gravada por uma versão mais nova) vira `Auto`:
 /// sem isso o `session.json` inteiro falharia ao ler e iria para `session.json.corrupt`,
@@ -37,6 +37,8 @@ pub enum Language {
     Toml,
     Mermaid,
     Latex,
+    Html,
+    Svg,
     #[default]
     #[serde(other)]
     Auto,
@@ -56,6 +58,8 @@ pub enum TabKind {
     Pdf,
     Epub,
     Docx,
+    /// Imagem (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF). SVG é texto, com a visão ao lado do código.
+    Image,
     #[serde(other)]
     Unknown,
 }
@@ -69,6 +73,7 @@ impl TabKind {
             "epub" => Some(Self::Epub),
             // OpenDocument usa o mesmo leitor: quem diferencia é o conteúdo
             "docx" | "odt" | "ott" => Some(Self::Docx),
+            "png" | "jpg" | "jpeg" | "gif" | "webp" | "bmp" | "ico" | "avif" => Some(Self::Image),
             _ => None,
         }
     }

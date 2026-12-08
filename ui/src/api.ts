@@ -2,10 +2,29 @@ import { invoke } from "@tauri-apps/api/core";
 import type { Analysis, JsonError } from "./json/tree";
 
 export type ViewMode = "rendered" | "source" | "split" | "only";
-export type Language = "auto" | "plain" | "markdown" | "dbml" | "mermaid" | "latex" | "json" | "csv" | "yaml" | "toml";
+export type Language = "auto" | "plain" | "markdown" | "dbml" | "mermaid" | "latex" | "html" | "svg" | "json" | "csv" | "yaml" | "toml";
 export type Eol = "lf" | "crlf";
 /** O que a aba mostra: o editor ("text") ou um leitor só de leitura. "unknown": tipo de uma versão mais nova. */
-export type TabKind = "text" | "pdf" | "epub" | "docx" | "unknown";
+/** Atributos de `<html>`/`<body>` que o CSS da página costuma usar. */
+export interface HtmlAttrs {
+  class: string | null;
+  id: string | null;
+  lang: string | null;
+  dir: string | null;
+  style: string | null;
+}
+
+/** A página limpa pelo Rust (`core::htmlview`). */
+export interface HtmlView {
+  html: string;
+  css: string;
+  root: HtmlAttrs;
+  body: HtmlAttrs;
+  scripts: number;
+  blocked: number;
+}
+
+export type TabKind = "text" | "pdf" | "epub" | "docx" | "image" | "unknown";
 /** Uma imagem guardada (ou que seria guardada) para o markdown. */
 export interface ImageSaved {
   /** O destino para `![](…)`: relativo à pasta da nota ou `file:///…` (nota solta). */
@@ -371,6 +390,12 @@ export const api = {
   epubChapter: (id: string, index: number) => invoke<EpubChapter>("epub_chapter", { id, index }),
   /** Procura bomba de compressão no PDF (no Rust, antes de o pdf.js tocar nele). */
   readerCheck: (id: string) => invoke<PdfScan>("reader_check", { id }),
+  /** A imagem de uma aba de imagem, inteira (o Rust recusa o que não é imagem ou é grande demais). */
+  imageView: (id: string) => invoke<ArrayBuffer>("image_view", { id }),
+  /** Falha com o motivo se o SVG não deve ser desenhado (grande demais, entidades, `<use>` demais). */
+  svgCheck: (text: string) => invoke<void>("svg_check", { text }),
+  /** A página limpa para a visão de HTML; `base` é a pasta do arquivo da aba. */
+  htmlPreview: (text: string, base: string | null) => invoke<HtmlView>("html_preview", { text, base }),
   /** Faixa de bytes do arquivo da aba, em binário cru (o Rust limita o tamanho de cada chamada). */
   readerRead: (id: string, offset: number, len: number) => invoke<ArrayBuffer>("reader_read", { id, offset, len }),
   /** O arquivo mudou de lugar: aponta a aba para o novo caminho (mesmo tipo). Devolve a aba atualizada. */

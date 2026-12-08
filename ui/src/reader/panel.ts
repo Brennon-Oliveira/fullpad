@@ -55,7 +55,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return e;
 };
 
-const KIND_NAME = { pdf: "PDF", epub: "EPUB", docx: "DOCX" } as const;
+const KIND_NAME = { pdf: "PDF", epub: "EPUB", docx: "DOCX", image: "Imagem" } as const;
 type Supported = keyof typeof KIND_NAME;
 
 export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPanel {
@@ -83,7 +83,7 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
 
   // o leitor de documento serve a DOCX, ODT e OTT: o nome na tela é o da extensão
   const kindName = () => (tab?.kind === "docx" ? (/\.(odt|ott)$/i.exec(tab.path ?? "")?.[1].toUpperCase() ?? "DOCX") : KIND_NAME[tab && supported(tab) ? tab.kind : "pdf"]);
-  const supported = (t: TabState): t is TabState & { kind: Supported } => t.kind === "pdf" || t.kind === "epub" || t.kind === "docx";
+  const supported = (t: TabState): t is TabState & { kind: Supported } => t.kind === "pdf" || t.kind === "epub" || t.kind === "docx" || t.kind === "image";
   /** "Página" no PDF, "Capítulo" no EPUB. */
   const unit = () => (tab?.kind === "epub" ? "Capítulo" : "Página");
   // ---- busca no documento ----
@@ -304,7 +304,8 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
     }
     if (my !== token) return;
     if (st.status === "missing") return missing();
-    if (force || loaded.has(t.id)) return void loadNow(st);
+    // a imagem abre direto: o Rust confere tamanho e pixels antes de entregá-la
+    if (force || loaded.has(t.id) || t.kind === "image") return void loadNow(st);
     idle(st.size);
   }
 
@@ -313,7 +314,7 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
     const t = tab;
     if (!t) return;
     const my = ++token;
-    const verified = risky || loaded.has(t.id); // quem já carregou nesta execução não é verificado de novo
+    const verified = risky || loaded.has(t.id) || t.kind === "image"; // quem já carregou nesta execução não é verificado de novo
     loaded.add(t.id);
     card(name(), ["Carregando…"], [], "busy");
     try {
@@ -338,13 +339,13 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
       }
       // o leitor do formato (e o pdf.js ou o resto dele) só é importado agora
       const epub = t.kind === "epub";
-      const mod = epub ? await import("./epubview") : t.kind === "docx" ? await import("./docxview") : await import("./pdfview");
+      const mod = epub ? await import("./epubview") : t.kind === "docx" ? await import("./docxview") : t.kind === "image" ? await import("./imageview") : await import("./pdfview");
       if (my !== token) return;
       stamp = { size: st.size, mtime: st.mtime };
       const bar = el("div", "rd-bar");
       const body = el("div", "rd-body");
       root.replaceChildren(bar, body);
-      const ui = buildBar(bar, () => v, unit(), epub);
+      const ui = buildBar(bar, () => v, unit(), epub, t.kind === "image");
       const start = normalizePos(t.reader ?? remembered);
       const hooks: ViewHooks = {
         onFind: () => void openFind(),
@@ -358,16 +359,18 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
           view = null;
           if (my === token) failed(m);
         },
-        onView: (page, total, scale, fit) => {
+        onView: (page, total, scale, fit, info) => {
           ui.update(page, total, scale, fit);
-          host.onInfo(`${unit()} ${page} de ${total} · ${formatBytes(st.size)}`);
+          host.onInfo(info ?? `${unit()} ${page} de ${total} · ${formatBytes(st.size)}`);
         },
       };
       const v = await ("openEpubView" in mod
         ? mod.openEpubView(body, t.id, start, hooks)
         : "openDocxView" in mod
           ? mod.openDocxView(body, t.id, st.size, t.title || t.path || "", start, hooks)
-          : mod.openPdfView(body, t.id, st.size, start, hooks));
+          : "openImageView" in mod
+            ? mod.openImageView(body, t.id, st.size, start, hooks)
+            : mod.openPdfView(body, t.id, st.size, start, hooks));
       if (my !== token) return void (await v.dispose());
       view = v;
     } catch (e) {
@@ -375,7 +378,7 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
     }
   }
 
-  function buildBar(bar: HTMLElement, current: () => ReaderView | null, noun: string, epub: boolean) {
+  function buildBar(bar: HTMLElement, current: () => ReaderView | null, noun: string, epub: boolean, image: boolean) {
     const btn = (label: string, title: string, run: () => void) => {
       const b = el("button", "rd-tool", label);
       b.title = title;
@@ -403,15 +406,14 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
       btn("−", "Diminuir o zoom do documento", () => current()?.zoomBy(1 / ZOOM_KEY_FACTOR)),
       zoomLabel,
       btn("+", "Aumentar o zoom do documento", () => current()?.zoomBy(ZOOM_KEY_FACTOR)),
-      epub ? btn("Padrão", "Voltar ao tamanho normal do texto", () => current()?.setZoom(null)) : btn("Largura", "Ajustar à largura do painel", () => current()?.setZoom(null)),
-      el("span", "rd-sep"),
-      el("span", "rd-label", noun),
-      page,
-      total,
+      epub ? btn("Padrão", "Voltar ao tamanho normal do texto", () => current()?.setZoom(null)) : image ? btn("Ajustar", "Ajustar ao painel", () => current()?.setZoom(null)) : btn("Largura", "Ajustar à largura do painel", () => current()?.setZoom(null)),
     );
+    // uma imagem não tem páginas
+    if (image) bar.append(btn("100%", "Tamanho real", () => current()?.setZoom(1)));
+    else bar.append(el("span", "rd-sep"), el("span", "rd-label", noun), page, total);
     return {
       update(p: number, t: number, scale: number, fit: boolean) {
-        zoomLabel.textContent = `${Math.round(scale * 100)}%${fit ? " (largura)" : ""}`;
+        zoomLabel.textContent = `${Math.round(scale * 100)}%${fit ? (image ? " (ajustado)" : " (largura)") : ""}`;
         if (document.activeElement !== page) page.value = String(p);
         total.textContent = `de ${t}`;
         page.max = String(t);
@@ -424,7 +426,7 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
     if (!t) return;
     void (async () => {
       const ext = supported(t) ? t.kind : "pdf";
-      const picked = await openDialog({ multiple: false, filters: [{ name: kindName(), extensions: ext === "docx" ? ["docx", "odt", "ott", "wps"] : [ext] }] });
+      const picked = await openDialog({ multiple: false, filters: [{ name: kindName(), extensions: ext === "docx" ? ["docx", "odt", "ott", "wps"] : ext === "image" ? ["png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "avif"] : [ext] }] });
       if (!picked || Array.isArray(picked)) return;
       try {
         const updated = await api.readerRelocate(t.id, picked);
@@ -530,6 +532,23 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
 
   /** Menu do botão direito sobre o documento (no EPUB vem do iframe, com as coordenadas já da janela). */
   function contextMenu(x: number, y: number) {
+    if (tab?.kind === "image") {
+      const img = view?.image?.();
+      showMenuAt(x, y, [
+        {
+          label: "Copiar imagem",
+          disabled: !img,
+          action: () =>
+            void import("../imagepreview")
+              .then((m) => m.copyImageEl(img!))
+              .then(() => toast("Imagem copiada"), () => toast("Não foi possível copiar")),
+        },
+        "sep",
+        { label: "Ajustar ao painel", action: () => view?.setZoom(null) },
+        { label: "Tamanho real", action: () => view?.setZoom(1) },
+      ]);
+      return;
+    }
     const framed = tab?.kind === "epub" || tab?.kind === "docx"; // documento num iframe
     const epub = tab?.kind === "epub";
     const has = !!quoteMarkdown();
