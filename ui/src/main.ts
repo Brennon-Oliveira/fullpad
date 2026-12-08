@@ -9,6 +9,7 @@ import { listenHere as listen } from "./events";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { type ImagePlan, allImages, createFileDrop, imageDropText } from "./filedrop";
+import { type FeedbackType, feedbackUrl } from "./feedback";
 import { getVersion } from "@tauri-apps/api/app";
 import { api, type ClosedTab, type Encoding, type Eol, type Language, type LargeHit, type LayoutEdit, type LayoutState, type SaveMode, type Session, type TabState, type ViewMode } from "./api";
 import { acceptsImages, insertImage, registerImageHost, startPending } from "./mdimage";
@@ -4299,6 +4300,7 @@ const menuActions = {
   version: () => appVersion,
   openRepo: () => void api.openUrl(REPO_URL),
   openReleases: () => void api.openUrl(RELEASES_URL),
+  feedback: (type: FeedbackType) => void api.openUrl(feedbackUrl(type, appVersion, navigator.userAgent)),
   undo: () => (undoIn(cur), cur.view.focus()),
   redo: () => (redoIn(cur), cur.view.focus()),
   selectAll: () => (selectAll(cur.view), cur.view.focus()),

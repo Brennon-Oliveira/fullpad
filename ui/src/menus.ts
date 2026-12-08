@@ -5,6 +5,7 @@ import { NO_CODE_LANG, pickableLanguages } from "./codelangs";
 import type { Lang } from "./language";
 import { type MenuItem, closeMenu, showMenu } from "./popup";
 import { BLOCK_LABELS } from "./mdformat";
+import type { FeedbackType } from "./feedback";
 import { ZOOM_PRESETS } from "./zoom";
 
 export interface MenuActions {
@@ -72,6 +73,8 @@ export interface MenuActions {
   version(): string;
   openRepo(): void;
   openReleases(): void;
+  /** Abre o formulário de bugs e sugestões no navegador. */
+  feedback(type: FeedbackType): void;
   formatJson(): void;
   formatJsonSelection(): void;
   minifyJson(): void;
@@ -547,7 +550,19 @@ export function mountMenuBar(root: HTMLElement, a: MenuActions) {
     });
     return b;
   });
-  root.replaceChildren(...buttons);
+  // Fica à direita, fora dos menus (e por isso fora da paleta, que lê `topMenus`).
+  const feedback = document.createElement("button");
+  feedback.className = "menubtn feedbackbtn";
+  feedback.textContent = "Bug ou sugestão";
+  feedback.title = "Relatar um bug ou sugerir uma melhoria (abre no navegador)";
+  feedback.addEventListener("mousedown", (e) => e.preventDefault()); // não rouba o foco do editor
+  feedback.addEventListener("click", () => {
+    showMenu(feedback, [
+      { label: "Relatar um bug", action: () => a.feedback("Bug") },
+      { label: "Sugerir uma melhoria", action: () => a.feedback("Sugestão de recurso") },
+    ]);
+  });
+  root.replaceChildren(...buttons, feedback);
   /** Reescreve os nomes (o menu do tipo de arquivo muda com a aba ativa). */
   return {
     refresh() {
