@@ -364,6 +364,9 @@ mod tests {
 <video src="v.mp4" autoplay></video><audio src="a.mp3"></audio><picture><source srcset="http://e.invalid/s"></picture>
 <p style="color: blue; behavior: url(x)" srcset="x">texto</p>
 <noscript><p>sem scripts</p></noscript>
+<details ontoggle="alert(8)"><summary>abrir</summary></details><p onmouseover="alert(9)">passe</p>
+<img srcset="http://e.invalid/set.png 1x" alt="conjunto"><button formaction="http://e.invalid/f" autofocus>enviar</button>
+<link rel="stylesheet" href="..%2Ffora.css">
 </body></html>"##;
 
     #[test]
@@ -376,7 +379,7 @@ mod tests {
         let v = render(HOSTILE, Some(&inner)).unwrap();
         let all = format!("{}{}", v.html, v.css).to_ascii_lowercase();
         for bad in [
-            "<script", "alert", "onload", "onclick", "onerror", "javascript:", "file:", "data:text", "e.invalid", "//servidor", "/etc/", "<iframe", "<object", "<embed",
+            "<script", "alert", "onload", "onclick", "onerror", "ontoggle", "onmouseover", "autofocus", "javascript:", "file:", "data:text", "e.invalid", "//servidor", "/etc/", "<iframe", "<object", "<embed",
             "<form", "formaction", "<svg", "<math", "<meta", "<base", "<link", "<style", "<video", "<audio", "<source", "srcset", "url(", "behavior", "@import",
             "titulo", "lime", "green", "outra.html",
         ] {
