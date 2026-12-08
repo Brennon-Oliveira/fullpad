@@ -215,8 +215,11 @@ kbd{font-family:"Geist Mono",monospace;font-size:13px;color:var(--ink);backgroun
 .dlmore{margin-top:24px;font-size:14px;color:var(--muted);text-align:center}
 .dlb{display:contents}
 .dlmeta{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:20px;font-size:13px;color:var(--muted)}
-.btn[disabled]{background:#1c1e26;color:var(--muted);border:1px solid var(--border);cursor:not-allowed;font-family:inherit}
-.btn[disabled]:hover{transform:none;box-shadow:none}
+.btn[aria-disabled="true"]{background:#1c1e26;color:var(--muted);border:1px solid var(--border);cursor:not-allowed;font-family:inherit}
+.btn[aria-disabled="true"]:hover{transform:none;box-shadow:none}
+div.dlc:hover{transform:none;border-color:var(--border);background:#14161c}
+.dlwarn{margin:32px auto 0;max-width:60ch;padding:14px 18px;border:1px solid var(--border);border-radius:12px;background:#14161c;color:var(--ink);font-size:15px}
+.dlwarn[hidden]{display:none}
 .foot{border-top:1px solid var(--border);padding:40px 0 56px;color:var(--muted);font-size:14px}
 .foot .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center}
 .labs{font-family:"Geist Mono",monospace;color:var(--ink)}

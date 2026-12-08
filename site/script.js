@@ -167,45 +167,60 @@
     document.querySelectorAll('main video[preload="none"]').forEach(function (v) { io.observe(v); });
   }
 
-  /* ---------- baixar: arquivo direto da última versão, pelo sistema de quem visita ---------- */
+})();
+
+/* ---------- baixar: arquivo direto da última versão, pelo sistema de quem visita ----------
+   IIFE próprio: um erro nas animações acima não impede a troca dos botões. */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
   var REL_PAGE = 'https://github.com/Brennon-Oliveira/fullpad-releases/releases/latest';
   var REL_API = 'https://api.github.com/repos/Brennon-Oliveira/fullpad-releases/releases/latest';
   var REL_DL = 'https://github.com/Brennon-Oliveira/fullpad-releases/releases/download/';
-  var REL_KEY = 'fullpad-release', REL_TTL = 30 * 60 * 1000;
+  var REL_KEY = 'fullpad-release-v1', REL_TTL = 30 * 60 * 1000;
+  if (!$('dlHero')) return;
 
-  // 'windows' | 'linux' | 'mac' | 'mobile' | '' (não sabemos)
+  // 'windows' | 'linux' | 'mac' | 'mobile' | '' (não sabemos: a seção "baixar" deixa escolher)
   function visitorOS() {
     var n = window.navigator || {}, ua = n.userAgent || '', d = n.userAgentData;
     var plat = (d && d.platform) || n.platform || '';
-    if ((d && d.mobile) || /Android|iPhone|iPad|iPod|Mobi|Windows Phone/i.test(ua)) return 'mobile';
+    var arm = /arm|aarch/i.test(n.platform || '');
+    // Android no modo "versão para computador" diz X11/Linux no user agent, mas não na plataforma
+    if ((d && d.mobile) || /Android|iPhone|iPad|iPod/i.test(plat) || /Android|iPhone|iPad|iPod|Mobi|Windows Phone/i.test(ua)) return 'mobile';
     if (/Mac/i.test(plat) || /Macintosh|Mac OS X/i.test(ua)) return n.maxTouchPoints > 1 ? 'mobile' : 'mac';
     if (/Win/i.test(plat) || /Windows/i.test(ua)) return 'windows';
     if (/CrOS/i.test(ua)) return '';
-    if (/Linux/i.test(plat) || /Linux|X11/i.test(ua)) return 'linux';
+    // os pacotes são só x86_64: Linux em ARM (Raspberry Pi) fica como desconhecido
+    if ((/Linux/i.test(plat) || /Linux/i.test(ua)) && !arm) return 'linux';
     return '';
   }
 
-  // só aceita arquivos do próprio repositório de releases
+  var okUrl = function (u) { return typeof u === 'string' && u.indexOf(REL_DL) === 0 ? u : ''; };
+
+  // só aceita arquivos x86_64 do próprio repositório de releases
   function pickAssets(rel) {
     var out = { version: '' }, list = (rel && rel.assets) || [];
     if (rel && /^v?\d+(\.\d+)*$/i.test(rel.tag_name || '')) out.version = rel.tag_name.replace(/^v/i, '');
     var find = function (re) {
       for (var i = 0; i < list.length; i++) {
-        var a = list[i] || {}, u = a.browser_download_url;
-        if (typeof a.name === 'string' && re.test(a.name) && typeof u === 'string' && u.indexOf(REL_DL) === 0) return u;
+        var a = list[i] || {};
+        if (typeof a.name === 'string' && re.test(a.name) && okUrl(a.browser_download_url)) return a.browser_download_url;
       }
       return '';
     };
-    out.windows = find(/-setup\.exe$/i) || find(/\.exe$/i);
-    out.appimage = find(/\.AppImage$/i);
-    out.deb = find(/\.deb$/i);
+    out.windows = find(/_x64-setup\.exe$/i);
+    out.appimage = find(/_(amd64|x86_64)\.AppImage$/i);
+    out.deb = find(/_amd64\.deb$/i);
     return out;
   }
 
   function loadRelease(done) {
     try {
       var c = JSON.parse(sessionStorage.getItem(REL_KEY) || 'null');
-      if (c && c.at && Date.now() - c.at < REL_TTL && c.rel) return done(c.rel);
+      if (c && c.at && Date.now() - c.at < REL_TTL && c.rel) {
+        var r = c.rel;
+        return done({ version: /^[\d.]+$/.test(r.version || '') ? r.version : '', windows: okUrl(r.windows), appimage: okUrl(r.appimage), deb: okUrl(r.deb) });
+      }
     } catch (e) {}
     if (!window.fetch) return done(null);
     fetch(REL_API, { headers: { Accept: 'application/vnd.github+json' } })
@@ -218,39 +233,37 @@
       .catch(function () { done(null); });
   }
 
-  function renderDownloads(os, rel) {
+  var os = visitorOS(), hero = $('dlHero'), FREE = 'grátis e de código aberto';
+  var none = os === 'mac' ? 'macOS' : (os === 'mobile' ? 'celular' : '');
+
+  // os botões do topo são criados uma vez; depois só os links mudam (não perde o foco de quem já chegou neles)
+  var mk = function (txt) { var a = document.createElement('a'); a.className = 'btn btn-p'; a.href = REL_PAGE; a.textContent = txt; return a; };
+  var heroBtns = {};
+  hero.textContent = '';
+  if (os === 'windows') hero.appendChild(heroBtns.windows = mk('Baixar para Windows'));
+  else if (os === 'linux') { hero.appendChild(heroBtns.appimage = mk('Baixar AppImage')); hero.appendChild(heroBtns.deb = mk('Baixar .deb')); }
+  else if (none) {
+    // aria-disabled em vez de disabled: continua no Tab e o leitor de tela anuncia o aviso
+    var b = document.createElement('button');
+    b.className = 'btn'; b.type = 'button'; b.setAttribute('aria-disabled', 'true');
+    b.textContent = 'Ainda sem suporte para ' + none;
+    hero.appendChild(b);
+    var warn = $('dlWarn');
+    if (warn) { warn.textContent = 'O fullpad ainda não tem suporte para ' + none + '. Os arquivos abaixo são para Windows e Linux.'; warn.hidden = false; }
+  } else { var a = mk('Baixar'); a.href = '#baixar'; hero.appendChild(a); }
+  // no Mac e no celular, o "Baixar" do menu leva ao aviso do topo
+  $('dlNav').href = none ? '#topo' : '#baixar';
+
+  function apply(rel) {
     rel = rel || {};
-    var link = function (id, url) { var el = $(id); if (el && url) el.href = url; };
-    // seção "baixar": sem o arquivo, o cartão continua indo para a página da versão
-    link('dlWin', rel.windows); link('dlAppImage', rel.appimage); link('dlDeb', rel.deb);
-
-    var btn = function (url, txt) { return '<a class="btn btn-p" href="' + esc(url) + '">' + esc(txt) + '</a>'; };
-    var off = function (txt) { return '<button class="btn" type="button" disabled>' + esc(txt) + '</button>'; };
-    var hero = '', info = '', nav = '#baixar';
-    if (os === 'windows') {
-      hero = btn(rel.windows || REL_PAGE, 'Baixar para Windows');
-      if (rel.windows) nav = rel.windows;
-      info = 'Windows 10 e 11 · instalador .exe';
-    } else if (os === 'linux') {
-      hero = btn(rel.appimage || REL_PAGE, 'Baixar AppImage') + btn(rel.deb || REL_PAGE, 'Baixar .deb');
-      info = 'Linux x86_64 · precisa do WebKitGTK 4.1';
-    } else if (os === 'mac') {
-      hero = off('Ainda sem suporte para macOS');
-      info = 'Por enquanto, só Windows 10/11 e Linux';
-    } else if (os === 'mobile') {
-      hero = off('Ainda sem suporte para celular');
-      info = 'Por enquanto, só Windows 10/11 e Linux';
-    } else {
-      hero = btn('#baixar', 'Baixar');
-      info = 'Windows 10/11 e Linux · grátis e de código aberto';
-    }
+    var link = function (el, url) { if (el && url) el.href = url; };
+    link($('dlWin'), rel.windows); link($('dlAppImage'), rel.appimage); link($('dlDeb'), rel.deb);
+    link(heroBtns.windows, rel.windows); link(heroBtns.appimage, rel.appimage); link(heroBtns.deb, rel.deb);
+    if (os === 'windows' && rel.windows) $('dlNav').href = rel.windows;
+    var info = os === 'windows' ? 'Windows 10 e 11 · instalador .exe' : os === 'linux' ? 'Linux x86_64 · precisa do WebKitGTK 4.1' : none ? 'Por enquanto, só Windows 10/11 e Linux' : 'Windows 10/11 e Linux';
     if (rel.version && (os === 'windows' || os === 'linux')) info += ' · versão ' + rel.version;
-    $('dlHero').innerHTML = hero;
-    $('dlInfo').textContent = info;
-    $('dlNav').href = nav;
+    $('dlInfo').textContent = none ? info : info + ' · ' + FREE;
   }
-
-  var visOS = visitorOS();
-  renderDownloads(visOS, null);
-  loadRelease(function (rel) { renderDownloads(visOS, rel); });
+  apply(null);
+  loadRelease(apply);
 })();
