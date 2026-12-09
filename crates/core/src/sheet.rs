@@ -85,6 +85,18 @@ pub fn list(path: &Path) -> Result<Vec<SheetInfo>> {
     Ok(sheets)
 }
 
+/// Os tetos da conferência de bomba de compressão para xlsx, xlsm e ods: os do DOCX **sem o teto
+/// total**. Uma planilha comum é XML que comprime bem (umas 15 vezes), então uma de 17 MB já passa
+/// de 256 MB descomprimida; quem pega a bomba de verdade é a regra por entrada (mais de 32 MB
+/// expandindo mais de 200 vezes) e o número de entradas.
+pub(crate) const ZIP_LIMITS: crate::docx::Limits = crate::docx::Limits { total: u64::MAX, ..crate::docx::LIMITS };
+
+/// Confere o ZIP de uma planilha antes de carregar (como `docx::scan`, com [`ZIP_LIMITS`]). Um
+/// arquivo que não é ZIP (o `.xls` é binário) passa: o leitor o recusa ou lê com os tetos dele.
+pub fn scan(path: &Path) -> Result<crate::reader::PdfScan> {
+    crate::docx::scan_with(path, ZIP_LIMITS)
+}
+
 /// A aba `index` (na ordem de [`list`]) como CSV.
 pub fn read(path: &Path, index: usize) -> Result<SheetText> {
     read_limited(path, index, MAX_CELLS, crate::csv::MAX_CHARS)
@@ -422,5 +434,121 @@ mod tests {
         std::fs::write(&path, b"isto nao e uma planilha").unwrap();
         assert!(list(&path).is_err());
         assert!(list(&dir.path().join("sumiu.xlsx")).is_err());
+    }
+
+    #[test]
+    fn xlsm_de_exemplo_le_como_o_xlsx() {
+        let abas = list(&example("xlsm")).unwrap();
+        assert_eq!(abas, list(&example("xlsx")).unwrap());
+        for i in 0..abas.len() {
+            assert_eq!(read(&example("xlsm"), i).unwrap().text, read(&example("xlsx"), i).unwrap().text);
+        }
+    }
+
+    #[test]
+    fn xls_de_exemplo() {
+        let path = example("xls");
+        let abas = list(&path).unwrap();
+        let nomes: Vec<_> = abas.iter().map(|a| (a.name.as_str(), a.hidden)).collect();
+        assert_eq!(nomes, [("Leituras", false), ("Resumo", false), ("Equipe", true)]);
+
+        let leituras = read(&path, 0).unwrap();
+        let linhas: Vec<&str> = leituras.text.lines().collect();
+        assert_eq!(linhas[0], "Data,Turno,Pressão (bar),Temperatura (°C),Operador,Observação,Conferido");
+        assert!(linhas[1].starts_with("2026-03-01,Manhã,2.27,14,"), "{}", linhas[1]);
+        assert!(leituras.text.contains("\"Sensor marcou \"\"erro 12\"\" e voltou sozinho\""));
+        // o xlwt não grava o valor da fórmula: a célula fica vazia, nada é recalculado
+        assert!(leituras.text.ends_with("\n,Média\n"), "{}", &leituras.text[leituras.text.len() - 40..]);
+
+        let resumo = read(&path, 1).unwrap();
+        let linhas: Vec<&str> = resumo.text.split('\n').collect();
+        assert_eq!(linhas[0], "Resumo de março · Estação Norte");
+        assert_eq!(linhas[2], ",Semana,Pressão média,Maior temperatura,Leituras,Variação");
+        assert!(resumo.text.contains(",#DIV/0!"), "{}", resumo.text);
+
+        let equipe = read(&path, 2).unwrap();
+        assert!(equipe.text.starts_with("Nome,Função,Entrada\nAna Torres,Operadora,06:00:00\n"), "{}", equipe.text);
+    }
+
+    #[test]
+    fn arquivo_grande_demais_nem_abre() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("enorme.xlsx");
+        // arquivo esparso: ocupa quase nada no disco, mas o tamanho passa do teto
+        std::fs::File::create(&path).unwrap().set_len(MAX_FILE + 1).unwrap();
+        let erro = list(&path).unwrap_err().to_string();
+        assert!(erro.contains("100 MB"), "{erro}");
+        assert!(read(&path, 0).is_err());
+    }
+
+    fn zip_with(entries: &[(&str, &[u8])]) -> (tempfile::TempDir, PathBuf) {
+        use std::io::Write;
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("p.xlsx");
+        let mut w = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
+        for (name, data) in entries {
+            w.start_file(*name, zip::write::SimpleFileOptions::default()).unwrap();
+            w.write_all(data).unwrap();
+        }
+        w.finish().unwrap();
+        (dir, path)
+    }
+
+    fn suspicious(path: &std::path::Path) -> bool {
+        matches!(scan(path).unwrap(), crate::reader::PdfScan::Suspicious { .. })
+    }
+
+    #[test]
+    fn filtro_das_planilhas_so_tira_o_teto_do_total() {
+        assert_eq!(ZIP_LIMITS, crate::docx::Limits { total: u64::MAX, ..crate::docx::LIMITS });
+        assert_ne!(crate::docx::LIMITS.total, u64::MAX);
+    }
+
+    #[test]
+    fn exemplos_passam_no_filtro() {
+        for ext in ["xlsx", "xlsm", "ods", "xls"] {
+            assert!(!suspicious(&example(ext)), "{ext}");
+        }
+    }
+
+    #[test]
+    fn zip_bomb_e_barrada() {
+        // 40 MB de zeros numa aba só: a entrada passa de 32 MB e comprime mais de 200 vezes
+        let zeros = vec![0u8; 40 * 1024 * 1024];
+        let (_dir, path) = zip_with(&[("xl/workbook.xml", b"<workbook/>"), ("xl/worksheets/sheet1.xml", &zeros)]);
+        assert!(std::fs::metadata(&path).unwrap().len() < 1024 * 1024);
+        assert!(suspicious(&path));
+    }
+
+    #[test]
+    fn total_grande_nao_barra_quando_cada_entrada_e_normal() {
+        // o mesmo arquivo com limites pequenos: barra pelo total, mas não sem o teto do total
+        let pedaco = vec![b'x'; 6_000];
+        let entradas: Vec<(String, Vec<u8>)> = (0..3).map(|i| (format!("xl/worksheets/sheet{i}.xml"), pedaco.clone())).collect();
+        let refs: Vec<(&str, &[u8])> = entradas.iter().map(|(n, d)| (n.as_str(), d.as_slice())).collect();
+        let (_dir, path) = zip_with(&refs);
+        let small = crate::docx::Limits { entries: 10, total: 10_000, entry: 1_000_000, ratio: 1_000 };
+        assert!(matches!(crate::docx::scan_with(&path, small).unwrap(), crate::reader::PdfScan::Suspicious { .. }));
+        let sem_total = crate::docx::Limits { total: u64::MAX, ..small };
+        assert!(matches!(crate::docx::scan_with(&path, sem_total).unwrap(), crate::reader::PdfScan::Ok));
+    }
+
+    /// Pesado (gera ~300 MB descomprimidos): `cargo test -p fullpad-core -- --ignored planilha_grande`.
+    #[test]
+    #[ignore]
+    fn planilha_grande_normal_passa_no_filtro() {
+        // linhas de planilha de verdade, com números que mudam: comprime umas poucas vezes, não 200
+        let mut linhas = String::new();
+        let mut n: u64 = 12345;
+        while linhas.len() < 30 * 1024 * 1024 {
+            n = n.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            linhas.push_str(&format!("<row><c t=\"n\"><v>{}</v></c><c><v>{}.{}</v></c></row>", n >> 40, n % 997, n % 89));
+        }
+        let entradas: Vec<(String, &[u8])> = (0..10).map(|i| (format!("xl/worksheets/sheet{i}.xml"), linhas.as_bytes())).collect();
+        let refs: Vec<(&str, &[u8])> = entradas.iter().map(|(n, d)| (n.as_str(), *d)).collect();
+        let (_dir, path) = zip_with(&refs);
+        assert!(linhas.len() as u64 * 10 > crate::docx::LIMITS.total, "precisa passar do teto antigo de total");
+        assert!(matches!(crate::docx::scan_with(&path, crate::docx::LIMITS).unwrap(), crate::reader::PdfScan::Suspicious { .. }));
+        assert!(!suspicious(&path));
     }
 }

@@ -126,4 +126,51 @@ describe("visão da planilha", () => {
     expect(dialog.save).toHaveBeenCalledWith(expect.objectContaining({ defaultPath: "Contas - Leituras.csv" }));
     await vi.waitFor(() => expect(body.querySelector(".sh-toast")?.textContent).toBe("Aba exportada"));
   });
+
+  it("exportar cancelado não grava; erro e corte aparecem no aviso", async () => {
+    await openSheetView(body, "id1", 10, "Contas.xlsx", { page: 1, frac: 0, zoom: null }, hooks());
+    const btn = body.querySelector<HTMLElement>(".sh-export")!;
+    dialog.save.mockResolvedValueOnce(null);
+    btn.click();
+    await vi.waitFor(() => expect(dialog.save).toHaveBeenCalledTimes(1));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(api.sheetExport).not.toHaveBeenCalled();
+
+    dialog.save.mockResolvedValue("/tmp/x.csv");
+    api.sheetExport.mockRejectedValueOnce("disco cheio");
+    btn.click();
+    await vi.waitFor(() => expect(body.querySelector(".sh-toast")?.textContent).toBe("Não foi possível exportar: disco cheio"));
+
+    api.sheetExport.mockResolvedValueOnce({ text: "", rows: 1, cols: 1, truncated: true });
+    btn.click();
+    await vi.waitFor(() => expect(body.querySelector(".sh-toast")?.textContent).toContain("cortada no limite"));
+    expect(body.querySelectorAll(".sh-toast")).toHaveLength(1);
+  });
+
+  it("arquivo que não abre como planilha recusa a visão inteira", async () => {
+    api.sheetOpen.mockRejectedValueOnce("Não foi possível ler a planilha");
+    await expect(openSheetView(body, "id1", 10, "a.xlsx", { page: 1, frac: 0, zoom: null }, hooks())).rejects.toBe("Não foi possível ler a planilha");
+    expect(body.querySelector(".sh-view")).toBeNull();
+    expect(api.sheetRead).not.toHaveBeenCalled();
+  });
+
+  it("só abas ocultas: abre a primeira", async () => {
+    api.sheetOpen.mockResolvedValueOnce([
+      { name: "A", hidden: true },
+      { name: "B", hidden: true },
+    ]);
+    await openSheetView(body, "id1", 10, "a.xlsx", { page: 1, frac: 0, zoom: null }, hooks());
+    expect(api.sheetRead).toHaveBeenCalledWith("id1", 0);
+  });
+
+  it("ir para a página troca de aba e fechar solta todas as tabelas", async () => {
+    const v = await openSheetView(body, "id1", 10, "a.xlsx", { page: 1, frac: 0, zoom: null }, hooks());
+    v.goTo(3);
+    await vi.waitFor(() => expect(api.sheetRead).toHaveBeenLastCalledWith("id1", 2));
+    await vi.waitFor(() => expect(panel.show).toHaveBeenCalledTimes(2));
+    const shown = new Set(panel.show.mock.calls.map((c) => c[0]));
+    api.csvForget.mockClear();
+    await v.dispose();
+    for (const k of shown) expect(api.csvForget).toHaveBeenCalledWith(k);
+  });
 });

@@ -1,9 +1,15 @@
-"""Gera examples/example.xlsx e examples/example.ods (só Python 3).
+"""Gera examples/example.xlsx, example.xlsm, example.ods e example.xls.
 
-As duas planilhas têm as mesmas três abas, para comparar o leitor nos dois formatos:
+O xlsx, o xlsm e o ods saem só com Python 3. O xls (formato binário antigo do Excel) precisa do
+`xlwt` (`pip install xlwt`); sem ele, o script avisa e pula o xls.
+
+As planilhas têm as mesmas três abas, para comparar o leitor nos formatos:
 "Leituras" (dados diários, com datas, números, texto com vírgula/aspas/quebra de linha, booleanos e
 uma fórmula no fim), "Resumo" (título mesclado, tabela que começa em B3, porcentagem, duração,
-data com hora e um erro #DIV/0!) e "Equipe" (oculta, com horários).
+data com hora e um erro #DIV/0!) e "Equipe" (oculta, com horários). O xlsm é o mesmo xlsx com o
+tipo de pasta "com macros" (sem macro nenhuma dentro). No xls, o `xlwt` grava as fórmulas sem o
+valor calculado, então essas células aparecem vazias no Fullpad (como em qualquer leitor que não
+recalcula): é o caso que o aviso do topo explica.
 """
 import random
 import zipfile
@@ -205,27 +211,32 @@ rels = (
     + f'<Relationship Id="rId{len(abas) + 2}" Type="{REL}/styles" Target="styles.xml"/></Relationships>'
 )
 SML = "application/vnd.openxmlformats-officedocument.spreadsheetml"
-tipos = (
-    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
-    f'<Override PartName="/xl/workbook.xml" ContentType="{SML}.sheet.main+xml"/>'
-    + "".join(f'<Override PartName="/xl/worksheets/sheet{i + 1}.xml" ContentType="{SML}.worksheet+xml"/>' for i in range(len(abas)))
-    + f'<Override PartName="/xl/sharedStrings.xml" ContentType="{SML}.sharedStrings+xml"/>'
-    f'<Override PartName="/xl/styles.xml" ContentType="{SML}.styles+xml"/></Types>'
-)
+def tipos(principal):
+    return (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
+        f'<Override PartName="/xl/workbook.xml" ContentType="{principal}"/>'
+        + "".join(f'<Override PartName="/xl/worksheets/sheet{i + 1}.xml" ContentType="{SML}.worksheet+xml"/>' for i in range(len(abas)))
+        + f'<Override PartName="/xl/sharedStrings.xml" ContentType="{SML}.sharedStrings+xml"/>'
+        f'<Override PartName="/xl/styles.xml" ContentType="{SML}.styles+xml"/></Types>'
+    )
+
+
 raiz_rels = (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
     f'<Relationship Id="rId1" Type="{REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>'
 )
-with zipfile.ZipFile(OUT / "example.xlsx", "w", zipfile.ZIP_DEFLATED) as z:
-    z.writestr("[Content_Types].xml", tipos)
-    z.writestr("_rels/.rels", raiz_rels)
-    z.writestr("xl/workbook.xml", workbook)
-    z.writestr("xl/_rels/workbook.xml.rels", rels)
-    z.writestr("xl/styles.xml", STYLES)
-    z.writestr("xl/sharedStrings.xml", shared)
-    for i, (_, xml, _) in enumerate(abas):
-        z.writestr(f"xl/worksheets/sheet{i + 1}.xml", xml)
+# o xlsm só muda o tipo da pasta de trabalho
+for nome, principal in (("example.xlsx", f"{SML}.sheet.main+xml"), ("example.xlsm", "application/vnd.ms-excel.sheet.macroEnabled.main+xml")):
+    with zipfile.ZipFile(OUT / nome, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", tipos(principal))
+        z.writestr("_rels/.rels", raiz_rels)
+        z.writestr("xl/workbook.xml", workbook)
+        z.writestr("xl/_rels/workbook.xml.rels", rels)
+        z.writestr("xl/styles.xml", STYLES)
+        z.writestr("xl/sharedStrings.xml", shared)
+        for i, (_, xml, _) in enumerate(abas):
+            z.writestr(f"xl/worksheets/sheet{i + 1}.xml", xml)
 
 # ---------- ods ----------
 NS = " ".join(
@@ -319,3 +330,63 @@ with zipfile.ZipFile(OUT / "example.ods", "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("mimetype", "application/vnd.oasis.opendocument.spreadsheet", compress_type=zipfile.ZIP_STORED)
     z.writestr("content.xml", content)
     z.writestr("META-INF/manifest.xml", manifest)
+
+# ---------- xls ----------
+try:
+    import xlwt
+except ImportError:
+    print("xlwt não instalado (pip install xlwt): example.xls não foi gerado")
+else:
+    wb = xlwt.Workbook(encoding="utf-8")
+    negrito = xlwt.easyxf("font: bold on")
+    st_data = xlwt.easyxf(num_format_str="DD/MM/YYYY")
+    st_dec = xlwt.easyxf(num_format_str="0.00")
+    st_pct = xlwt.easyxf(num_format_str="0.0%")
+    st_dh = xlwt.easyxf(num_format_str="DD/MM/YYYY HH:MM")
+    st_dur = xlwt.easyxf(num_format_str="[h]:mm:ss")
+    st_hora = xlwt.easyxf(num_format_str="HH:MM")
+
+    ws = wb.add_sheet("Leituras")
+    for i, t in enumerate(cab):
+        ws.write(0, i, t, negrito)
+    for n, (d, turno, p, t, op, obs, ok) in enumerate(leituras, start=1):
+        ws.write(n, 0, serial(d), st_data)
+        ws.write(n, 1, turno)
+        ws.write(n, 2, p, st_dec)
+        ws.write(n, 3, t)
+        ws.write(n, 4, op)
+        if obs:
+            ws.write(n, 5, obs)
+        ws.write(n, 6, ok)
+    ws.write(fim + 1, 1, "Média", negrito)
+    ws.write(fim + 1, 2, xlwt.Formula(f"AVERAGE(C2:C{fim})"), st_dec)  # sem valor salvo
+
+    ws = wb.add_sheet("Resumo")
+    ws.write_merge(0, 0, 0, 5, "Resumo de março · Estação Norte", negrito)
+    for i, t in enumerate(["Semana", "Pressão média", "Maior temperatura", "Leituras", "Variação"]):
+        ws.write(2, i + 1, t, negrito)
+    for k, (nome, pm, tmax, qtd, var) in enumerate(semanas):
+        r = 3 + k
+        ws.write(r, 1, nome)
+        ws.write(r, 2, pm, st_dec)
+        ws.write(r, 3, tmax)
+        ws.write(r, 4, qtd)
+        ws.write(r, 5, var, st_pct)
+    ws.write(8, 1, "Total", negrito)
+    ws.write(8, 4, sum(s[3] for s in semanas))
+    ws.write(10, 1, "Leituras por operador em folga")
+    ws.row(10).set_cell_error(2, "#DIV/0!")
+    ws.write(11, 1, "Gerado em")
+    ws.write(11, 2, serial(gerado_em), st_dh)
+    ws.write(12, 1, "Tempo de operação")
+    ws.write(12, 2, operacao_horas / 24, st_dur)
+
+    ws = wb.add_sheet("Equipe")
+    ws.visibility = 1  # oculta
+    for i, t in enumerate(["Nome", "Função", "Entrada"]):
+        ws.write(0, i, t, negrito)
+    for n, (nome, funcao, entrada) in enumerate(equipe, start=1):
+        ws.write(n, 0, nome)
+        ws.write(n, 1, funcao)
+        ws.write(n, 2, horas(entrada), st_hora)
+    wb.save(str(OUT / "example.xls"))

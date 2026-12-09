@@ -938,9 +938,9 @@ async fn reader_check(state: State<'_, AppState>, id: String) -> Result<PdfScan,
         match kind {
             TabKind::Pdf => fullpad_core::reader::scan_pdf(&path).map_err(err),
             TabKind::Docx => fullpad_core::docx::scan(&path).map_err(err),
-            // xlsx, xlsm e ods são ZIP: mesma conferência do DOCX. O xls não é, e o limite de
-            // tamanho dele fica em `sheet::list`/`sheet::read`.
-            TabKind::Sheet if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("xls")) => fullpad_core::docx::scan(&path).map_err(err),
+            // xlsx, xlsm e ods são ZIP: a conferência do DOCX sem o teto total (`sheet::ZIP_LIMITS`).
+            // O xls não é ZIP e passa direto; o limite de tamanho dele fica em `sheet::list`/`sheet::read`.
+            TabKind::Sheet => fullpad_core::sheet::scan(&path).map_err(err),
             _ => Ok(PdfScan::Ok),
         }
     })
