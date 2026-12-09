@@ -20,6 +20,7 @@ pub mod model;
 pub mod picture;
 pub mod reader;
 pub mod search;
+pub mod sheet;
 pub mod structured;
 pub mod toml;
 pub mod yaml;

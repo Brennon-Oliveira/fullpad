@@ -41,7 +41,7 @@ A integração com o Windows **não** usa o `fileAssociations` do Tauri (ele sem
 - `crates/app/windows/fullpad.nsh` (`installerHooks`): página "Integração com o Windows" com duas opções, as duas marcadas por padrão:
   - abrir `.md`/`.markdown`/`.dbml`/`.dbmlx` com o Fullpad por padrão (ProgIDs `Fullpad.md`/`Fullpad.dbml`, `Capabilities` + `RegisteredApplications`). O Windows não deixa um instalador passar por cima de um programa que o usuário já escolheu (`UserChoice`); nesse caso o instalador oferece abrir `ms-settings:defaultapps?registeredAppUser=Fullpad`;
   - mostrar o Fullpad em "Abrir com" nos arquivos de texto (`OpenWithProgids` numa lista de extensões e `SystemFileAssociations\text\OpenWithList`), sem mudar o padrão deles.
-  - sempre junto da opção acima: `.docx`, `.odt` e `.ott` no "Abrir com" (ProgID `Fullpad.docx`, `FP_EACH_READER`), nunca como padrão.
+  - sempre junto da opção acima: `.docx`, `.odt` e `.ott` (ProgID `Fullpad.docx`) e as planilhas `.xlsx`, `.xlsm`, `.xls` e `.ods` (ProgID `Fullpad.sheet`) no "Abrir com" (`FP_EACH_READER`), nunca como padrão.
 - As escolhas ficam em `HKCU\Software\Fullpad` (`AssocDefault`, `AssocOpenWith`): a atualização automática (modo passivo, sem páginas) reaplica o que foi escolhido. Reinstalar refaz a integração do zero, e desinstalar a remove (devolvendo o padrão anterior de cada extensão). Também limpa a associação gravada pelo instalador 0.1.0 (ProgIDs `Markdown`, `Texto`, `DBML`).
 
 ```sh

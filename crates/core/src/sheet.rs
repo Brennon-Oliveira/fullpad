@@ -1,0 +1,380 @@
+//! Planilhas (xlsx, xlsm, xls, ods) abertas **só para leitura**.
+//!
+//! Cada aba da planilha vira um CSV (vírgula, aspas do RFC 4180) que a UI mostra na mesma tabela
+//! dos arquivos `.csv`, sem edição. Fica de fora tudo o que não é valor: formatação, gráficos,
+//! imagens, mesclagem e fórmulas (vale o último valor que o programa de origem salvou; nada é
+//! recalculado).
+//!
+//! O texto sai alinhado ao A1: a linha 1 do CSV é a linha 1 da planilha e a coluna A é a primeira,
+//! para os números e as letras da tabela baterem com os do Excel.
+//!
+//! Limites: o arquivo até [`MAX_FILE`], até [`MAX_CELLS`] células com valor por aba e o texto até
+//! [`crate::csv::MAX_CHARS`]. Passou disso, a aba sai cortada (`truncated`). No xlsx (o formato
+//! mais comum) as células são lidas em fluxo, sem montar a grade inteira; no xls e no ods a
+//! biblioteca monta a grade da aba em memória, com o teto dela (`calamine::MAX_CELLS`).
+
+use crate::error::{Error, Result};
+use calamine::{Data, DataRef, Ods, Reader, SheetType, SheetVisible, Sheets, Xls, Xlsx, open_workbook};
+use serde::Serialize;
+use std::fs::File;
+use std::io::BufReader;
+use std::path::Path;
+
+/// Maior planilha aceita (tamanho do arquivo no disco).
+pub const MAX_FILE: u64 = 100 * 1024 * 1024;
+/// Células com valor lidas por aba; o resto é cortado.
+pub const MAX_CELLS: usize = 5_000_000;
+
+/// Uma aba de dados da planilha (abas de gráfico e de diálogo ficam de fora).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct SheetInfo {
+    pub name: String,
+    /// Oculta no arquivo de origem: aparece, marcada, porque os dados dela também são da planilha.
+    pub hidden: bool,
+}
+
+/// Uma aba convertida em CSV.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct SheetText {
+    pub text: String,
+    /// Linhas e colunas do texto (contando as vazias até o último valor).
+    pub rows: u32,
+    pub cols: u32,
+    /// A aba passou de um limite e o texto não tem tudo.
+    pub truncated: bool,
+}
+
+type Book = Sheets<BufReader<File>>;
+
+fn invalid(e: impl std::fmt::Display) -> Error {
+    Error::Invalid(format!("Não foi possível ler a planilha: {e}"))
+}
+
+fn open(path: &Path) -> Result<Book> {
+    let size = std::fs::metadata(path).map_err(|source| Error::Io { path: path.to_path_buf(), source })?.len();
+    if size > MAX_FILE {
+        return Err(Error::Invalid(format!(
+            "A planilha tem {} MB; o Fullpad abre planilhas de até {} MB.",
+            size / (1024 * 1024),
+            MAX_FILE / (1024 * 1024)
+        )));
+    }
+    let ext = path.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
+    Ok(match ext.as_str() {
+        "xls" => Sheets::Xls(open_workbook::<Xls<_>, _>(path).map_err(invalid)?),
+        "xlsx" | "xlsm" => Sheets::Xlsx(open_workbook::<Xlsx<_>, _>(path).map_err(invalid)?),
+        "ods" => Sheets::Ods(open_workbook::<Ods<_>, _>(path).map_err(invalid)?),
+        _ => calamine::open_workbook_auto(path).map_err(invalid)?,
+    })
+}
+
+fn worksheets(book: &Book) -> Vec<SheetInfo> {
+    book.sheets_metadata()
+        .iter()
+        .filter(|s| s.typ == SheetType::WorkSheet)
+        .map(|s| SheetInfo { name: s.name.clone(), hidden: s.visible != SheetVisible::Visible })
+        .collect()
+}
+
+/// As abas de dados, na ordem do arquivo.
+pub fn list(path: &Path) -> Result<Vec<SheetInfo>> {
+    let sheets = worksheets(&open(path)?);
+    if sheets.is_empty() {
+        return Err(Error::Invalid("A planilha não tem abas de dados.".into()));
+    }
+    Ok(sheets)
+}
+
+/// A aba `index` (na ordem de [`list`]) como CSV.
+pub fn read(path: &Path, index: usize) -> Result<SheetText> {
+    let mut book = open(path)?;
+    let name = worksheets(&book).into_iter().nth(index).ok_or_else(|| Error::Invalid("Essa aba não existe mais na planilha.".into()))?.name;
+    let mut cells: Vec<(u32, u32, String)> = Vec::new();
+    let mut truncated = false;
+    let mut push = |row: u32, col: u32, value: String| {
+        if value.is_empty() {
+            return true;
+        }
+        if cells.len() >= MAX_CELLS {
+            truncated = true;
+            return false;
+        }
+        cells.push((row, col, value));
+        true
+    };
+    match &mut book {
+        Sheets::Xlsx(x) => {
+            let mut reader = x.worksheet_cells_reader(&name).map_err(invalid)?;
+            while let Some(cell) = reader.next_cell().map_err(invalid)? {
+                let (r, c) = cell.get_position();
+                if !push(r, c, value_ref(cell.get_value())) {
+                    break;
+                }
+            }
+        }
+        Sheets::Xlsb(x) => {
+            let mut reader = x.worksheet_cells_reader(&name).map_err(invalid)?;
+            while let Some(cell) = reader.next_cell().map_err(invalid)? {
+                let (r, c) = cell.get_position();
+                if !push(r, c, value_ref(cell.get_value())) {
+                    break;
+                }
+            }
+        }
+        _ => {
+            let range = book.worksheet_range(&name).map_err(invalid)?;
+            let (r0, c0) = range.start().unwrap_or((0, 0));
+            for (r, c, v) in range.used_cells() {
+                if !push(r0 + r as u32, c0 + c as u32, value(v)) {
+                    break;
+                }
+            }
+        }
+    }
+    let mut out = to_csv(cells, crate::csv::MAX_CHARS);
+    out.truncated |= truncated;
+    Ok(out)
+}
+
+/// Monta o CSV com as células já lidas (fora de ordem, talvez repetidas: vale a última).
+fn to_csv(mut cells: Vec<(u32, u32, String)>, max_chars: usize) -> SheetText {
+    // ordem estável: entre duas da mesma posição, a lida por último fica por último
+    cells.sort_by_key(|&(r, c, _)| (r, c));
+    let mut text = String::new();
+    let mut chars = 0usize;
+    let (mut rows, mut cols) = (0u32, 0u32);
+    let mut truncated = false;
+    let mut i = 0;
+    'rows: while i < cells.len() {
+        let row = cells[i].0;
+        // linhas vazias até esta (a primeira linha do texto é a linha 1 da planilha)
+        let gap = (row - rows) as usize;
+        if chars + gap > max_chars {
+            truncated = true;
+            break;
+        }
+        for _ in rows..row {
+            text.push('\n');
+        }
+        chars += gap;
+        // `col`: colunas já escritas nesta linha
+        let mut col = 0u32;
+        while i < cells.len() && cells[i].0 == row {
+            let (_, c, ref v) = cells[i];
+            // repetida: só a última
+            if i + 1 < cells.len() && cells[i + 1].0 == row && cells[i + 1].1 == c {
+                i += 1;
+                continue;
+            }
+            let field = quote(v);
+            // uma vírgula antes de cada campo, menos o primeiro da linha (vazios incluídos)
+            let commas = if col == 0 { c as usize } else { (c - col) as usize + 1 };
+            let need = commas + field.chars().count() + 1;
+            if chars + need > max_chars {
+                truncated = true;
+                // a linha começada fica (cortada), para não sumir o que já cabia; o `\n` dela já
+                // estava reservado na conta do campo anterior
+                if col > 0 {
+                    text.push('\n');
+                    rows = row + 1;
+                    cols = cols.max(col);
+                }
+                break 'rows;
+            }
+            for _ in 0..commas {
+                text.push(',');
+            }
+            text.push_str(&field);
+            chars += need - 1;
+            col = c + 1;
+            i += 1;
+        }
+        text.push('\n');
+        chars += 1;
+        rows = row + 1;
+        cols = cols.max(col);
+    }
+    SheetText { text, rows, cols, truncated }
+}
+
+/// Aspas só quando precisa (vírgula, aspas ou quebra de linha), como o RFC 4180.
+fn quote(v: &str) -> String {
+    if v.contains([',', '"', '\n', '\r']) {
+        format!("\"{}\"", v.replace('"', "\"\""))
+    } else {
+        v.to_string()
+    }
+}
+
+fn value(v: &Data) -> String {
+    match v {
+        Data::Int(n) => n.to_string(),
+        Data::Float(f) => float(*f),
+        Data::String(s) => s.clone(),
+        Data::Bool(b) => boolean(*b),
+        Data::DateTime(d) => datetime(d),
+        Data::DateTimeIso(s) => s.replacen('T', " ", 1),
+        Data::DurationIso(s) => s.clone(),
+        Data::Error(e) => e.to_string(),
+        Data::Empty => String::new(),
+    }
+}
+
+fn value_ref(v: &DataRef) -> String {
+    match v {
+        DataRef::Int(n) => n.to_string(),
+        DataRef::Float(f) => float(*f),
+        DataRef::String(s) => s.clone(),
+        DataRef::SharedString(s) => (*s).to_string(),
+        DataRef::Bool(b) => boolean(*b),
+        DataRef::DateTime(d) => datetime(d),
+        DataRef::DateTimeIso(s) => s.replacen('T', " ", 1),
+        DataRef::DurationIso(s) => s.clone(),
+        DataRef::Error(e) => e.to_string(),
+        DataRef::Empty => String::new(),
+    }
+}
+
+fn boolean(b: bool) -> String {
+    if b { "VERDADEIRO" } else { "FALSO" }.to_string()
+}
+
+/// Como o Excel mostra: até 15 algarismos significativos (0,1 + 0,2 é 0.3, não 0.30000000000000004).
+fn float(f: f64) -> String {
+    if !f.is_finite() {
+        return f.to_string();
+    }
+    if f.fract() == 0.0 && f.abs() < 1e15 {
+        return (f as i64).to_string();
+    }
+    let rounded: f64 = format!("{f:.14e}").parse().unwrap_or(f);
+    rounded.to_string()
+}
+
+/// Data em ISO (`2026-03-14`), com hora quando tem (`2026-03-14 08:30:00`), só a hora quando é
+/// um horário (`08:30:00`) e duração em horas (`36:15:00`).
+fn datetime(d: &calamine::ExcelDateTime) -> String {
+    let serial = d.as_f64();
+    if d.is_duration() {
+        let secs = (serial * 86_400.0).round() as i64;
+        let sign = if secs < 0 { "-" } else { "" };
+        let secs = secs.abs();
+        return format!("{sign}{}:{:02}:{:02}", secs / 3600, secs / 60 % 60, secs % 60);
+    }
+    let (y, mo, da, h, mi, s, _) = d.to_ymd_hms_milli();
+    let has_time = h != 0 || mi != 0 || s != 0;
+    if (0.0..1.0).contains(&serial) {
+        format!("{h:02}:{mi:02}:{s:02}")
+    } else if has_time {
+        format!("{y:04}-{mo:02}-{da:02} {h:02}:{mi:02}:{s:02}")
+    } else {
+        format!("{y:04}-{mo:02}-{da:02}")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    fn example(ext: &str) -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples").join(format!("example.{ext}"))
+    }
+
+    fn cell(r: u32, c: u32, v: &str) -> (u32, u32, String) {
+        (r, c, v.to_string())
+    }
+
+    #[test]
+    fn csv_alinhado_ao_a1() {
+        // B2 e D2 com valor, A1 vazio: linha 1 vazia, coluna A vazia, C2 vazia entre os dois
+        let out = to_csv(vec![cell(1, 3, "fim"), cell(1, 1, "início"), cell(3, 0, "a")], 1000);
+        assert_eq!(out.text, "\n,início,,fim\n\na\n");
+        assert_eq!((out.rows, out.cols, out.truncated), (4, 4, false));
+    }
+
+    #[test]
+    fn aspas_e_repetidas() {
+        let out = to_csv(vec![cell(0, 0, "x"), cell(0, 1, "a, \"b\"\nc"), cell(0, 0, "y")], 1000);
+        assert_eq!(out.text, "y,\"a, \"\"b\"\"\nc\"\n");
+    }
+
+    #[test]
+    fn corta_no_limite_de_texto() {
+        let cells: Vec<_> = (0..100).map(|r| cell(r, 0, "valor")).collect();
+        let out = to_csv(cells, 30);
+        assert!(out.truncated);
+        assert!(out.text.chars().count() <= 30);
+        assert!(out.text.starts_with("valor\nvalor\n"));
+        // linhas vazias demais também cortam
+        let out = to_csv(vec![cell(1_000_000, 0, "x")], 1000);
+        assert!(out.truncated);
+        assert_eq!(out.text, "");
+    }
+
+    #[test]
+    fn numeros_como_no_excel() {
+        assert_eq!(float(0.1 + 0.2), "0.3");
+        assert_eq!(float(42.0), "42");
+        assert_eq!(float(-3.5), "-3.5");
+        assert_eq!(float(1e20), "100000000000000000000");
+        assert_eq!(float(2.27), "2.27");
+    }
+
+    #[test]
+    fn xlsx_de_exemplo() {
+        let path = example("xlsx");
+        let abas = list(&path).unwrap();
+        let nomes: Vec<_> = abas.iter().map(|a| (a.name.as_str(), a.hidden)).collect();
+        assert_eq!(nomes, [("Leituras", false), ("Resumo", false), ("Equipe", true)]);
+
+        let leituras = read(&path, 0).unwrap();
+        let linhas: Vec<&str> = leituras.text.lines().collect();
+        assert_eq!(linhas[0], "Data,Turno,Pressão (bar),Temperatura (°C),Operador,Observação,Conferido");
+        assert!(linhas[1].starts_with("2026-03-01,Manhã,"), "{}", linhas[1]);
+        assert!(leituras.text.contains("\"Troca de turno atrasada\nregistro feito pelo turno seguinte\""));
+        assert!(leituras.text.contains("\"Sensor marcou \"\"erro 12\"\" e voltou sozinho\""));
+        assert!(leituras.text.contains(",VERDADEIRO\n") && leituras.text.contains(",FALSO\n"));
+        assert!(leituras.text.contains("\n,Média,2."), "a fórmula sai com o valor salvo");
+        assert_eq!(leituras.cols, 7);
+        assert!(!leituras.truncated);
+
+        let resumo = read(&path, 1).unwrap();
+        let linhas: Vec<&str> = resumo.text.split('\n').collect();
+        assert_eq!(linhas[0], "Resumo de março · Estação Norte");
+        assert_eq!(linhas[1], "");
+        assert_eq!(linhas[2], ",Semana,Pressão média,Maior temperatura,Leituras,Variação");
+        assert_eq!(linhas[10], ",Leituras por operador em folga,#DIV/0!");
+        assert_eq!(linhas[11], ",Gerado em,2026-04-01 08:45:00");
+        assert_eq!(linhas[12], ",Tempo de operação,36:15:00");
+
+        let equipe = read(&path, 2).unwrap();
+        assert!(equipe.text.starts_with("Nome,Função,Entrada\nAna Torres,Operadora,06:00:00\n"), "{}", equipe.text);
+        assert!(read(&path, 3).is_err());
+    }
+
+    #[test]
+    fn ods_de_exemplo() {
+        let path = example("ods");
+        let abas = list(&path).unwrap();
+        let nomes: Vec<_> = abas.iter().map(|a| (a.name.as_str(), a.hidden)).collect();
+        assert_eq!(nomes, [("Leituras", false), ("Resumo", false), ("Equipe", true)]);
+        let leituras = read(&path, 0).unwrap();
+        let linhas: Vec<&str> = leituras.text.lines().collect();
+        assert_eq!(linhas[0], "Data,Turno,Pressão (bar),Temperatura (°C),Operador,Observação,Conferido");
+        assert!(linhas[1].starts_with("2026-03-01,Manhã,"), "{}", linhas[1]);
+        assert!(leituras.text.contains("\"Troca de turno atrasada\nregistro feito pelo turno seguinte\""));
+        let resumo = read(&path, 1).unwrap();
+        assert!(resumo.text.starts_with("Resumo de março · Estação Norte\n\n,Semana,"), "{}", resumo.text);
+        assert!(resumo.text.contains(",Gerado em,2026-04-01 08:45:00\n"), "{}", resumo.text);
+    }
+
+    #[test]
+    fn arquivo_que_nao_e_planilha() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("falsa.xlsx");
+        std::fs::write(&path, b"isto nao e uma planilha").unwrap();
+        assert!(list(&path).is_err());
+        assert!(list(&dir.path().join("sumiu.xlsx")).is_err());
+    }
+}

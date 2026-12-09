@@ -1,5 +1,6 @@
-// Painel do leitor de uma aba de PDF/EPUB: o cartão "Carregar", os avisos e a barra do leitor.
-// O leitor do formato (`pdfview.ts` com o pdf.js, ou `epubview.ts`) só é importado ao clicar em "Carregar".
+// Painel do leitor de uma aba de PDF/EPUB/documento/imagem/planilha: o cartão "Carregar", os avisos e a
+// barra do leitor. O leitor do formato (`pdfview.ts` com o pdf.js, `epubview.ts`, `sheetview.ts`…) só é
+// importado ao clicar em "Carregar".
 
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { type FileStatus, type PdfScan, type TabState, api } from "../api";
@@ -55,7 +56,9 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return e;
 };
 
-const KIND_NAME = { pdf: "PDF", epub: "EPUB", docx: "DOCX", image: "Imagem" } as const;
+const KIND_NAME = { pdf: "PDF", epub: "EPUB", docx: "DOCX", image: "Imagem", sheet: "Planilha" } as const;
+/** Extensões de cada leitor (para o "Localizar arquivo…"). */
+const SHEET_EXT = ["xlsx", "xlsm", "xls", "ods"];
 type Supported = keyof typeof KIND_NAME;
 
 export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPanel {
@@ -81,11 +84,18 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
     if (p) void api.readerRemember(p.key, p.pos).catch((e) => console.error("não lembrou a posição de leitura", e));
   }
 
-  // o leitor de documento serve a DOCX, ODT e OTT: o nome na tela é o da extensão
-  const kindName = () => (tab?.kind === "docx" ? (/\.(odt|ott)$/i.exec(tab.path ?? "")?.[1].toUpperCase() ?? "DOCX") : KIND_NAME[tab && supported(tab) ? tab.kind : "pdf"]);
-  const supported = (t: TabState): t is TabState & { kind: Supported } => t.kind === "pdf" || t.kind === "epub" || t.kind === "docx" || t.kind === "image";
-  /** "Página" no PDF, "Capítulo" no EPUB. */
-  const unit = () => (tab?.kind === "epub" ? "Capítulo" : "Página");
+  // o leitor de documento serve a DOCX, ODT e OTT, e o de planilha a XLSX, XLS e ODS: o nome na tela é o da extensão
+  const kindName = () =>
+    tab?.kind === "docx"
+      ? (/\.(odt|ott)$/i.exec(tab.path ?? "")?.[1].toUpperCase() ?? "DOCX")
+      : tab?.kind === "sheet"
+        ? (/\.(xlsx|xlsm|xls|ods)$/i.exec(tab.path ?? "")?.[1].toUpperCase() ?? "Planilha")
+        : KIND_NAME[tab && supported(tab) ? tab.kind : "pdf"];
+  const supported = (t: TabState): t is TabState & { kind: Supported } => t.kind === "pdf" || t.kind === "epub" || t.kind === "docx" || t.kind === "image" || t.kind === "sheet";
+  /** "Página" no PDF, "Capítulo" no EPUB, "Aba" na planilha. */
+  const unit = () => (tab?.kind === "epub" ? "Capítulo" : tab?.kind === "sheet" ? "Aba" : "Página");
+  /** A planilha não tem zoom nem busca de documento: a tabela dela cuida do resto. */
+  const isSheet = () => tab?.kind === "sheet";
   // ---- busca no documento ----
   let findBar: { el: HTMLElement; input: HTMLInputElement; count: HTMLElement } | null = null;
   let findHits: Hit[] = [];
@@ -165,6 +175,10 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
   }
 
   function openFind(): boolean {
+    if (view?.filter) {
+      view.filter();
+      return true;
+    }
     if (!view?.find) return false;
     if (!findBar) {
       const el = document.createElement("div");
@@ -284,7 +298,7 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
 
   function failed(message: string) {
     if (tab) loaded.delete(tab.id);
-    card(`Não foi possível abrir ${tab?.kind === "image" ? "a imagem" : `o ${kindName()}`}`, [message], [{ label: "Tentar de novo", primary: true, run: () => void check(true) }], "error");
+    card(`Não foi possível abrir ${tab?.kind === "image" ? "a imagem" : tab?.kind === "sheet" ? "a planilha" : `o ${kindName()}`}`, [message], [{ label: "Tentar de novo", primary: true, run: () => void check(true) }], "error");
     host.onInfo(null);
   }
 
@@ -339,13 +353,23 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
       }
       // o leitor do formato (e o pdf.js ou o resto dele) só é importado agora
       const epub = t.kind === "epub";
-      const mod = epub ? await import("./epubview") : t.kind === "docx" ? await import("./docxview") : t.kind === "image" ? await import("./imageview") : await import("./pdfview");
+      const mod = epub
+        ? await import("./epubview")
+        : t.kind === "docx"
+          ? await import("./docxview")
+          : t.kind === "image"
+            ? await import("./imageview")
+            : t.kind === "sheet"
+              ? await import("./sheetview")
+              : await import("./pdfview");
       if (my !== token) return;
       stamp = { size: st.size, mtime: st.mtime };
       const bar = el("div", "rd-bar");
       const body = el("div", "rd-body");
-      root.replaceChildren(bar, body);
-      const ui = buildBar(bar, () => v, unit(), epub, t.kind === "image");
+      // a planilha não tem barra: o aviso, as abas e a exportação ficam na própria visão
+      if (t.kind === "sheet") root.replaceChildren(body);
+      else root.replaceChildren(bar, body);
+      const ui = t.kind === "sheet" ? { update() {} } : buildBar(bar, () => v, unit(), epub, t.kind === "image");
       const start = normalizePos(t.reader ?? remembered);
       const hooks: ViewHooks = {
         onFind: () => void openFind(),
@@ -370,7 +394,9 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
           ? mod.openDocxView(body, t.id, st.size, t.title || t.path || "", start, hooks)
           : "openImageView" in mod
             ? mod.openImageView(body, t.id, st.size, start, hooks)
-            : mod.openPdfView(body, t.id, st.size, start, hooks));
+            : "openSheetView" in mod
+              ? mod.openSheetView(body, t.id, st.size, t.title || t.path || "", start, hooks)
+              : mod.openPdfView(body, t.id, st.size, start, hooks));
       if (my !== token) return void (await v.dispose());
       view = v;
     } catch (e) {
@@ -426,7 +452,7 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
     if (!t) return;
     void (async () => {
       const ext = supported(t) ? t.kind : "pdf";
-      const picked = await openDialog({ multiple: false, filters: [{ name: kindName(), extensions: ext === "docx" ? ["docx", "odt", "ott", "wps"] : ext === "image" ? ["png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "avif"] : [ext] }] });
+      const picked = await openDialog({ multiple: false, filters: [{ name: kindName(), extensions: ext === "docx" ? ["docx", "odt", "ott", "wps"] : ext === "sheet" ? SHEET_EXT : ext === "image" ? ["png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "avif"] : [ext] }] });
       if (!picked || Array.isArray(picked)) return;
       try {
         const updated = await api.readerRelocate(t.id, picked);
@@ -560,13 +586,15 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
     ]);
   }
   root.addEventListener("contextmenu", (e) => {
+    // na planilha o menu é o da tabela
+    if (isSheet()) return;
     if (!view || !(e.target instanceof Element) || !e.target.closest(".rd-body")) return;
     e.preventDefault();
     contextMenu(e.clientX, e.clientY);
   });
   root.addEventListener("keydown", (e) => {
     if (view && e.ctrlKey && !e.shiftKey && !e.altKey && e.code === "KeyF" && openFind()) e.preventDefault();
-    if (view && e.ctrlKey && e.shiftKey && !e.altKey && e.code === "KeyC") {
+    if (view && !isSheet() && e.ctrlKey && e.shiftKey && !e.altKey && e.code === "KeyC") {
       e.preventDefault();
       quote();
     }
@@ -595,10 +623,11 @@ export function createReaderPanel(root: HTMLElement, host: ReaderHost): ReaderPa
     load: () => void loadNow(),
     locate: () => locateNow(),
     resize: () => view?.resize(),
-    zoomStep: (dir) => !!view && (view.zoomBy(dir > 0 ? ZOOM_KEY_FACTOR : 1 / ZOOM_KEY_FACTOR), true),
-    zoomFit: () => !!view && (view.setZoom(null), true),
-    zoomWheel: (deltaY) => !!view && (view.zoomBy(wheelFactor(deltaY)), true),
-    quote,
+    // sem zoom de documento, a planilha deixa o atalho cair no zoom do app
+    zoomStep: (dir) => !!view && !isSheet() && (view.zoomBy(dir > 0 ? ZOOM_KEY_FACTOR : 1 / ZOOM_KEY_FACTOR), true),
+    zoomFit: () => !!view && !isSheet() && (view.setZoom(null), true),
+    zoomWheel: (deltaY) => !!view && !isSheet() && (view.zoomBy(wheelFactor(deltaY)), true),
+    quote: () => !isSheet() && quote(),
     find: openFind,
     gotoPage() {
       const input = view ? root.querySelector<HTMLInputElement>(".rd-page-input") : null;

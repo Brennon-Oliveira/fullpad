@@ -90,6 +90,10 @@ Var FpNeedsChoice ; 1: outro programa já é a escolha do usuário para algum ti
   !insertmacro ${M} "docx" "Fullpad.docx"
   !insertmacro ${M} "odt" "Fullpad.docx"
   !insertmacro ${M} "ott" "Fullpad.docx"
+  !insertmacro ${M} "xlsx" "Fullpad.sheet"
+  !insertmacro ${M} "xlsm" "Fullpad.sheet"
+  !insertmacro ${M} "xls" "Fullpad.sheet"
+  !insertmacro ${M} "ods" "Fullpad.sheet"
 !macroend
 
 ; Associações gravadas pelo instalador 0.1.0 (o padrão do Tauri): ProgIDs "Markdown", "Texto" e "DBML".
@@ -194,6 +198,7 @@ Var FpNeedsChoice ; 1: outro programa já é a escolha do usuário para algum ti
   DeleteRegKey HKCU "${FP_CLASSES}\Fullpad.dbml"
   DeleteRegKey HKCU "${FP_CLASSES}\Fullpad.text"
   DeleteRegKey HKCU "${FP_CLASSES}\Fullpad.docx"
+  DeleteRegKey HKCU "${FP_CLASSES}\Fullpad.sheet"
   DeleteRegKey HKCU "${FP_APP}"
   DeleteRegKey HKCU "${FP_CLASSES}\SystemFileAssociations\text\OpenWithList\${MAINBINARYNAME}.exe"
   DeleteRegValue HKCU "Software\RegisteredApplications" "Fullpad"
@@ -284,6 +289,7 @@ FunctionEnd
   ${If} $FpOpenWith = 1
     !insertmacro FP_EACH_TEXT FP_OPENWITH
     !insertmacro FP_PROGID "Fullpad.docx" "Documento de texto formatado"
+    !insertmacro FP_PROGID "Fullpad.sheet" "Planilha (só leitura)"
     !insertmacro FP_EACH_READER FP_OPENWITH
     WriteRegStr HKCU "${FP_CLASSES}\SystemFileAssociations\text\OpenWithList\${MAINBINARYNAME}.exe" "" ""
   ${EndIf}

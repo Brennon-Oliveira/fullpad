@@ -23,15 +23,15 @@ O Fullpad é distribuído com as bibliotecas abaixo. Cada uma continua sob a lic
 - Todo o resto é MIT, Apache-2.0, BSD, ISC, Zlib, Unicode-3.0, 0BSD, CC0, Unlicense e semelhantes.
 - Onde um pacote oferece `A OR B`, o Fullpad o usa pela licença mais permissiva (MIT ou Apache-2.0).
 
-## Pacotes (571)
+## Pacotes (578)
 
 Rust: dependências normais (sem as de desenvolvimento e de compilação) para Windows e Linux, as plataformas em que o Fullpad é distribuído. UI: dependências de produção. Onde há `OR`, vale a opção mais permissiva.
 
 | Licença | Pacotes |
 |---|---|
-| MIT | 228 |
-| MIT OR Apache-2.0 | 168 |
-| Apache-2.0 OR MIT | 47 |
+| MIT | 230 |
+| MIT OR Apache-2.0 | 172 |
+| Apache-2.0 OR MIT | 48 |
 | ISC | 36 |
 | Unicode-3.0 | 18 |
 | Apache-2.0 | 13 |
@@ -83,6 +83,7 @@ Rust: dependências normais (sem as de desenvolvimento e de compilação) para W
 | `async-trait` | 0.1.92 | Rust | MIT OR Apache-2.0 | https://github.com/dtolnay/async-trait |
 | `atk` | 0.18.2 | Rust | MIT | https://github.com/gtk-rs/gtk3-rs |
 | `atk-sys` | 0.18.2 | Rust | MIT | https://github.com/gtk-rs/gtk3-rs |
+| `atoi_simd` | 0.18.1 | Rust | MIT OR Apache-2.0 | https://github.com/RoDmitry/atoi_simd |
 | `atomic-waker` | 1.1.2 | Rust | Apache-2.0 OR MIT | https://github.com/smol-rs/atomic-waker |
 | `base64` | 0.22.1 | Rust | MIT OR Apache-2.0 | https://github.com/marshallpierce/rust-base64 |
 | `base64` | 0.23.1 | Rust | MIT OR Apache-2.0 | https://github.com/marshallpierce/rust-base64 |
@@ -99,11 +100,14 @@ Rust: dependências normais (sem as de desenvolvimento e de compilação) para W
 | `bytes` | 1.12.1 | Rust | MIT | https://github.com/tokio-rs/bytes |
 | `cairo-rs` | 0.18.5 | Rust | MIT | https://github.com/gtk-rs/gtk-rs-core |
 | `cairo-sys-rs` | 0.18.2 | Rust | MIT | https://github.com/gtk-rs/gtk-rs-core |
+| `calamine` | 0.40.0 | Rust | MIT | https://github.com/tafia/calamine |
 | `camino` | 1.2.6 | Rust | MIT OR Apache-2.0 | https://github.com/camino-rs/camino |
 | `cargo-platform` | 0.1.9 | Rust | MIT OR Apache-2.0 | https://github.com/rust-lang/cargo |
 | `cargo_metadata` | 0.19.2 | Rust | MIT | https://github.com/oli-obk/cargo_metadata |
 | `cfb` | 0.14.0 | Rust | MIT | https://github.com/mdsteele/rust-cfb |
+| `cfb` | 0.17.0 | Rust | MIT | https://github.com/mdsteele/rust-cfb |
 | `cfg-if` | 1.0.5 | Rust | MIT OR Apache-2.0 | https://github.com/rust-lang/cfg-if |
+| `codepage` | 0.1.3 | Rust | Apache-2.0 OR MIT | https://github.com/hsivonen/codepage |
 | `concurrent-queue` | 2.5.0 | Rust | Apache-2.0 OR MIT | https://github.com/smol-rs/concurrent-queue |
 | `cookie` | 0.18.2 | Rust | MIT OR Apache-2.0 | https://github.com/SergioBenitez/cookie-rs |
 | `core_detect` | 1.0.0 | Rust | MIT/Apache-2.0 | https://github.com/thomcc/core_detect |
@@ -120,6 +124,7 @@ Rust: dependências normais (sem as de desenvolvimento e de compilação) para W
 | `darling_core` | 0.24.1 | Rust | MIT | https://github.com/TedDriggs/darling |
 | `darling_macro` | 0.24.1 | Rust | MIT | https://github.com/TedDriggs/darling |
 | `dbus` | 0.9.12 | Rust | Apache-2.0/MIT | https://github.com/diwic/dbus-rs |
+| `debug_unsafe` | 0.1.4 | Rust | MIT OR Apache-2.0 | https://github.com/RoDmitry/debug_unsafe |
 | `deranged` | 0.5.9 | Rust | MIT OR Apache-2.0 | https://github.com/jhpratt/deranged |
 | `derive_more` | 2.1.1 | Rust | MIT | https://github.com/JelteF/derive_more |
 | `derive_more-impl` | 2.1.1 | Rust | MIT | https://github.com/JelteF/derive_more |
@@ -144,6 +149,7 @@ Rust: dependências normais (sem as de desenvolvimento e de compilação) para W
 | `errno` | 0.3.14 | Rust | MIT OR Apache-2.0 | https://github.com/lambda-fairy/rust-errno |
 | `event-listener` | 5.4.2 | Rust | Apache-2.0 OR MIT | https://github.com/smol-rs/event-listener |
 | `event-listener-strategy` | 0.5.4 | Rust | Apache-2.0 OR MIT | https://github.com/smol-rs/event-listener-strategy |
+| `fast-float2` | 0.2.4 | Rust | MIT OR Apache-2.0 | https://github.com/Alexhuszagh/fast-float-rust |
 | `fastrand` | 2.5.0 | Rust | Apache-2.0 OR MIT | https://github.com/smol-rs/fastrand |
 | `fdeflate` | 0.3.7 | Rust | MIT OR Apache-2.0 | https://github.com/image-rs/fdeflate |
 | `field-offset` | 0.3.6 | Rust | MIT OR Apache-2.0 | https://github.com/Diggsey/rust-field-offset |
@@ -291,6 +297,7 @@ Rust: dependências normais (sem as de desenvolvimento e de compilação) para W
 | `rustls-pki-types` | 1.15.1 | Rust | MIT OR Apache-2.0 | https://github.com/rustls/pki-types |
 | `rustls-platform-verifier` | 0.7.1 | Rust | MIT OR Apache-2.0 | https://github.com/rustls/rustls-platform-verifier |
 | `rustls-webpki` | 0.103.16 | Rust | ISC | https://github.com/rustls/webpki |
+| `rustversion` | 1.0.23 | Rust | MIT OR Apache-2.0 | https://github.com/dtolnay/rustversion |
 | `same-file` | 1.0.6 | Rust | Unlicense/MIT | https://github.com/BurntSushi/same-file |
 | `saphyr-parser` | 0.3.3 | Rust | MIT OR Apache-2.0 | https://github.com/saphyr-rs/saphyr |
 | `schemars` | 0.8.22 | Rust | MIT | https://github.com/GREsau/schemars |
@@ -640,7 +647,7 @@ Rust: dependências normais (sem as de desenvolvimento e de compilação) para W
 
 Cada texto aparece uma vez, com a lista dos pacotes que o usam (o aviso de copyright vem dentro do texto, como no pacote original).
 
-### Texto 1: async-channel 2.5.0, async-executor 1.14.0, async-io 2.6.0, async-lock 3.4.2, async-process 2.5.0, async-recursion 1.2.0, async-signal 0.2.14, async-task 4.7.1, atomic-waker 1.1.2, base64 0.22.1, base64 0.23.1, bit-set 0.8.0 e mais 109
+### Texto 1: async-channel 2.5.0, async-executor 1.14.0, async-io 2.6.0, async-lock 3.4.2, async-process 2.5.0, async-recursion 1.2.0, async-signal 0.2.14, async-task 4.7.1, atomic-waker 1.1.2, base64 0.22.1, base64 0.23.1, bit-set 0.8.0 e mais 110
 
 ~~~~text
 Apache License
@@ -846,7 +853,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ~~~~
 
-### Texto 2: adler2 2.0.1, anyhow 1.0.104, async-channel 2.5.0, async-executor 1.14.0, async-io 2.6.0, async-lock 3.4.2, async-process 2.5.0, async-recursion 1.2.0, async-signal 0.2.14, async-task 4.7.1, async-trait 0.1.92, atk 0.18.2 e mais 78
+### Texto 2: adler2 2.0.1, anyhow 1.0.104, async-channel 2.5.0, async-executor 1.14.0, async-io 2.6.0, async-lock 3.4.2, async-process 2.5.0, async-recursion 1.2.0, async-signal 0.2.14, async-task 4.7.1, async-trait 0.1.92, atk 0.18.2 e mais 80
 
 ~~~~text
 Permission is hereby granted, free of charge, to any
@@ -874,7 +881,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 3: anyhow 1.0.104, async-trait 0.1.92, dtoa 1.0.11, dyn-clone 1.0.20, erased-serde 0.4.11, fdeflate 0.3.7, field-offset 0.3.6, itoa 1.0.18, libc 0.2.191, miniz_oxide 0.8.9, miniz_oxide 0.9.1, num-conv 0.2.2 e mais 41
+### Texto 3: anyhow 1.0.104, async-trait 0.1.92, dtoa 1.0.11, dyn-clone 1.0.20, erased-serde 0.4.11, fdeflate 0.3.7, field-offset 0.3.6, itoa 1.0.18, libc 0.2.191, miniz_oxide 0.8.9, miniz_oxide 0.9.1, num-conv 0.2.2 e mais 42
 
 ~~~~text
 Apache License
@@ -2844,107 +2851,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 24: zbus 5.19.0, zbus_macros 5.19.0, zbus_names 4.3.5, zvariant 5.15.1, zvariant_derive 5.15.1
-
-~~~~text
-Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-~~~~
-
-### Texto 25: aho-corasick 1.1.5, byteorder 1.5.0, memchr 2.8.3, walkdir 2.5.0
-
-~~~~text
-The MIT License (MIT)
-
-Copyright (c) 2015 Andrew Gallant
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-~~~~
-
-### Texto 26: alloc-no-stdlib 3.0.0, alloc-stdlib 0.3.0, brotli 9.1.1, brotli-decompressor 6.2.0
-
-~~~~text
-Copyright (c) 2016 Dropbox, Inc.
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
-
-1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
-
-2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
-
-3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-~~~~
-
-### Texto 27: duck 0.1.12, lop 0.4.2, mammoth 1.13.0, option 0.2.4
-
-~~~~text
-Copyright (c) 2013, Michael Williamson
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met: 
-
-1. Redistributions of source code must retain the above copyright notice, this
-   list of conditions and the following disclaimer. 
-2. Redistributions in binary form must reproduce the above copyright notice,
-   this list of conditions and the following disclaimer in the documentation
-   and/or other materials provided with the distribution. 
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
-ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
-WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
-ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
-(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
-ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
-SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-~~~~
-
-### Texto 28: encoding_rs 0.8.44, multiversion_no_op 1.0.0, utf8_iter 1.1.0, utf_types 1.0.0
+### Texto 24: codepage 0.1.3, encoding_rs 0.8.44, multiversion_no_op 1.0.0, utf8_iter 1.1.0, utf_types 1.0.0
 
 ~~~~text
 Copyright Mozilla Foundation
@@ -2974,7 +2881,135 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 29: darling 0.24.1, darling_core 0.24.1, darling_macro 0.24.1
+### Texto 25: zbus 5.19.0, zbus_macros 5.19.0, zbus_names 4.3.5, zvariant 5.15.1, zvariant_derive 5.15.1
+
+~~~~text
+Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+~~~~
+
+### Texto 26: aho-corasick 1.1.5, byteorder 1.5.0, memchr 2.8.3, walkdir 2.5.0
+
+~~~~text
+The MIT License (MIT)
+
+Copyright (c) 2015 Andrew Gallant
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+~~~~
+
+### Texto 27: alloc-no-stdlib 3.0.0, alloc-stdlib 0.3.0, brotli 9.1.1, brotli-decompressor 6.2.0
+
+~~~~text
+Copyright (c) 2016 Dropbox, Inc.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+~~~~
+
+### Texto 28: duck 0.1.12, lop 0.4.2, mammoth 1.13.0, option 0.2.4
+
+~~~~text
+Copyright (c) 2013, Michael Williamson
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met: 
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer. 
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution. 
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+~~~~
+
+### Texto 29: calamine 0.40.0, quick-xml 0.37.5, quick-xml 0.42.0
+
+~~~~text
+The MIT License (MIT)
+
+Copyright (c) 2016 Johann Tuffe
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+~~~~
+
+### Texto 30: darling 0.24.1, darling_core 0.24.1, darling_macro 0.24.1
 
 ~~~~text
 MIT License
@@ -3000,7 +3035,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 30: fdeflate 0.3.7, ident_case 1.0.1, simdutf8 0.1.5
+### Texto 31: fdeflate 0.3.7, ident_case 1.0.1, simdutf8 0.1.5
 
 ~~~~text
 MIT License
@@ -3030,7 +3065,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 31: getrandom 0.2.17, getrandom 0.3.4, getrandom 0.4.3
+### Texto 32: getrandom 0.2.17, getrandom 0.3.4, getrandom 0.4.3
 
 ~~~~text
 Apache License
@@ -3236,7 +3271,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ~~~~
 
-### Texto 32: heck 0.4.1, heck 0.5.0, unicode-segmentation 1.13.3
+### Texto 33: heck 0.4.1, heck 0.5.0, unicode-segmentation 1.13.3
 
 ~~~~text
 Copyright (c) 2015 The Rust Project Developers
@@ -3266,7 +3301,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 33: hyper-rustls 0.27.10, rustls 0.23.46, rustls-native-certs 0.8.5
+### Texto 34: hyper-rustls 0.27.10, rustls 0.23.46, rustls-native-certs 0.8.5
 
 ~~~~text
 ISC License (ISC)
@@ -3286,7 +3321,7 @@ ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 ~~~~
 
-### Texto 34: hyper-rustls 0.27.10, rustls 0.23.46, rustls-native-certs 0.8.5
+### Texto 35: hyper-rustls 0.27.10, rustls 0.23.46, rustls-native-certs 0.8.5
 
 ~~~~text
 Copyright (c) 2016 Joseph Birr-Pixton <jpixton@gmail.com>
@@ -3316,7 +3351,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 35: idna 1.1.0, percent-encoding 2.3.2, url 2.5.8
+### Texto 36: idna 1.1.0, percent-encoding 2.3.2, url 2.5.8
 
 ~~~~text
 Copyright (c) 2013-2025 The rust-url developers
@@ -3346,7 +3381,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 36: javascriptcore-rs-sys 1.1.1, soup3 0.5.0, soup3-sys 0.5.0
+### Texto 37: javascriptcore-rs-sys 1.1.1, soup3 0.5.0, soup3-sys 0.5.0
 
 ~~~~text
 The MIT License (MIT)
@@ -3372,7 +3407,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 37: lock_api 0.4.14, parking_lot 0.12.5, parking_lot_core 0.9.12
+### Texto 38: lock_api 0.4.14, parking_lot 0.12.5, parking_lot_core 0.9.12
 
 ~~~~text
 Copyright (c) 2016 The Rust Project Developers
@@ -3402,7 +3437,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 38: maplit 1.0.2, serde_with 3.24.0, serde_with_macros 3.24.0
+### Texto 39: maplit 1.0.2, serde_with 3.24.0, serde_with_macros 3.24.0
 
 ~~~~text
 Copyright (c) 2015
@@ -3432,7 +3467,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 39: time 0.3.55, time-core 0.1.9, time-macros 0.2.32
+### Texto 40: time 0.3.55, time-core 0.1.9, time-macros 0.2.32
 
 ~~~~text
 Copyright (c) Jacob Pratt et al.
@@ -3456,7 +3491,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 40: tower 0.5.3, tower-layer 0.3.3, tower-service 0.3.3
+### Texto 41: tower 0.5.3, tower-layer 0.3.3, tower-service 0.3.3
 
 ~~~~text
 Copyright (c) 2019 Tower Contributors
@@ -3486,7 +3521,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 41: tracing 0.1.44, tracing-attributes 0.1.31, tracing-core 0.1.36
+### Texto 42: tracing 0.1.44, tracing-attributes 0.1.31, tracing-core 0.1.36
 
 ~~~~text
 Copyright (c) 2019 Tokio Contributors
@@ -3516,7 +3551,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 42: webview2-com 0.39.1, webview2-com-macros 0.8.1, webview2-com-sys 0.39.1
+### Texto 43: webview2-com 0.39.1, webview2-com-macros 0.8.1, webview2-com-sys 0.39.1
 
 ~~~~text
 MIT License
@@ -3542,7 +3577,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 43: @dagrejs/dagre 3.1.3, @dagrejs/graphlib 4.0.6
+### Texto 44: @dagrejs/dagre 3.1.3, @dagrejs/graphlib 4.0.6
 
 ~~~~text
 Copyright (c) 2012-2014 Chris Pettitt
@@ -3566,7 +3601,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 44: @lezer/markdown 1.8.1, @lezer/python 1.1.19
+### Texto 45: @lezer/markdown 1.8.1, @lezer/python 1.1.19
 
 ~~~~text
 MIT License
@@ -3592,7 +3627,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 45: atomic-waker 1.1.2, futures-lite 2.6.1
+### Texto 46: atomic-waker 1.1.2, futures-lite 2.6.1
 
 ~~~~text
 ===============================================================================
@@ -3642,7 +3677,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 46: bit-set 0.8.0, bit-vec 0.8.0
+### Texto 47: bit-set 0.8.0, bit-vec 0.8.0
 
 ~~~~text
 Copyright (c) 2023 The Rust Project Developers
@@ -3672,7 +3707,33 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 47: commander 15.0.0, commander 7.2.0
+### Texto 48: cfb 0.14.0, cfb 0.17.0
+
+~~~~text
+MIT License
+
+Copyright (c) 2017 Matthew D. Steele
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+~~~~
+
+### Texto 49: commander 15.0.0, commander 7.2.0
 
 ~~~~text
 (The MIT License)
@@ -3699,7 +3760,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 48: cose-base 1.0.3, cose-base 2.2.0
+### Texto 50: cose-base 1.0.3, cose-base 2.2.0
 
 ~~~~text
 MIT License
@@ -3725,7 +3786,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 49: crossbeam-channel 0.5.17, crossbeam-utils 0.8.23
+### Texto 51: crossbeam-channel 0.5.17, crossbeam-utils 0.8.23
 
 ~~~~text
 The MIT License (MIT)
@@ -3757,7 +3818,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 50: dbus 0.9.12, libdbus-sys 0.2.7
+### Texto 52: dbus 0.9.12, libdbus-sys 0.2.7
 
 ~~~~text
 Apache License
@@ -3963,7 +4024,7 @@ Apache License
    limitations under the License.
 ~~~~
 
-### Texto 51: dbus 0.9.12, libdbus-sys 0.2.7
+### Texto 53: dbus 0.9.12, libdbus-sys 0.2.7
 
 ~~~~text
 Copyright (c) 2014-2018 David Henningsson <diwic@ubuntu.com> and other contributors
@@ -3987,7 +4048,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 52: derive_more 2.1.1, derive_more-impl 2.1.1
+### Texto 54: derive_more 2.1.1, derive_more-impl 2.1.1
 
 ~~~~text
 The MIT License (MIT)
@@ -4013,7 +4074,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 53: dirs 7.0.0, dirs-sys 0.5.0
+### Texto 55: dirs 7.0.0, dirs-sys 0.5.0
 
 ~~~~text
 Apache License
@@ -4192,7 +4253,7 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
    of your accepting any such warranty or additional liability.
 ~~~~
 
-### Texto 54: dirs 7.0.0, dirs-sys 0.5.0
+### Texto 56: dirs 7.0.0, dirs-sys 0.5.0
 
 ~~~~text
 Copyright (c) 2018-2019 dirs-rs contributors
@@ -4216,7 +4277,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 55: dlopen2 0.8.2, dlopen2_derive 0.4.3
+### Texto 57: dlopen2 0.8.2, dlopen2_derive 0.4.3
 
 ~~~~text
 MIT License
@@ -4244,7 +4305,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 56: global-hotkey 0.8.0, muda 0.20.0
+### Texto 58: global-hotkey 0.8.0, muda 0.20.0
 
 ~~~~text
 MIT License
@@ -4270,7 +4331,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 57: hashbrown 0.12.3, hashbrown 0.17.1
+### Texto 59: hashbrown 0.12.3, hashbrown 0.17.1
 
 ~~~~text
 Copyright (c) 2016 Amanieu d'Antras
@@ -4300,7 +4361,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 58: http-body 1.1.0, http-body-util 0.1.5
+### Texto 60: http-body 1.1.0, http-body-util 0.1.5
 
 ~~~~text
 Copyright (c) 2019-2026 Sean McArthur & Hyper Contributors
@@ -4330,7 +4391,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 59: indexmap 1.9.3, indexmap 2.14.2
+### Texto 61: indexmap 1.9.3, indexmap 2.14.2
 
 ~~~~text
 Copyright (c) 2016--2017
@@ -4360,7 +4421,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 60: internmap 1.0.1, internmap 2.0.3
+### Texto 62: internmap 1.0.1, internmap 2.0.3
 
 ~~~~text
 Copyright 2021 Mike Bostock
@@ -4378,7 +4439,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 ~~~~
 
-### Texto 61: is-docker 0.2.0, is-wsl 0.4.0
+### Texto 63: is-docker 0.2.0, is-wsl 0.4.0
 
 ~~~~text
 MIT License
@@ -4404,7 +4465,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 62: katex 0.18.10, katex 0.19.0
+### Texto 64: katex 0.18.10, katex 0.19.0
 
 ~~~~text
 The MIT License (MIT)
@@ -4430,7 +4491,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 63: keyboard-types 0.7.0, keyboard-types 0.8.3
+### Texto 65: keyboard-types 0.7.0, keyboard-types 0.8.3
 
 ~~~~text
 Copyright (c) 2017 Pyfisch
@@ -4454,7 +4515,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 64: layout-base 1.0.2, layout-base 2.0.1
+### Texto 66: layout-base 1.0.2, layout-base 2.0.1
 
 ~~~~text
 MIT License
@@ -4480,7 +4541,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 65: linux-raw-sys 0.12.1, rustix 1.1.6
+### Texto 67: linux-raw-sys 0.12.1, rustix 1.1.6
 
 ~~~~text
 Apache License
@@ -4703,7 +4764,7 @@ the License, but only in their entirety and only with respect to the Combined
 Software.
 ~~~~
 
-### Texto 66: marked 15.0.12, marked 16.4.2
+### Texto 68: marked 15.0.12, marked 16.4.2
 
 ~~~~text
 # License information
@@ -4752,7 +4813,7 @@ Redistribution and use in source and binary forms, with or without modification,
 This software is provided by the copyright holders and contributors “as is” and any express or implied warranties, including, but not limited to, the implied warranties of merchantability and fitness for a particular purpose are disclaimed. In no event shall the copyright owner or contributors be liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) however caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this software, even if advised of the possibility of such damage.
 ~~~~
 
-### Texto 67: miniz_oxide 0.8.9, miniz_oxide 0.9.1
+### Texto 69: miniz_oxide 0.8.9, miniz_oxide 0.9.1
 
 ~~~~text
 MIT License
@@ -4782,7 +4843,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 68: miniz_oxide 0.8.9, miniz_oxide 0.9.1
+### Texto 70: miniz_oxide 0.8.9, miniz_oxide 0.9.1
 
 ~~~~text
 Copyright 2013-2014 RAD Game Tools and Valve Software
@@ -4801,7 +4862,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 3. This notice may not be removed or altered from any source distribution.
 ~~~~
 
-### Texto 69: path-data-parser 0.1.0, points-on-curve 0.2.0
+### Texto 71: path-data-parser 0.1.0, points-on-curve 0.2.0
 
 ~~~~text
 MIT License
@@ -4827,7 +4888,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 70: proc-macro-error 1.0.4, proc-macro-error-attr 1.0.4
+### Texto 72: proc-macro-error 1.0.4, proc-macro-error-attr 1.0.4
 
 ~~~~text
 Apache License
@@ -5033,7 +5094,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ~~~~
 
-### Texto 71: proc-macro-error 1.0.4, proc-macro-error-attr 1.0.4
+### Texto 73: proc-macro-error 1.0.4, proc-macro-error-attr 1.0.4
 
 ~~~~text
 MIT License
@@ -5059,35 +5120,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 72: quick-xml 0.37.5, quick-xml 0.42.0
-
-~~~~text
-The MIT License (MIT)
-
-Copyright (c) 2016 Johann Tuffe
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-~~~~
-
-### Texto 73: readable-stream 2.3.8, string_decoder 1.1.1
+### Texto 74: readable-stream 2.3.8, string_decoder 1.1.1
 
 ~~~~text
 Node.js is licensed for use as follows:
@@ -5139,7 +5172,7 @@ IN THE SOFTWARE.
 """
 ~~~~
 
-### Texto 74: same-file 1.0.6, winapi-util 0.1.11
+### Texto 75: same-file 1.0.6, winapi-util 0.1.11
 
 ~~~~text
 The MIT License (MIT)
@@ -5165,7 +5198,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 75: schemars 0.8.22, schemars_derive 0.8.22
+### Texto 76: schemars 0.8.22, schemars_derive 0.8.22
 
 ~~~~text
 MIT License
@@ -5191,7 +5224,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 76: serialize-to-javascript 0.1.2, serialize-to-javascript-impl 0.1.2
+### Texto 77: serialize-to-javascript 0.1.2, serialize-to-javascript-impl 0.1.2
 
 ~~~~text
 MIT License
@@ -5217,7 +5250,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 77: string_cache 0.11.0, string_cache 0.9.0
+### Texto 78: string_cache 0.11.0, string_cache 0.9.0
 
 ~~~~text
 Copyright (c) 2012-2013 Mozilla Foundation
@@ -5247,7 +5280,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 78: tempfile 3.27.0, xattr 1.7.0
+### Texto 79: tempfile 3.27.0, xattr 1.7.0
 
 ~~~~text
 Copyright (c) 2015 Steven Allen
@@ -5277,7 +5310,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 79: tokio 1.54.1, tokio-util 0.7.20
+### Texto 80: tokio 1.54.1, tokio-util 0.7.20
 
 ~~~~text
 MIT License
@@ -5303,7 +5336,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 80: x11rb 0.13.2, x11rb-protocol 0.13.2
+### Texto 81: x11rb 0.13.2, x11rb-protocol 0.13.2
 
 ~~~~text
 Copyright 2019 x11rb Contributers
@@ -5333,7 +5366,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 81: @antfu/install-pkg 2.1.0
+### Texto 82: @antfu/install-pkg 2.1.0
 
 ~~~~text
 MIT License
@@ -5359,7 +5392,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 82: @braintree/sanitize-url 7.1.2
+### Texto 83: @braintree/sanitize-url 7.1.2
 
 ~~~~text
 MIT License
@@ -5385,7 +5418,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 83: @codemirror/lang-yaml 6.1.3
+### Texto 84: @codemirror/lang-yaml 6.1.3
 
 ~~~~text
 MIT License
@@ -5411,7 +5444,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 84: @dbml/parse 11.0.0
+### Texto 85: @dbml/parse 11.0.0
 
 ~~~~text
 Apache License
@@ -5617,7 +5650,7 @@ Apache License
    limitations under the License.
 ~~~~
 
-### Texto 85: @iconify/types 2.0.0
+### Texto 86: @iconify/types 2.0.0
 
 ~~~~text
 MIT License
@@ -5643,7 +5676,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 86: @iconify/utils 3.1.7
+### Texto 87: @iconify/utils 3.1.7
 
 ~~~~text
 MIT License
@@ -5669,7 +5702,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 87: @lezer/json 1.0.3
+### Texto 88: @lezer/json 1.0.3
 
 ~~~~text
 MIT License
@@ -5695,7 +5728,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 88: @lezer/yaml 1.0.4
+### Texto 89: @lezer/yaml 1.0.4
 
 ~~~~text
 MIT License
@@ -5721,7 +5754,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 89: @marijn/find-cluster-break 1.0.4
+### Texto 90: @marijn/find-cluster-break 1.0.4
 
 ~~~~text
 MIT License
@@ -5747,7 +5780,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 90: @mermaid-js/parser 2.0.1
+### Texto 91: @mermaid-js/parser 2.0.1
 
 ~~~~text
 The MIT License (MIT)
@@ -5773,7 +5806,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 91: @upsetjs/venn.js 2.0.0
+### Texto 92: @upsetjs/venn.js 2.0.0
 
 ~~~~text
 MIT License
@@ -5800,7 +5833,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 92: @xmldom/xmldom 0.8.15
+### Texto 93: @xmldom/xmldom 0.8.15
 
 ~~~~text
 Copyright 2019 - present Christopher J. Brody and other contributors, as listed in: https://github.com/xmldom/xmldom/graphs/contributors
@@ -5813,7 +5846,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 93: adler2 2.0.1
+### Texto 94: adler2 2.0.1
 
 ~~~~text
 Copyright (C) Jonas Schievink <jonasschievink@gmail.com>
@@ -5830,7 +5863,7 @@ AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
 OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ~~~~
 
-### Texto 94: ammonia 4.2.4
+### Texto 95: ammonia 4.2.4
 
 ~~~~text
 Copyright (c) 2015-2022 The ammonia Developers
@@ -5854,7 +5887,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 95: argparse 1.0.10
+### Texto 96: argparse 1.0.10
 
 ~~~~text
 (The MIT License)
@@ -5880,7 +5913,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 96: arraydeque 0.5.1
+### Texto 97: arraydeque 0.5.1
 
 ~~~~text
 The MIT License (MIT)
@@ -5906,7 +5939,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 97: async-broadcast 0.7.2
+### Texto 98: async-broadcast 0.7.2
 
 ~~~~text
 Apache License
@@ -6101,7 +6134,7 @@ Apache License
    limitations under the License.
 ~~~~
 
-### Texto 98: async-broadcast 0.7.2
+### Texto 99: async-broadcast 0.7.2
 
 ~~~~text
 The MIT License (MIT)
@@ -6127,7 +6160,243 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 99: base64 0.22.1
+### Texto 100: atoi_simd 0.18.1
+
+~~~~text
+Apache License
+                        Version 2.0, January 2004
+                     http://www.apache.org/licenses/
+
+TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+1. Definitions.
+
+   "License" shall mean the terms and conditions for use, reproduction,
+   and distribution as defined by Sections 1 through 9 of this document.
+
+   "Licensor" shall mean the copyright owner or entity authorized by
+   the copyright owner that is granting the License.
+
+   "Legal Entity" shall mean the union of the acting entity and all
+   other entities that control, are controlled by, or are under common
+   control with that entity. For the purposes of this definition,
+   "control" means (i) the power, direct or indirect, to cause the
+   direction or management of such entity, whether by contract or
+   otherwise, or (ii) ownership of fifty percent (50%) or more of the
+   outstanding shares, or (iii) beneficial ownership of such entity.
+
+   "You" (or "Your") shall mean an individual or Legal Entity
+   exercising permissions granted by this License.
+
+   "Source" form shall mean the preferred form for making modifications,
+   including but not limited to software source code, documentation
+   source, and configuration files.
+
+   "Object" form shall mean any form resulting from mechanical
+   transformation or translation of a Source form, including but
+   not limited to compiled object code, generated documentation,
+   and conversions to other media types.
+
+   "Work" shall mean the work of authorship, whether in Source or
+   Object form, made available under the License, as indicated by a
+   copyright notice that is included in or attached to the work
+   (an example is provided in the Appendix below).
+
+   "Derivative Works" shall mean any work, whether in Source or Object
+   form, that is based on (or derived from) the Work and for which the
+   editorial revisions, annotations, elaborations, or other modifications
+   represent, as a whole, an original work of authorship. For the purposes
+   of this License, Derivative Works shall not include works that remain
+   separable from, or merely link (or bind by name) to the interfaces of,
+   the Work and Derivative Works thereof.
+
+   "Contribution" shall mean any work of authorship, including
+   the original version of the Work and any modifications or additions
+   to that Work or Derivative Works thereof, that is intentionally
+   submitted to Licensor for inclusion in the Work by the copyright owner
+   or by an individual or Legal Entity authorized to submit on behalf of
+   the copyright owner. For the purposes of this definition, "submitted"
+   means any form of electronic, verbal, or written communication sent
+   to the Licensor or its representatives, including but not limited to
+   communication on electronic mailing lists, source code control systems,
+   and issue tracking systems that are managed by, or on behalf of, the
+   Licensor for the purpose of discussing and improving the Work, but
+   excluding communication that is conspicuously marked or otherwise
+   designated in writing by the copyright owner as "Not a Contribution."
+
+   "Contributor" shall mean Licensor and any individual or Legal Entity
+   on behalf of whom a Contribution has been received by Licensor and
+   subsequently incorporated within the Work.
+
+2. Grant of Copyright License. Subject to the terms and conditions of
+   this License, each Contributor hereby grants to You a perpetual,
+   worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+   copyright license to reproduce, prepare Derivative Works of,
+   publicly display, publicly perform, sublicense, and distribute the
+   Work and such Derivative Works in Source or Object form.
+
+3. Grant of Patent License. Subject to the terms and conditions of
+   this License, each Contributor hereby grants to You a perpetual,
+   worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+   (except as stated in this section) patent license to make, have made,
+   use, offer to sell, sell, import, and otherwise transfer the Work,
+   where such license applies only to those patent claims licensable
+   by such Contributor that are necessarily infringed by their
+   Contribution(s) alone or by combination of their Contribution(s)
+   with the Work to which such Contribution(s) was submitted. If You
+   institute patent litigation against any entity (including a
+   cross-claim or counterclaim in a lawsuit) alleging that the Work
+   or a Contribution incorporated within the Work constitutes direct
+   or contributory patent infringement, then any patent licenses
+   granted to You under this License for that Work shall terminate
+   as of the date such litigation is filed.
+
+4. Redistribution. You may reproduce and distribute copies of the
+   Work or Derivative Works thereof in any medium, with or without
+   modifications, and in Source or Object form, provided that You
+   meet the following conditions:
+
+   (a) You must give any other recipients of the Work or
+       Derivative Works a copy of this License; and
+
+   (b) You must cause any modified files to carry prominent notices
+       stating that You changed the files; and
+
+   (c) You must retain, in the Source form of any Derivative Works
+       that You distribute, all copyright, patent, trademark, and
+       attribution notices from the Source form of the Work,
+       excluding those notices that do not pertain to any part of
+       the Derivative Works; and
+
+   (d) If the Work includes a "NOTICE" text file as part of its
+       distribution, then any Derivative Works that You distribute must
+       include a readable copy of the attribution notices contained
+       within such NOTICE file, excluding those notices that do not
+       pertain to any part of the Derivative Works, in at least one
+       of the following places: within a NOTICE text file distributed
+       as part of the Derivative Works; within the Source form or
+       documentation, if provided along with the Derivative Works; or,
+       within a display generated by the Derivative Works, if and
+       wherever such third-party notices normally appear. The contents
+       of the NOTICE file are for informational purposes only and
+       do not modify the License. You may add Your own attribution
+       notices within Derivative Works that You distribute, alongside
+       or as an addendum to the NOTICE text from the Work, provided
+       that such additional attribution notices cannot be construed
+       as modifying the License.
+
+   You may add Your own copyright statement to Your modifications and
+   may provide additional or different license terms and conditions
+   for use, reproduction, or distribution of Your modifications, or
+   for any such Derivative Works as a whole, provided Your use,
+   reproduction, and distribution of the Work otherwise complies with
+   the conditions stated in this License.
+
+5. Submission of Contributions. Unless You explicitly state otherwise,
+   any Contribution intentionally submitted for inclusion in the Work
+   by You to the Licensor shall be under the terms and conditions of
+   this License, without any additional terms or conditions.
+   Notwithstanding the above, nothing herein shall supersede or modify
+   the terms of any separate license agreement you may have executed
+   with Licensor regarding such Contributions.
+
+6. Trademarks. This License does not grant permission to use the trade
+   names, trademarks, service marks, or product names of the Licensor,
+   except as required for reasonable and customary use in describing the
+   origin of the Work and reproducing the content of the NOTICE file.
+
+7. Disclaimer of Warranty. Unless required by applicable law or
+   agreed to in writing, Licensor provides the Work (and each
+   Contributor provides its Contributions) on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+   implied, including, without limitation, any warranties or conditions
+   of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+   PARTICULAR PURPOSE. You are solely responsible for determining the
+   appropriateness of using or redistributing the Work and assume any
+   risks associated with Your exercise of permissions under this License.
+
+8. Limitation of Liability. In no event and under no legal theory,
+   whether in tort (including negligence), contract, or otherwise,
+   unless required by applicable law (such as deliberate and grossly
+   negligent acts) or agreed to in writing, shall any Contributor be
+   liable to You for damages, including any direct, indirect, special,
+   incidental, or consequential damages of any character arising as a
+   result of this License or out of the use or inability to use the
+   Work (including but not limited to damages for loss of goodwill,
+   work stoppage, computer failure or malfunction, or any and all
+   other commercial damages or losses), even if such Contributor
+   has been advised of the possibility of such damages.
+
+9. Accepting Warranty or Additional Liability. While redistributing
+   the Work or Derivative Works thereof, You may choose to offer,
+   and charge a fee for, acceptance of support, warranty, indemnity,
+   or other liability obligations and/or rights consistent with this
+   License. However, in accepting such obligations, You may act only
+   on Your own behalf and on Your sole responsibility, not on behalf
+   of any other Contributor, and only if You agree to indemnify,
+   defend, and hold each Contributor harmless for any liability
+   incurred by, or claims asserted against, such Contributor by reason
+   of your accepting any such warranty or additional liability.
+
+END OF TERMS AND CONDITIONS
+
+APPENDIX: How to apply the Apache License to your work.
+
+   To apply the Apache License to your work, attach the following
+   boilerplate notice, with the fields enclosed by brackets "[]"
+   replaced with your own identifying information. (Don't include
+   the brackets!)  The text should be enclosed in the appropriate
+   comment syntax for the file format. We also recommend that a
+   file or class name and description of purpose be included on the
+   same "printed page" as the copyright notice for easier
+   identification within third-party archives.
+
+Copyright 2022-NOW Dmitry Rodionov
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+~~~~
+
+### Texto 101: atoi_simd 0.18.1
+
+~~~~text
+Copyright (c) 2022 Dmitry Rodionov
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+~~~~
+
+### Texto 102: base64 0.22.1
 
 ~~~~text
 The MIT License (MIT)
@@ -6153,7 +6422,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 100: base64 0.23.1
+### Texto 103: base64 0.23.1
 
 ~~~~text
 The MIT License (MIT)
@@ -6179,7 +6448,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 101: base64-js 1.5.1
+### Texto 104: base64-js 1.5.1
 
 ~~~~text
 The MIT License (MIT)
@@ -6205,7 +6474,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 102: block-buffer 0.10.4
+### Texto 105: block-buffer 0.10.4
 
 ~~~~text
 Copyright (c) 2018-2019 The RustCrypto Project Developers
@@ -6235,7 +6504,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 103: brotli 9.1.1
+### Texto 106: brotli 9.1.1
 
 ~~~~text
 Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.
@@ -6259,7 +6528,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 104: bumpalo 3.20.3
+### Texto 107: bumpalo 3.20.3
 
 ~~~~text
 Copyright (c) 2019 Nick Fitzgerald
@@ -6289,7 +6558,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 105: bytes 1.12.1
+### Texto 108: bytes 1.12.1
 
 ~~~~text
 Copyright (c) 2018 Carl Lerche
@@ -6319,33 +6588,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 106: cfb 0.14.0
-
-~~~~text
-MIT License
-
-Copyright (c) 2017 Matthew D. Steele
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-~~~~
-
-### Texto 107: cookie 0.18.2
+### Texto 109: cookie 0.18.2
 
 ~~~~text
 Apache License
@@ -6552,7 +6795,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ~~~~
 
-### Texto 108: cookie 0.18.2
+### Texto 110: cookie 0.18.2
 
 ~~~~text
 Copyright (c) 2017 Sergio Benitez
@@ -6583,7 +6826,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 109: core-util-is 1.0.3
+### Texto 111: core-util-is 1.0.3
 
 ~~~~text
 Copyright Node.js contributors. All rights reserved.
@@ -6607,7 +6850,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE.
 ~~~~
 
-### Texto 110: core_detect 1.0.0
+### Texto 112: core_detect 1.0.0
 
 ~~~~text
 Copyright (c) 2017-2020 The Rust Project Developers
@@ -6637,7 +6880,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 111: cpufeatures 0.2.17
+### Texto 113: cpufeatures 0.2.17
 
 ~~~~text
 Copyright (c) 2020-2025 The RustCrypto Project Developers
@@ -6667,7 +6910,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 112: crc32fast 1.5.3
+### Texto 114: crc32fast 1.5.3
 
 ~~~~text
 MIT License
@@ -6693,7 +6936,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 113: crelt 1.0.7
+### Texto 115: crelt 1.0.7
 
 ~~~~text
 Copyright (C) 2020 by Marijn Haverbeke <marijn@haverbeke.berlin>
@@ -6717,7 +6960,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 114: crossbeam-channel 0.5.17
+### Texto 116: crossbeam-channel 0.5.17
 
 ~~~~text
 ===============================================================================
@@ -7315,7 +7558,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ~~~~
 
-### Texto 115: crypto-common 0.1.7
+### Texto 117: crypto-common 0.1.7
 
 ~~~~text
 Copyright (c) 2021 RustCrypto Developers
@@ -7345,7 +7588,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 116: cytoscape 3.34.4
+### Texto 118: cytoscape 3.34.4
 
 ~~~~text
 Copyright (c) 2016-2026, The Cytoscape Consortium.
@@ -7369,7 +7612,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 117: cytoscape 3.34.4
+### Texto 119: cytoscape 3.34.4
 
 ~~~~text
 import fs from 'fs';
@@ -7406,7 +7649,7 @@ SOFTWARE.`;
 fs.writeFileSync(path.join(__dirname, 'LICENSE'), license);
 ~~~~
 
-### Texto 118: cytoscape-cose-bilkent 4.1.0
+### Texto 120: cytoscape-cose-bilkent 4.1.0
 
 ~~~~text
 Copyright (c) 2016-2018, The Cytoscape Consortium.
@@ -7430,7 +7673,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 119: cytoscape-fcose 2.2.0
+### Texto 121: cytoscape-fcose 2.2.0
 
 ~~~~text
 Copyright (c) 2018 - present, iVis-at-Bilkent.
@@ -7454,7 +7697,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 120: d3-array 2.12.1
+### Texto 122: d3-array 2.12.1
 
 ~~~~text
 Copyright 2010-2020 Mike Bostock
@@ -7486,7 +7729,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ~~~~
 
-### Texto 121: d3-contour 4.0.3
+### Texto 123: d3-contour 4.0.3
 
 ~~~~text
 Copyright 2012-2026 Mike Bostock
@@ -7504,7 +7747,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 ~~~~
 
-### Texto 122: d3-delaunay 6.0.5
+### Texto 124: d3-delaunay 6.0.5
 
 ~~~~text
 Copyright 2018-2026 Observable, Inc.
@@ -7523,7 +7766,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 ~~~~
 
-### Texto 123: d3-dsv 3.0.2
+### Texto 125: d3-dsv 3.0.2
 
 ~~~~text
 Copyright 2013-2026 Mike Bostock
@@ -7541,7 +7784,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 ~~~~
 
-### Texto 124: d3-ease 3.0.2
+### Texto 126: d3-ease 3.0.2
 
 ~~~~text
 Copyright 2010-2026 Mike Bostock
@@ -7574,7 +7817,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ~~~~
 
-### Texto 125: d3-fetch 3.0.2
+### Texto 127: d3-fetch 3.0.2
 
 ~~~~text
 Copyright 2016-2026 Mike Bostock
@@ -7592,7 +7835,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 ~~~~
 
-### Texto 126: d3-geo 3.1.2
+### Texto 128: d3-geo 3.1.2
 
 ~~~~text
 Copyright 2010-2026 Mike Bostock
@@ -7631,7 +7874,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 127: d3-path 1.0.9
+### Texto 129: d3-path 1.0.9
 
 ~~~~text
 Copyright 2015-2016 Mike Bostock
@@ -7663,7 +7906,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ~~~~
 
-### Texto 128: d3-path 3.1.1
+### Texto 130: d3-path 3.1.1
 
 ~~~~text
 Copyright 2015-2026 Mike Bostock
@@ -7681,7 +7924,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 ~~~~
 
-### Texto 129: d3-sankey 0.12.3
+### Texto 131: d3-sankey 0.12.3
 
 ~~~~text
 Copyright 2015, Mike Bostock
@@ -7713,7 +7956,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ~~~~
 
-### Texto 130: d3-scale-chromatic 3.1.1
+### Texto 132: d3-scale-chromatic 3.1.1
 
 ~~~~text
 Copyright 2010-2026 Mike Bostock
@@ -7746,7 +7989,7 @@ CONDITIONS OF ANY KIND, either express or implied. See the License for the
 specific language governing permissions and limitations under the License.
 ~~~~
 
-### Texto 131: d3-shape 1.3.7
+### Texto 133: d3-shape 1.3.7
 
 ~~~~text
 Copyright 2010-2015 Mike Bostock
@@ -7778,7 +8021,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ~~~~
 
-### Texto 132: dagre-d3-es 7.0.14
+### Texto 134: dagre-d3-es 7.0.14
 
 ~~~~text
 Original dagre-d3 copyright: Copyright (c) 2013 Chris Pettitt
@@ -7806,7 +8049,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 133: dayjs 1.11.23
+### Texto 135: dayjs 1.11.23
 
 ~~~~text
 MIT License
@@ -7832,7 +8075,243 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 134: delaunator 5.1.0
+### Texto 136: debug_unsafe 0.1.4
+
+~~~~text
+Apache License
+                        Version 2.0, January 2004
+                     http://www.apache.org/licenses/
+
+TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+1. Definitions.
+
+   "License" shall mean the terms and conditions for use, reproduction,
+   and distribution as defined by Sections 1 through 9 of this document.
+
+   "Licensor" shall mean the copyright owner or entity authorized by
+   the copyright owner that is granting the License.
+
+   "Legal Entity" shall mean the union of the acting entity and all
+   other entities that control, are controlled by, or are under common
+   control with that entity. For the purposes of this definition,
+   "control" means (i) the power, direct or indirect, to cause the
+   direction or management of such entity, whether by contract or
+   otherwise, or (ii) ownership of fifty percent (50%) or more of the
+   outstanding shares, or (iii) beneficial ownership of such entity.
+
+   "You" (or "Your") shall mean an individual or Legal Entity
+   exercising permissions granted by this License.
+
+   "Source" form shall mean the preferred form for making modifications,
+   including but not limited to software source code, documentation
+   source, and configuration files.
+
+   "Object" form shall mean any form resulting from mechanical
+   transformation or translation of a Source form, including but
+   not limited to compiled object code, generated documentation,
+   and conversions to other media types.
+
+   "Work" shall mean the work of authorship, whether in Source or
+   Object form, made available under the License, as indicated by a
+   copyright notice that is included in or attached to the work
+   (an example is provided in the Appendix below).
+
+   "Derivative Works" shall mean any work, whether in Source or Object
+   form, that is based on (or derived from) the Work and for which the
+   editorial revisions, annotations, elaborations, or other modifications
+   represent, as a whole, an original work of authorship. For the purposes
+   of this License, Derivative Works shall not include works that remain
+   separable from, or merely link (or bind by name) to the interfaces of,
+   the Work and Derivative Works thereof.
+
+   "Contribution" shall mean any work of authorship, including
+   the original version of the Work and any modifications or additions
+   to that Work or Derivative Works thereof, that is intentionally
+   submitted to Licensor for inclusion in the Work by the copyright owner
+   or by an individual or Legal Entity authorized to submit on behalf of
+   the copyright owner. For the purposes of this definition, "submitted"
+   means any form of electronic, verbal, or written communication sent
+   to the Licensor or its representatives, including but not limited to
+   communication on electronic mailing lists, source code control systems,
+   and issue tracking systems that are managed by, or on behalf of, the
+   Licensor for the purpose of discussing and improving the Work, but
+   excluding communication that is conspicuously marked or otherwise
+   designated in writing by the copyright owner as "Not a Contribution."
+
+   "Contributor" shall mean Licensor and any individual or Legal Entity
+   on behalf of whom a Contribution has been received by Licensor and
+   subsequently incorporated within the Work.
+
+2. Grant of Copyright License. Subject to the terms and conditions of
+   this License, each Contributor hereby grants to You a perpetual,
+   worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+   copyright license to reproduce, prepare Derivative Works of,
+   publicly display, publicly perform, sublicense, and distribute the
+   Work and such Derivative Works in Source or Object form.
+
+3. Grant of Patent License. Subject to the terms and conditions of
+   this License, each Contributor hereby grants to You a perpetual,
+   worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+   (except as stated in this section) patent license to make, have made,
+   use, offer to sell, sell, import, and otherwise transfer the Work,
+   where such license applies only to those patent claims licensable
+   by such Contributor that are necessarily infringed by their
+   Contribution(s) alone or by combination of their Contribution(s)
+   with the Work to which such Contribution(s) was submitted. If You
+   institute patent litigation against any entity (including a
+   cross-claim or counterclaim in a lawsuit) alleging that the Work
+   or a Contribution incorporated within the Work constitutes direct
+   or contributory patent infringement, then any patent licenses
+   granted to You under this License for that Work shall terminate
+   as of the date such litigation is filed.
+
+4. Redistribution. You may reproduce and distribute copies of the
+   Work or Derivative Works thereof in any medium, with or without
+   modifications, and in Source or Object form, provided that You
+   meet the following conditions:
+
+   (a) You must give any other recipients of the Work or
+       Derivative Works a copy of this License; and
+
+   (b) You must cause any modified files to carry prominent notices
+       stating that You changed the files; and
+
+   (c) You must retain, in the Source form of any Derivative Works
+       that You distribute, all copyright, patent, trademark, and
+       attribution notices from the Source form of the Work,
+       excluding those notices that do not pertain to any part of
+       the Derivative Works; and
+
+   (d) If the Work includes a "NOTICE" text file as part of its
+       distribution, then any Derivative Works that You distribute must
+       include a readable copy of the attribution notices contained
+       within such NOTICE file, excluding those notices that do not
+       pertain to any part of the Derivative Works, in at least one
+       of the following places: within a NOTICE text file distributed
+       as part of the Derivative Works; within the Source form or
+       documentation, if provided along with the Derivative Works; or,
+       within a display generated by the Derivative Works, if and
+       wherever such third-party notices normally appear. The contents
+       of the NOTICE file are for informational purposes only and
+       do not modify the License. You may add Your own attribution
+       notices within Derivative Works that You distribute, alongside
+       or as an addendum to the NOTICE text from the Work, provided
+       that such additional attribution notices cannot be construed
+       as modifying the License.
+
+   You may add Your own copyright statement to Your modifications and
+   may provide additional or different license terms and conditions
+   for use, reproduction, or distribution of Your modifications, or
+   for any such Derivative Works as a whole, provided Your use,
+   reproduction, and distribution of the Work otherwise complies with
+   the conditions stated in this License.
+
+5. Submission of Contributions. Unless You explicitly state otherwise,
+   any Contribution intentionally submitted for inclusion in the Work
+   by You to the Licensor shall be under the terms and conditions of
+   this License, without any additional terms or conditions.
+   Notwithstanding the above, nothing herein shall supersede or modify
+   the terms of any separate license agreement you may have executed
+   with Licensor regarding such Contributions.
+
+6. Trademarks. This License does not grant permission to use the trade
+   names, trademarks, service marks, or product names of the Licensor,
+   except as required for reasonable and customary use in describing the
+   origin of the Work and reproducing the content of the NOTICE file.
+
+7. Disclaimer of Warranty. Unless required by applicable law or
+   agreed to in writing, Licensor provides the Work (and each
+   Contributor provides its Contributions) on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+   implied, including, without limitation, any warranties or conditions
+   of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+   PARTICULAR PURPOSE. You are solely responsible for determining the
+   appropriateness of using or redistributing the Work and assume any
+   risks associated with Your exercise of permissions under this License.
+
+8. Limitation of Liability. In no event and under no legal theory,
+   whether in tort (including negligence), contract, or otherwise,
+   unless required by applicable law (such as deliberate and grossly
+   negligent acts) or agreed to in writing, shall any Contributor be
+   liable to You for damages, including any direct, indirect, special,
+   incidental, or consequential damages of any character arising as a
+   result of this License or out of the use or inability to use the
+   Work (including but not limited to damages for loss of goodwill,
+   work stoppage, computer failure or malfunction, or any and all
+   other commercial damages or losses), even if such Contributor
+   has been advised of the possibility of such damages.
+
+9. Accepting Warranty or Additional Liability. While redistributing
+   the Work or Derivative Works thereof, You may choose to offer,
+   and charge a fee for, acceptance of support, warranty, indemnity,
+   or other liability obligations and/or rights consistent with this
+   License. However, in accepting such obligations, You may act only
+   on Your own behalf and on Your sole responsibility, not on behalf
+   of any other Contributor, and only if You agree to indemnify,
+   defend, and hold each Contributor harmless for any liability
+   incurred by, or claims asserted against, such Contributor by reason
+   of your accepting any such warranty or additional liability.
+
+END OF TERMS AND CONDITIONS
+
+APPENDIX: How to apply the Apache License to your work.
+
+   To apply the Apache License to your work, attach the following
+   boilerplate notice, with the fields enclosed by brackets "[]"
+   replaced with your own identifying information. (Don't include
+   the brackets!)  The text should be enclosed in the appropriate
+   comment syntax for the file format. We also recommend that a
+   file or class name and description of purpose be included on the
+   same "printed page" as the copyright notice for easier
+   identification within third-party archives.
+
+Copyright 2025-NOW Dmitry Rodionov
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+~~~~
+
+### Texto 137: debug_unsafe 0.1.4
+
+~~~~text
+Copyright (c) 2025 Dmitry Rodionov
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+~~~~
+
+### Texto 138: delaunator 5.1.0
 
 ~~~~text
 ISC License
@@ -7852,7 +8331,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 ~~~~
 
-### Texto 135: deranged 0.5.9
+### Texto 139: deranged 0.5.9
 
 ~~~~text
 Apache License
@@ -8058,7 +8537,7 @@ Apache License
    limitations under the License.
 ~~~~
 
-### Texto 136: deranged 0.5.9
+### Texto 140: deranged 0.5.9
 
 ~~~~text
 Copyright (c) 2024 Jacob Pratt et al.
@@ -8082,7 +8561,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 137: digest 0.10.7
+### Texto 141: digest 0.10.7
 
 ~~~~text
 Copyright (c) 2017 Artyom Pavlov
@@ -8112,7 +8591,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 138: dingbat-to-unicode 1.0.2
+### Texto 142: dingbat-to-unicode 1.0.2
 
 ~~~~text
 Copyright (c) 2021, Michael Williamson
@@ -8139,7 +8618,7 @@ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ~~~~
 
-### Texto 139: docx 9.16.2
+### Texto 143: docx 9.16.2
 
 ~~~~text
 The MIT License (MIT)
@@ -8165,7 +8644,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 140: docx-preview 0.4.1
+### Texto 144: docx-preview 0.4.1
 
 ~~~~text
 Apache License
@@ -8371,7 +8850,7 @@ Apache License
    limitations under the License.
 ~~~~
 
-### Texto 141: dom_query 0.28.0
+### Texto 145: dom_query 0.28.0
 
 ~~~~text
 MIT License
@@ -8403,7 +8882,7 @@ derived from the "nipper" project (https://github.com/importcjj/nipper),
 developed by Chen Jiaju, licensed under the MIT License and the Apache License 2.0 (dual licensed).
 ~~~~
 
-### Texto 142: dpi 0.1.2
+### Texto 146: dpi 0.1.2
 
 ~~~~text
 rust-lang/libm as a whole is available for use under the MIT license:
@@ -8459,7 +8938,7 @@ have been licensed under extremely permissive terms.
 ------------------------------------------------------------------------------
 ~~~~
 
-### Texto 143: dunce 1.0.5
+### Texto 147: dunce 1.0.5
 
 ~~~~text
 Creative Commons Legal Code
@@ -8585,7 +9064,7 @@ express Statement of Purpose.
     this CC0 or use of the Work.
 ~~~~
 
-### Texto 144: elkjs 0.9.3
+### Texto 148: elkjs 0.9.3
 
 ~~~~text
 # Eclipse Public License - v 2.0
@@ -8854,7 +9333,7 @@ version(s), and exceptions or additional permissions here}.”
 > You may add additional accurate notices of copyright ownership.
 ~~~~
 
-### Texto 145: encoding_rs 0.8.44
+### Texto 149: encoding_rs 0.8.44
 
 ~~~~text
 Copyright © WHATWG (Apple, Google, Mozilla, Microsoft).
@@ -8885,7 +9364,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ~~~~
 
-### Texto 146: enumflags2 0.7.12
+### Texto 150: enumflags2 0.7.12
 
 ~~~~text
 Apache License
@@ -8958,7 +9437,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ~~~~
 
-### Texto 147: enumflags2 0.7.12
+### Texto 151: enumflags2 0.7.12
 
 ~~~~text
 Copyright (c) 2017-2023 Maik Klein, Maja Kądziołka
@@ -8988,7 +9467,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 148: enumflags2_derive 0.7.12
+### Texto 152: enumflags2_derive 0.7.12
 
 ~~~~text
 Apache License
@@ -9061,7 +9540,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ~~~~
 
-### Texto 149: enumflags2_derive 0.7.12
+### Texto 153: enumflags2_derive 0.7.12
 
 ~~~~text
 Copyright (c) 2017 Maik Klein
@@ -9091,7 +9570,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 150: equivalent 1.0.3
+### Texto 154: equivalent 1.0.3
 
 ~~~~text
 Copyright (c) 2016--2023
@@ -9121,7 +9600,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 151: errno 0.3.14
+### Texto 155: errno 0.3.14
 
 ~~~~text
 Copyright (c) 2014 Chris Wong
@@ -9151,7 +9630,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 152: es-toolkit 1.53.1
+### Texto 156: es-toolkit 1.53.1
 
 ~~~~text
 MIT License
@@ -9177,7 +9656,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 153: es-toolkit 1.53.1
+### Texto 157: es-toolkit 1.53.1
 
 ~~~~text
 es-toolkit
@@ -9221,7 +9700,213 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 154: fflate 0.8.3
+### Texto 158: fast-float2 0.2.4
+
+~~~~text
+Apache License
+                        Version 2.0, January 2004
+                     http://www.apache.org/licenses/
+
+TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+1. Definitions.
+
+   "License" shall mean the terms and conditions for use, reproduction,
+   and distribution as defined by Sections 1 through 9 of this document.
+
+   "Licensor" shall mean the copyright owner or entity authorized by
+   the copyright owner that is granting the License.
+
+   "Legal Entity" shall mean the union of the acting entity and all
+   other entities that control, are controlled by, or are under common
+   control with that entity. For the purposes of this definition,
+   "control" means (i) the power, direct or indirect, to cause the
+   direction or management of such entity, whether by contract or
+   otherwise, or (ii) ownership of fifty percent (50%) or more of the
+   outstanding shares, or (iii) beneficial ownership of such entity.
+
+   "You" (or "Your") shall mean an individual or Legal Entity
+   exercising permissions granted by this License.
+
+   "Source" form shall mean the preferred form for making modifications,
+   including but not limited to software source code, documentation
+   source, and configuration files.
+
+   "Object" form shall mean any form resulting from mechanical
+   transformation or translation of a Source form, including but
+   not limited to compiled object code, generated documentation,
+   and conversions to other media types.
+
+   "Work" shall mean the work of authorship, whether in Source or
+   Object form, made available under the License, as indicated by a
+   copyright notice that is included in or attached to the work
+   (an example is provided in the Appendix below).
+
+   "Derivative Works" shall mean any work, whether in Source or Object
+   form, that is based on (or derived from) the Work and for which the
+   editorial revisions, annotations, elaborations, or other modifications
+   represent, as a whole, an original work of authorship. For the purposes
+   of this License, Derivative Works shall not include works that remain
+   separable from, or merely link (or bind by name) to the interfaces of,
+   the Work and Derivative Works thereof.
+
+   "Contribution" shall mean any work of authorship, including
+   the original version of the Work and any modifications or additions
+   to that Work or Derivative Works thereof, that is intentionally
+   submitted to Licensor for inclusion in the Work by the copyright owner
+   or by an individual or Legal Entity authorized to submit on behalf of
+   the copyright owner. For the purposes of this definition, "submitted"
+   means any form of electronic, verbal, or written communication sent
+   to the Licensor or its representatives, including but not limited to
+   communication on electronic mailing lists, source code control systems,
+   and issue tracking systems that are managed by, or on behalf of, the
+   Licensor for the purpose of discussing and improving the Work, but
+   excluding communication that is conspicuously marked or otherwise
+   designated in writing by the copyright owner as "Not a Contribution."
+
+   "Contributor" shall mean Licensor and any individual or Legal Entity
+   on behalf of whom a Contribution has been received by Licensor and
+   subsequently incorporated within the Work.
+
+2. Grant of Copyright License. Subject to the terms and conditions of
+   this License, each Contributor hereby grants to You a perpetual,
+   worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+   copyright license to reproduce, prepare Derivative Works of,
+   publicly display, publicly perform, sublicense, and distribute the
+   Work and such Derivative Works in Source or Object form.
+
+3. Grant of Patent License. Subject to the terms and conditions of
+   this License, each Contributor hereby grants to You a perpetual,
+   worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+   (except as stated in this section) patent license to make, have made,
+   use, offer to sell, sell, import, and otherwise transfer the Work,
+   where such license applies only to those patent claims licensable
+   by such Contributor that are necessarily infringed by their
+   Contribution(s) alone or by combination of their Contribution(s)
+   with the Work to which such Contribution(s) was submitted. If You
+   institute patent litigation against any entity (including a
+   cross-claim or counterclaim in a lawsuit) alleging that the Work
+   or a Contribution incorporated within the Work constitutes direct
+   or contributory patent infringement, then any patent licenses
+   granted to You under this License for that Work shall terminate
+   as of the date such litigation is filed.
+
+4. Redistribution. You may reproduce and distribute copies of the
+   Work or Derivative Works thereof in any medium, with or without
+   modifications, and in Source or Object form, provided that You
+   meet the following conditions:
+
+   (a) You must give any other recipients of the Work or
+       Derivative Works a copy of this License; and
+
+   (b) You must cause any modified files to carry prominent notices
+       stating that You changed the files; and
+
+   (c) You must retain, in the Source form of any Derivative Works
+       that You distribute, all copyright, patent, trademark, and
+       attribution notices from the Source form of the Work,
+       excluding those notices that do not pertain to any part of
+       the Derivative Works; and
+
+   (d) If the Work includes a "NOTICE" text file as part of its
+       distribution, then any Derivative Works that You distribute must
+       include a readable copy of the attribution notices contained
+       within such NOTICE file, excluding those notices that do not
+       pertain to any part of the Derivative Works, in at least one
+       of the following places: within a NOTICE text file distributed
+       as part of the Derivative Works; within the Source form or
+       documentation, if provided along with the Derivative Works; or,
+       within a display generated by the Derivative Works, if and
+       wherever such third-party notices normally appear. The contents
+       of the NOTICE file are for informational purposes only and
+       do not modify the License. You may add Your own attribution
+       notices within Derivative Works that You distribute, alongside
+       or as an addendum to the NOTICE text from the Work, provided
+       that such additional attribution notices cannot be construed
+       as modifying the License.
+
+   You may add Your own copyright statement to Your modifications and
+   may provide additional or different license terms and conditions
+   for use, reproduction, or distribution of Your modifications, or
+   for any such Derivative Works as a whole, provided Your use,
+   reproduction, and distribution of the Work otherwise complies with
+   the conditions stated in this License.
+
+5. Submission of Contributions. Unless You explicitly state otherwise,
+   any Contribution intentionally submitted for inclusion in the Work
+   by You to the Licensor shall be under the terms and conditions of
+   this License, without any additional terms or conditions.
+   Notwithstanding the above, nothing herein shall supersede or modify
+   the terms of any separate license agreement you may have executed
+   with Licensor regarding such Contributions.
+
+6. Trademarks. This License does not grant permission to use the trade
+   names, trademarks, service marks, or product names of the Licensor,
+   except as required for reasonable and customary use in describing the
+   origin of the Work and reproducing the content of the NOTICE file.
+
+7. Disclaimer of Warranty. Unless required by applicable law or
+   agreed to in writing, Licensor provides the Work (and each
+   Contributor provides its Contributions) on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+   implied, including, without limitation, any warranties or conditions
+   of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+   PARTICULAR PURPOSE. You are solely responsible for determining the
+   appropriateness of using or redistributing the Work and assume any
+   risks associated with Your exercise of permissions under this License.
+
+8. Limitation of Liability. In no event and under no legal theory,
+   whether in tort (including negligence), contract, or otherwise,
+   unless required by applicable law (such as deliberate and grossly
+   negligent acts) or agreed to in writing, shall any Contributor be
+   liable to You for damages, including any direct, indirect, special,
+   incidental, or consequential damages of any character arising as a
+   result of this License or out of the use or inability to use the
+   Work (including but not limited to damages for loss of goodwill,
+   work stoppage, computer failure or malfunction, or any and all
+   other commercial damages or losses), even if such Contributor
+   has been advised of the possibility of such damages.
+
+9. Accepting Warranty or Additional Liability. While redistributing
+   the Work or Derivative Works thereof, You may choose to offer,
+   and charge a fee for, acceptance of support, warranty, indemnity,
+   or other liability obligations and/or rights consistent with this
+   License. However, in accepting such obligations, You may act only
+   on Your own behalf and on Your sole responsibility, not on behalf
+   of any other Contributor, and only if You agree to indemnify,
+   defend, and hold each Contributor harmless for any liability
+   incurred by, or claims asserted against, such Contributor by reason
+   of your accepting any such warranty or additional liability.
+
+END OF TERMS AND CONDITIONS
+
+APPENDIX: How to apply the Apache License to your work.
+
+   To apply the Apache License to your work, attach the following
+   boilerplate notice, with the fields enclosed by brackets "[]"
+   replaced with your own identifying information. (Don't include
+   the brackets!)  The text should be enclosed in the appropriate
+   comment syntax for the file format. We also recommend that a
+   file or class name and description of purpose be included on the
+   same "printed page" as the copyright notice for easier
+   identification within third-party archives.
+
+Copyright 2021 Ivan Smirnov
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+	http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+~~~~
+
+### Texto 159: fflate 0.8.3
 
 ~~~~text
 MIT License
@@ -9247,7 +9932,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 155: field-offset 0.3.6
+### Texto 160: field-offset 0.3.6
 
 ~~~~text
 MIT License
@@ -9273,7 +9958,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 156: flate2 1.1.10
+### Texto 161: flate2 1.1.10
 
 ~~~~text
 Copyright (c) 2014-2026 Alex Crichton
@@ -9303,7 +9988,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 157: fnv 1.0.7
+### Texto 162: fnv 1.0.7
 
 ~~~~text
 Copyright (c) 2017 Contributors
@@ -9333,7 +10018,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 158: foldhash 0.2.0
+### Texto 163: foldhash 0.2.0
 
 ~~~~text
 Copyright (c) 2024 Orson Peters
@@ -9357,7 +10042,7 @@ the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 ~~~~
 
-### Texto 159: form_urlencoded 1.2.2
+### Texto 164: form_urlencoded 1.2.2
 
 ~~~~text
 Copyright (c) 2013-2016 The rust-url developers
@@ -9387,7 +10072,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 160: generic-array 0.14.7
+### Texto 165: generic-array 0.14.7
 
 ~~~~text
 The MIT License (MIT)
@@ -9413,7 +10098,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 161: getrandom 0.2.17
+### Texto 166: getrandom 0.2.17
 
 ~~~~text
 Copyright (c) 2018-2024 The rust-random Project Developers
@@ -9444,7 +10129,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 162: getrandom 0.3.4
+### Texto 167: getrandom 0.3.4
 
 ~~~~text
 Copyright (c) 2018-2025 The rust-random Project Developers
@@ -9475,7 +10160,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 163: getrandom 0.4.3
+### Texto 168: getrandom 0.4.3
 
 ~~~~text
 Copyright (c) 2018-2026 The rust-random Project Developers
@@ -9506,7 +10191,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 164: hachure-fill 0.5.2
+### Texto 169: hachure-fill 0.5.2
 
 ~~~~text
 MIT License
@@ -9532,7 +10217,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 165: hex 0.4.3
+### Texto 170: hex 0.4.3
 
 ~~~~text
 Copyright (c) 2013-2014 The Rust Project Developers.
@@ -9557,7 +10242,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 166: http 1.5.0
+### Texto 171: http 1.5.0
 
 ~~~~text
 Apache License
@@ -9763,7 +10448,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ~~~~
 
-### Texto 167: http 1.5.0
+### Texto 172: http 1.5.0
 
 ~~~~text
 Copyright (c) 2017 http-rs authors
@@ -9793,7 +10478,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 168: httparse 1.10.1
+### Texto 173: httparse 1.10.1
 
 ~~~~text
 Copyright (c) 2015-2025 Sean McArthur
@@ -9817,7 +10502,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 169: hyper 1.12.0
+### Texto 174: hyper 1.12.0
 
 ~~~~text
 Copyright (c) 2014-2026 Sean McArthur
@@ -9841,7 +10526,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 170: hyper-util 0.1.21
+### Texto 175: hyper-util 0.1.21
 
 ~~~~text
 Copyright (c) 2023-2025 Sean McArthur
@@ -9865,7 +10550,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 171: ico 0.6.0
+### Texto 176: ico 0.6.0
 
 ~~~~text
 MIT License
@@ -9891,7 +10576,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 172: iconv-lite 0.6.3
+### Texto 177: iconv-lite 0.6.3
 
 ~~~~text
 Copyright (c) 2011 Alexander Shtuchkin
@@ -9916,7 +10601,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 173: idna_adapter 1.2.2
+### Texto 178: idna_adapter 1.2.2
 
 ~~~~text
 Copyright (c) The rust-url developers
@@ -9946,7 +10631,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 174: imagesize 0.15.0
+### Texto 179: imagesize 0.15.0
 
 ~~~~text
 MIT License
@@ -9972,7 +10657,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 175: immediate 3.0.6
+### Texto 180: immediate 3.0.6
 
 ~~~~text
 Copyright (c) 2012 Barnesandnoble.com, llc, Donavon West, Domenic Denicola, Brian Cavalier
@@ -9997,7 +10682,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 176: import-meta-resolve 4.2.0
+### Texto 181: import-meta-resolve 4.2.0
 
 ~~~~text
 (The MIT License)
@@ -10076,7 +10761,7 @@ IN THE SOFTWARE.
 """
 ~~~~
 
-### Texto 177: infer 0.22.0
+### Texto 182: infer 0.22.0
 
 ~~~~text
 MIT License
@@ -10102,7 +10787,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 178: inherits 2.0.4
+### Texto 183: inherits 2.0.4
 
 ~~~~text
 The ISC License
@@ -10122,7 +10807,7 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 ~~~~
 
-### Texto 179: ipnet 2.12.2
+### Texto 184: ipnet 2.12.2
 
 ~~~~text
 Apache License
@@ -10328,7 +11013,7 @@ Apache License
    limitations under the License.
 ~~~~
 
-### Texto 180: ipnet 2.12.2
+### Texto 185: ipnet 2.12.2
 
 ~~~~text
 Copyright 2017 Juniper Networks, Inc.
@@ -10340,7 +11025,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 181: javascriptcore-rs 1.1.2
+### Texto 186: javascriptcore-rs 1.1.2
 
 ~~~~text
 The MIT License (MIT)
@@ -10367,7 +11052,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 182: json-patch 4.2.0
+### Texto 187: json-patch 4.2.0
 
 ~~~~text
 MIT License
@@ -10393,7 +11078,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 183: jsonptr 0.7.1
+### Texto 188: jsonptr 0.7.1
 
 ~~~~text
 Apache License
@@ -10599,7 +11284,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ~~~~
 
-### Texto 184: jsonptr 0.7.1
+### Texto 189: jsonptr 0.7.1
 
 ~~~~text
 MIT License
@@ -10625,7 +11310,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 185: jszip 3.10.2
+### Texto 190: jszip 3.10.2
 
 ~~~~text
 JSZip is dual licensed. At your choice you may use it under the MIT license *or* the GPLv3
@@ -11281,7 +11966,7 @@ copy of the Program in return for a fee.
                      END OF TERMS AND CONDITIONS
 ~~~~
 
-### Texto 186: khroma 2.1.0
+### Texto 191: khroma 2.1.0
 
 ~~~~text
 The MIT License (MIT)
@@ -11307,7 +11992,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 187: libc 0.2.191
+### Texto 192: libc 0.2.191
 
 ~~~~text
 Copyright (c) The Rust Project Developers
@@ -11337,7 +12022,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 188: lie 3.3.0
+### Texto 193: lie 3.3.0
 
 ~~~~text
 #Copyright (c) 2014-2018 Calvin Metcalf, Jordan Harband
@@ -11349,7 +12034,7 @@ The above copyright notice and this permission notice shall be included in all c
 **THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.**
 ~~~~
 
-### Texto 189: lodash-es 4.18.1
+### Texto 194: lodash-es 4.18.1
 
 ~~~~text
 Copyright OpenJS Foundation and other contributors <https://openjsf.org/>
@@ -11401,7 +12086,7 @@ licenses; we recommend you read them, as their terms may differ from the
 terms above.
 ~~~~
 
-### Texto 190: luxon 3.7.2
+### Texto 195: luxon 3.7.2
 
 ~~~~text
 Copyright 2019 JS Foundation and other contributors
@@ -11413,7 +12098,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 191: memoffset 0.9.1
+### Texto 196: memoffset 0.9.1
 
 ~~~~text
 Copyright (c) 2017 Gilad Naaman
@@ -11437,7 +12122,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 192: mermaid 12.2.0
+### Texto 197: mermaid 12.2.0
 
 ~~~~text
 The MIT License (MIT)
@@ -11463,7 +12148,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 193: mime 0.3.17
+### Texto 198: mime 0.3.17
 
 ~~~~text
 Copyright (c) 2014 Sean McArthur
@@ -11487,7 +12172,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 194: minisign-verify 0.3.0
+### Texto 199: minisign-verify 0.3.0
 
 ~~~~text
 Copyright (c) 2019-2025 Frank Denis
@@ -11551,7 +12236,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 195: mio 1.2.4
+### Texto 200: mio 1.2.4
 
 ~~~~text
 Copyright (c) 2014 Carl Lerche and other MIO contributors
@@ -11575,7 +12260,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 196: nanoid 6.0.2
+### Texto 201: nanoid 6.0.2
 
 ~~~~text
 The MIT License (MIT)
@@ -11600,7 +12285,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 197: new_debug_unreachable 1.0.6
+### Texto 202: new_debug_unreachable 1.0.6
 
 ~~~~text
 Copyright (c) 2015 Jonathan Reem
@@ -11630,7 +12315,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 198: num-conv 0.2.2
+### Texto 203: num-conv 0.2.2
 
 ~~~~text
 Copyright (c) Jacob Pratt
@@ -11654,7 +12339,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 199: open 5.4.5
+### Texto 204: open 5.4.5
 
 ~~~~text
 The MIT License (MIT)
@@ -11684,7 +12369,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 200: option-ext 0.2.0
+### Texto 205: option-ext 0.2.0
 
 ~~~~text
 Mozilla Public License Version 2.0
@@ -12062,7 +12747,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 ~~~~
 
-### Texto 201: package-manager-detector 1.9.0
+### Texto 206: package-manager-detector 1.9.0
 
 ~~~~text
 MIT License
@@ -12088,7 +12773,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 202: pako 1.0.11
+### Texto 207: pako 1.0.11
 
 ~~~~text
 (The MIT License)
@@ -12114,7 +12799,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 203: parking 2.2.1
+### Texto 208: parking 2.2.1
 
 ~~~~text
 ===============================================================================
@@ -12128,7 +12813,7 @@ option. All files in the project carrying such notice may not be
 copied, modified, or distributed except according to those terms.
 ~~~~
 
-### Texto 204: pathe 2.0.3
+### Texto 209: pathe 2.0.3
 
 ~~~~text
 MIT License
@@ -12203,7 +12888,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 205: plist 1.10.3
+### Texto 210: plist 1.10.3
 
 ~~~~text
 Copyright (c) 2015 Edward Barnard
@@ -12227,7 +12912,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 206: png 0.18.1
+### Texto 211: png 0.18.1
 
 ~~~~text
 Copyright (c) 2015 nwin
@@ -12257,7 +12942,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 207: points-on-path 0.2.1
+### Texto 212: points-on-path 0.2.1
 
 ~~~~text
 MIT License
@@ -12283,7 +12968,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 208: powerfmt 0.2.1
+### Texto 213: powerfmt 0.2.1
 
 ~~~~text
 Apache License
@@ -12489,7 +13174,7 @@ Apache License
    limitations under the License.
 ~~~~
 
-### Texto 209: powerfmt 0.2.1
+### Texto 214: powerfmt 0.2.1
 
 ~~~~text
 Copyright (c) 2023 Jacob Pratt et al.
@@ -12513,7 +13198,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 210: precomputed-hash 0.1.1
+### Texto 215: precomputed-hash 0.1.1
 
 ~~~~text
 MIT License
@@ -12539,7 +13224,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 211: process-nextick-args 2.0.1
+### Texto 216: process-nextick-args 2.0.1
 
 ~~~~text
 # Copyright (c) 2015 Calvin Metcalf
@@ -12563,7 +13248,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.**
 ~~~~
 
-### Texto 212: raw-window-handle 0.6.2
+### Texto 217: raw-window-handle 0.6.2
 
 ~~~~text
 MIT License
@@ -12589,7 +13274,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 213: raw-window-handle 0.6.2
+### Texto 218: raw-window-handle 0.6.2
 
 ~~~~text
 Copyright (c) 2020 Osspial
@@ -12605,7 +13290,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 3. This notice may not be removed or altered from any source distribution.
 ~~~~
 
-### Texto 214: reqwest 0.13.5
+### Texto 219: reqwest 0.13.5
 
 ~~~~text
 Apache License
@@ -12811,7 +13496,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ~~~~
 
-### Texto 215: reqwest 0.13.5
+### Texto 220: reqwest 0.13.5
 
 ~~~~text
 Copyright (c) 2016-2026 Sean McArthur
@@ -12835,7 +13520,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 216: rfd 0.17.2
+### Texto 221: rfd 0.17.2
 
 ~~~~text
 MIT License
@@ -12861,7 +13546,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 217: ring 0.17.14
+### Texto 222: ring 0.17.14
 
 ~~~~text
 *ring* uses an "ISC" license, like BoringSSL used to use, for new code
@@ -12875,7 +13560,7 @@ See src/polyfill/once_cell/LICENSE-APACHE and src/polyfill/once_cell/LICENSE-MIT
 for the license to code that was sourced from the once_cell project.
 ~~~~
 
-### Texto 218: ring 0.17.14
+### Texto 223: ring 0.17.14
 
 ~~~~text
 Apache License
@@ -13151,7 +13836,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ~~~~
 
-### Texto 219: ring 0.17.14
+### Texto 224: ring 0.17.14
 
 ~~~~text
 Copyright 2015-2025 Brian Smith.
@@ -13169,7 +13854,7 @@ OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
 CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ~~~~
 
-### Texto 220: robust-predicates 3.0.3
+### Texto 225: robust-predicates 3.0.3
 
 ~~~~text
 This is free and unencumbered software released into the public domain.
@@ -13198,7 +13883,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 For more information, please refer to <http://unlicense.org>
 ~~~~
 
-### Texto 221: roughjs 4.6.6
+### Texto 226: roughjs 4.6.6
 
 ~~~~text
 MIT License
@@ -13224,7 +13909,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 222: rustls-native-certs 0.8.5
+### Texto 227: rustls-native-certs 0.8.5
 
 ~~~~text
 Rustls is distributed under the following three licenses:
@@ -13238,7 +13923,7 @@ respectively.  You may use this software under the terms of any
 of these licenses, at your option.
 ~~~~
 
-### Texto 223: rustls-pki-types 1.15.1
+### Texto 228: rustls-pki-types 1.15.1
 
 ~~~~text
 Apache License
@@ -13444,7 +14129,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ~~~~
 
-### Texto 224: rustls-pki-types 1.15.1
+### Texto 229: rustls-pki-types 1.15.1
 
 ~~~~text
 Copyright (c) 2023 Dirkjan Ochtman <dirkjan@ochtman.nl>
@@ -13474,7 +14159,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 225: rustls-platform-verifier 0.7.1
+### Texto 230: rustls-platform-verifier 0.7.1
 
 ~~~~text
 MIT License
@@ -13500,7 +14185,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 226: rustls-webpki 0.103.16
+### Texto 231: rustls-webpki 0.103.16
 
 ~~~~text
 Except as otherwise noted, this project is licensed under the following
@@ -13524,7 +14209,7 @@ The files under third-party/chromium are licensed as described in
 third-party/chromium/LICENSE.
 ~~~~
 
-### Texto 227: rw 1.3.3
+### Texto 232: rw 1.3.3
 
 ~~~~text
 Copyright (c) 2014-2016, Michael Bostock
@@ -13555,7 +14240,7 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ~~~~
 
-### Texto 228: safe-buffer 5.1.2
+### Texto 233: safe-buffer 5.1.2
 
 ~~~~text
 The MIT License (MIT)
@@ -13581,7 +14266,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 229: safer-buffer 2.1.2
+### Texto 234: safer-buffer 2.1.2
 
 ~~~~text
 MIT License
@@ -13607,7 +14292,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 230: saphyr-parser 0.3.3
+### Texto 235: saphyr-parser 0.3.3
 
 ~~~~text
 Code up to and including commit `da52a68615f2ecdd6b7e4567019f280c433c1521` is licensed by Chen Yuheng under either of:
@@ -13621,7 +14306,7 @@ Code modifications starting with commit `1d71a23b151dcc12b289d0f06d8207dd9c76421
 Redistributions of this Work must include licenses of both Chen Yuheng and Ethiraric.
 ~~~~
 
-### Texto 231: scopeguard 1.2.0
+### Texto 236: scopeguard 1.2.0
 
 ~~~~text
 Copyright (c) 2016-2019 Ulrik Sverdrup "bluss" and scopeguard developers
@@ -13651,7 +14336,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 232: setimmediate 1.0.5
+### Texto 237: setimmediate 1.0.5
 
 ~~~~text
 Copyright (c) 2012 Barnesandnoble.com, llc, Donavon West, and Domenic Denicola
@@ -13676,7 +14361,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 233: sha2 0.10.9
+### Texto 238: sha2 0.10.9
 
 ~~~~text
 Copyright (c) 2006-2009 Graydon Hoare
@@ -13708,7 +14393,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 234: signal-hook-registry 1.4.8
+### Texto 239: signal-hook-registry 1.4.8
 
 ~~~~text
 Copyright (c) 2017 tokio-jsonrpc developers
@@ -13738,7 +14423,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 235: simd-adler32 0.3.10
+### Texto 240: simd-adler32 0.3.10
 
 ~~~~text
 MIT License
@@ -13764,7 +14449,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 236: siphasher 1.0.4
+### Texto 241: siphasher 1.0.4
 
 ~~~~text
 Copyright 2012-2016 The Rust Project Developers.
@@ -13776,7 +14461,7 @@ http://www.apache.org/licenses/LICENSE-2.0> or the MIT license
 option.
 ~~~~
 
-### Texto 237: slab 0.4.12
+### Texto 242: slab 0.4.12
 
 ~~~~text
 Copyright (c) 2019 Carl Lerche
@@ -13806,7 +14491,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 238: smallvec 1.16.4
+### Texto 243: smallvec 1.16.4
 
 ~~~~text
 Copyright (c) 2018 The Servo Project Developers
@@ -13836,7 +14521,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 239: softbuffer 0.4.8
+### Texto 244: softbuffer 0.4.8
 
 ~~~~text
 Apache License
@@ -14042,7 +14727,7 @@ Apache License
    limitations under the License.
 ~~~~
 
-### Texto 240: softbuffer 0.4.8
+### Texto 245: softbuffer 0.4.8
 
 ~~~~text
 Copyright 2022 Kirill Chibisov
@@ -14066,7 +14751,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 241: sprintf-js 1.0.3
+### Texto 246: sprintf-js 1.0.3
 
 ~~~~text
 Copyright (c) 2007-2014, Alexandru Marasteanu <hello [at) alexei (dot] ro>
@@ -14095,7 +14780,7 @@ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ~~~~
 
-### Texto 242: stable_deref_trait 1.2.1
+### Texto 247: stable_deref_trait 1.2.1
 
 ~~~~text
 Copyright (c) 2017 Robert Grosse
@@ -14125,7 +14810,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 243: strsim 0.11.1
+### Texto 248: strsim 0.11.1
 
 ~~~~text
 The MIT License (MIT)
@@ -14153,7 +14838,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 244: style-mod 4.1.4
+### Texto 249: style-mod 4.1.4
 
 ~~~~text
 Copyright (C) 2018 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
@@ -14177,7 +14862,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 245: stylis 4.4.0
+### Texto 250: stylis 4.4.0
 
 ~~~~text
 MIT License
@@ -14203,7 +14888,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 246: subtle 2.6.1
+### Texto 251: subtle 2.6.1
 
 ~~~~text
 Copyright (c) 2016-2017 Isis Agora Lovecruft, Henry de Valence. All rights reserved.
@@ -14237,7 +14922,7 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ~~~~
 
-### Texto 247: synstructure 0.14.0
+### Texto 252: synstructure 0.14.0
 
 ~~~~text
 Copyright 2016 Nika Layzell
@@ -14249,7 +14934,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 248: tar 0.4.46
+### Texto 253: tar 0.4.46
 
 ~~~~text
 Copyright (c) The tar-rs Project Contributors
@@ -14279,7 +14964,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 249: tauri-plugin-single-instance 2.5.5
+### Texto 254: tauri-plugin-single-instance 2.5.5
 
 ~~~~text
 MIT License
@@ -14305,7 +14990,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 250: tendril 0.5.1
+### Texto 255: tendril 0.5.1
 
 ~~~~text
 Copyright (c) 2015 Keegan McAllister
@@ -14335,7 +15020,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 251: tinyexec 1.3.1
+### Texto 256: tinyexec 1.3.1
 
 ~~~~text
 MIT License
@@ -14361,7 +15046,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 252: tokio-rustls 0.26.6
+### Texto 257: tokio-rustls 0.26.6
 
 ~~~~text
 Apache License
@@ -14567,7 +15252,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ~~~~
 
-### Texto 253: tokio-rustls 0.26.6
+### Texto 258: tokio-rustls 0.26.6
 
 ~~~~text
 Copyright (c) 2017 quininer kel
@@ -14597,7 +15282,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 254: tower-http 0.6.11
+### Texto 259: tower-http 0.6.11
 
 ~~~~text
 Copyright (c) 2019-2021 Tower Contributors
@@ -14627,7 +15312,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 255: try-lock 0.2.5
+### Texto 260: try-lock 0.2.5
 
 ~~~~text
 Copyright (c) 2018-2023 Sean McArthur
@@ -14652,7 +15337,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 256: ts-dedent 2.3.0
+### Texto 261: ts-dedent 2.3.0
 
 ~~~~text
 MIT License
@@ -14678,13 +15363,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 257: typenum 1.20.1
+### Texto 262: typenum 1.20.1
 
 ~~~~text
 MIT OR Apache-2.0
 ~~~~
 
-### Texto 258: typenum 1.20.1
+### Texto 263: typenum 1.20.1
 
 ~~~~text
 Apache License
@@ -14890,7 +15575,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ~~~~
 
-### Texto 259: typenum 1.20.1
+### Texto 264: typenum 1.20.1
 
 ~~~~text
 The MIT License (MIT)
@@ -14916,7 +15601,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 260: underscore 1.13.8
+### Texto 265: underscore 1.13.8
 
 ~~~~text
 Copyright (c) 2009-2022 Jeremy Ashkenas, Julian Gonggrijp, and DocumentCloud and Investigative Reporters & Editors
@@ -14943,7 +15628,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 261: undici-types 8.9.0
+### Texto 266: undici-types 8.9.0
 
 ~~~~text
 MIT License
@@ -14969,7 +15654,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 262: unicode-ident 1.0.27
+### Texto 267: unicode-ident 1.0.27
 
 ~~~~text
 UNICODE LICENSE V3
@@ -15013,7 +15698,7 @@ dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 ~~~~
 
-### Texto 263: untrusted 0.9.0
+### Texto 268: untrusted 0.9.0
 
 ~~~~text
 // Copyright 2015-2016 Brian Smith.
@@ -15031,7 +15716,7 @@ authorization of the copyright holder.
 // OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ~~~~
 
-### Texto 264: urlpattern 0.6.0
+### Texto 269: urlpattern 0.6.0
 
 ~~~~text
 MIT License
@@ -15057,7 +15742,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 265: util-deprecate 1.0.2
+### Texto 270: util-deprecate 1.0.2
 
 ~~~~text
 (The MIT License)
@@ -15086,7 +15771,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 266: uuid 1.29.0
+### Texto 271: uuid 1.29.0
 
 ~~~~text
 Copyright (c) 2014 The Rust Project Developers
@@ -15117,7 +15802,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 267: uuid 14.0.3
+### Texto 272: uuid 14.0.3
 
 ~~~~text
 The MIT License (MIT)
@@ -15131,7 +15816,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 268: w3c-keyname 2.2.8
+### Texto 273: w3c-keyname 2.2.8
 
 ~~~~text
 Copyright (C) 2016 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
@@ -15155,7 +15840,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 269: want 0.3.2
+### Texto 274: want 0.3.2
 
 ~~~~text
 Copyright (c) 2018-2019 Sean McArthur
@@ -15179,7 +15864,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 270: web-time 1.1.0
+### Texto 275: web-time 1.1.0
 
 ~~~~text
 Apache License
@@ -15385,7 +16070,7 @@ Apache License
    limitations under the License.
 ~~~~
 
-### Texto 271: web-time 1.1.0
+### Texto 276: web-time 1.1.0
 
 ~~~~text
 MIT License
@@ -15411,7 +16096,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 272: webkit2gtk 2.0.2
+### Texto 277: webkit2gtk 2.0.2
 
 ~~~~text
 Copyright (c) 2016 Boucher, Antoni <bouanto@zoho.com>
@@ -15436,7 +16121,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 273: webkit2gtk-sys 2.0.2
+### Texto 278: webkit2gtk-sys 2.0.2
 
 ~~~~text
 Copyright (c) 2016 Boucher, Antoni <bouanto@zoho.com>
@@ -15459,7 +16144,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 274: window-vibrancy 0.8.1
+### Texto 279: window-vibrancy 0.8.1
 
 ~~~~text
 MIT License
@@ -15485,7 +16170,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 275: wry 0.57.1
+### Texto 280: wry 0.57.1
 
 ~~~~text
 MIT License
@@ -15511,7 +16196,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 276: xkeysym 0.2.1
+### Texto 281: xkeysym 0.2.1
 
 ~~~~text
 Apache License
@@ -15717,7 +16402,7 @@ Apache License
    limitations under the License.
 ~~~~
 
-### Texto 277: xkeysym 0.2.1
+### Texto 282: xkeysym 0.2.1
 
 ~~~~text
 Copyright (c) 2022-2023 John Nunley
@@ -15741,7 +16426,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 278: xkeysym 0.2.1
+### Texto 283: xkeysym 0.2.1
 
 ~~~~text
 Copyright (c) 2022-2023 John Nunley
@@ -15757,7 +16442,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 3. This notice may not be removed or altered from any source distribution.
 ~~~~
 
-### Texto 279: xmlbuilder 10.1.1
+### Texto 284: xmlbuilder 10.1.1
 
 ~~~~text
 The MIT License (MIT)
@@ -15783,7 +16468,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Texto 280: zcheapstr 1.2.0
+### Texto 285: zcheapstr 1.2.0
 
 ~~~~text
 Copyright (c) 2026 Zeeshan Ali Khan & zcheapstr contributors
@@ -15813,7 +16498,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 281: zeroize 1.9.1
+### Texto 286: zeroize 1.9.1
 
 ~~~~text
 Copyright (c) 2018-2026 The RustCrypto Project Developers
@@ -15843,7 +16528,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Texto 282: zip 9.2.3
+### Texto 287: zip 9.2.3
 
 ~~~~text
 The MIT License (MIT)
@@ -15869,7 +16554,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Texto 283: zlib-rs 0.6.8
+### Texto 288: zlib-rs 0.6.8
 
 ~~~~text
 (C) 2024 Trifecta Tech Foundation 
@@ -15893,7 +16578,7 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 ~~~~
 
-### Texto 284: zopfli 0.8.4
+### Texto 289: zopfli 0.8.4
 
 ~~~~text
 Apache License

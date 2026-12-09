@@ -1,0 +1,92 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const api = vi.hoisted(() => ({
+  sheetOpen: vi.fn(),
+  sheetRead: vi.fn(),
+  csvForget: vi.fn(),
+  exportFile: vi.fn(),
+}));
+vi.mock("../api", () => ({ api }));
+vi.mock("@tauri-apps/plugin-dialog", () => ({ save: vi.fn() }));
+const panel = vi.hoisted(() => ({ show: vi.fn(), hide: vi.fn(), focusFilter: vi.fn(), opts: null as unknown }));
+vi.mock("../csv/panel", () => ({
+  createCsvPanel: (_host: HTMLElement, opts: unknown) => {
+    panel.opts = opts;
+    return panel;
+  },
+}));
+
+import { exportName, openSheetView } from "./sheetview";
+
+const hooks = () => ({ onPosition: vi.fn(), onFatal: vi.fn(), onView: vi.fn() });
+let body: HTMLElement;
+beforeEach(() => {
+  body = document.createElement("div");
+  document.body.append(body);
+  for (const f of [api.sheetOpen, api.sheetRead, api.csvForget, api.exportFile, panel.show, panel.hide, panel.focusFilter]) f.mockReset();
+  api.csvForget.mockResolvedValue(undefined);
+  api.sheetOpen.mockResolvedValue([
+    { name: "Oculta", hidden: true },
+    { name: "Leituras", hidden: false },
+    { name: "Resumo", hidden: false },
+  ]);
+  api.sheetRead.mockImplementation(async (_id: string, i: number) => ({ text: `aba ${i}\n`, rows: 1, cols: 1, truncated: i === 2 }));
+});
+afterEach(() => body.remove());
+
+describe("visão da planilha", () => {
+  it("nome sugerido ao exportar", () => {
+    expect(exportName("Contas 2026.xlsx", "Resumo")).toBe("Contas 2026 - Resumo.csv");
+    expect(exportName("a.ODS", "Jan/Fev")).toBe("a - Jan_Fev.csv");
+    expect(exportName("", "X")).toBe("planilha - X.csv");
+  });
+
+  it("abre na primeira aba visível, só leitura, com o aviso no topo e as abas embaixo", async () => {
+    const h = hooks();
+    const v = await openSheetView(body, "id1", 2048, "Contas.xlsx", { page: 1, frac: 0, zoom: null }, h);
+    expect(panel.opts).toEqual({ readOnly: true });
+    expect(api.sheetRead).toHaveBeenCalledWith("id1", 1);
+    expect(panel.show).toHaveBeenLastCalledWith(expect.any(String), "aba 1\n", { delimiter: ",", header: false, decimal: "." }, 1);
+    expect(body.querySelector(".sh-banner")?.textContent).toContain("só para leitura");
+    const tabs = [...body.querySelectorAll(".sh-tab")];
+    expect(tabs.map((t) => t.textContent)).toEqual(["Oculta (oculta)", "Leituras", "Resumo"]);
+    expect(tabs[1].classList.contains("on")).toBe(true);
+    expect(v.pages).toBe(3);
+    expect(v.position()).toEqual({ page: 2, frac: 0, zoom: null });
+    expect(h.onView).toHaveBeenLastCalledWith(2, 3, 1, false, expect.stringContaining("Leituras"));
+  });
+
+  it("trocar de aba lê a outra, avisa o corte e solta a tabela anterior", async () => {
+    const h = hooks();
+    const v = await openSheetView(body, "id1", 2048, "Contas.xlsx", { page: 1, frac: 0, zoom: null }, h);
+    const firstKey = panel.show.mock.calls[0][0];
+    (body.querySelectorAll(".sh-tab")[2] as HTMLElement).click();
+    await vi.waitFor(() => expect(panel.show).toHaveBeenCalledTimes(2));
+    expect(panel.show.mock.calls[1][0]).not.toBe(firstKey);
+    expect(api.csvForget).toHaveBeenCalledWith(firstKey);
+    expect(body.querySelector<HTMLElement>(".sh-cut")!.hidden).toBe(false);
+    expect(h.onPosition).toHaveBeenLastCalledWith({ page: 3, frac: 0, zoom: null });
+    // cabeçalho por aba
+    const box = body.querySelector<HTMLInputElement>(".sh-header input")!;
+    box.checked = true;
+    box.dispatchEvent(new Event("change"));
+    expect(panel.show).toHaveBeenLastCalledWith(panel.show.mock.calls[1][0], "aba 2\n", { delimiter: ",", header: true, decimal: "." }, 3);
+    await v.dispose();
+    expect(panel.hide).toHaveBeenCalled();
+    expect(body.querySelector(".sh-view")).toBeNull();
+  });
+
+  it("volta à aba lembrada", async () => {
+    await openSheetView(body, "id1", 10, "a.ods", { page: 3, frac: 0, zoom: null }, hooks());
+    expect(api.sheetRead).toHaveBeenCalledWith("id1", 2);
+  });
+
+  it("uma aba que não abre mostra o erro sem derrubar as outras", async () => {
+    api.sheetRead.mockRejectedValueOnce("aba corrompida");
+    const h = hooks();
+    await openSheetView(body, "id1", 10, "a.xls", { page: 1, frac: 0, zoom: null }, h);
+    expect(body.querySelector(".sh-msg")?.textContent).toContain("aba corrompida");
+    expect(h.onFatal).not.toHaveBeenCalled();
+  });
+});

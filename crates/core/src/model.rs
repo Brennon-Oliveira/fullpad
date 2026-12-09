@@ -60,6 +60,8 @@ pub enum TabKind {
     Docx,
     /// Imagem (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF). SVG é texto, com a visão ao lado do código.
     Image,
+    /// Planilha (xlsx, xlsm, xls, ods), aberta na tabela do CSV sem edição: cada aba vira um CSV.
+    Sheet,
     #[serde(other)]
     Unknown,
 }
@@ -74,6 +76,7 @@ impl TabKind {
             // OpenDocument usa o mesmo leitor: quem diferencia é o conteúdo
             "docx" | "odt" | "ott" => Some(Self::Docx),
             "png" | "jpg" | "jpeg" | "gif" | "webp" | "bmp" | "ico" | "avif" => Some(Self::Image),
+            "xlsx" | "xlsm" | "xls" | "ods" => Some(Self::Sheet),
             _ => None,
         }
     }

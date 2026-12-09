@@ -24,7 +24,7 @@ export interface HtmlView {
   blocked: number;
 }
 
-export type TabKind = "text" | "pdf" | "epub" | "docx" | "image" | "unknown";
+export type TabKind = "text" | "pdf" | "epub" | "docx" | "image" | "sheet" | "unknown";
 /** Uma imagem guardada (ou que seria guardada) para o markdown. */
 export interface ImageSaved {
   /** O destino para `![](…)`: relativo à pasta da nota ou `file:///…` (nota solta). */
@@ -85,6 +85,22 @@ export interface CsvRowOut {
   cells: CsvCellOut[];
 }
 export type CsvColType = "empty" | "number" | "date" | "text";
+/** Uma aba de dados de uma planilha (xlsx, xls, ods). */
+export interface SheetInfo {
+  name: string;
+  /** Oculta no arquivo de origem. */
+  hidden: boolean;
+}
+
+/** Uma aba da planilha convertida em CSV. */
+export interface SheetText {
+  text: string;
+  rows: number;
+  cols: number;
+  /** Passou de um limite (células ou tamanho do texto) e o texto não tem tudo. */
+  truncated: boolean;
+}
+
 export interface CsvInfo {
   /** Linhas na visão (depois do filtro). */
   rows: number;
@@ -420,6 +436,12 @@ export const api = {
   /** Indexa o CSV da aba no Rust e monta a visão (ordem e filtro). */
   csvLoad: (tab: string, text: string, delimiter: string, header: boolean, decimal: string, sort: CsvSort | null, filter: CsvFilter | null) =>
     invoke<CsvInfo>("csv_load", { tab, text, delimiter, header, decimal, sort, filter }),
+  /** Solta o índice de uma tabela que saiu da tela (aba de planilha trocada ou fechada). */
+  csvForget: (tab: string) => invoke<void>("csv_forget", { tab }),
+  /** As abas de dados da planilha da aba, na ordem do arquivo. */
+  sheetOpen: (id: string) => invoke<SheetInfo[]>("sheet_open", { id }),
+  /** Uma aba da planilha como CSV (vírgula, aspas do RFC 4180), alinhada ao A1. */
+  sheetRead: (id: string, index: number) => invoke<SheetText>("sheet_read", { id, index }),
   /** Refaz a visão do CSV já carregado, sem reenviar o texto. */
   csvView: (tab: string, header: boolean, decimal: string, sort: CsvSort | null, filter: CsvFilter | null) =>
     invoke<CsvInfo>("csv_view", { tab, header, decimal, sort, filter }),

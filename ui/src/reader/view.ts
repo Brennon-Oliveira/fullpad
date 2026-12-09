@@ -47,5 +47,7 @@ export interface ReaderView {
   copySelection?(): void;
   /** Só a aba de imagem: o `<img>` na tela, para copiar. */
   image?(): HTMLImageElement | null;
+  /** Só a planilha: Ctrl+F vai para o filtro da tabela (ela não tem busca de documento). */
+  filter?(): void;
   dispose(): Promise<void>;
 }
