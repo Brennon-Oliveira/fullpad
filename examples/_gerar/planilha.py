@@ -242,7 +242,7 @@ for nome, principal in (("example.xlsx", f"{SML}.sheet.main+xml"), ("example.xls
 NS = " ".join(
     f'xmlns:{n}="urn:oasis:names:tc:opendocument:xmlns:{v}:1.0"'
     for n, v in [("office", "office"), ("text", "text"), ("table", "table"), ("style", "style"), ("fo", "xsl-fo-compatible")]
-) + ' xmlns:of="urn:oasis:names:tc:opendocument:xmlns:of:1.2" office:version="1.3"'
+) + ' xmlns:of="urn:oasis:names:tc:opendocument:xmlns:of:1.2" xmlns:calcext="urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0" office:version="1.3"'
 
 
 def o_str(texto):
@@ -252,7 +252,7 @@ def o_str(texto):
 
 def o_num(v, f=None):
     formula = f' table:formula="of:={escape(f)}"' if f else ""
-    return f'<table:table-cell office:value-type="float" office:value="{v!r}"{formula}><text:p>{v}</text:p></table:table-cell>'
+    return f'<table:table-cell office:value-type="float" office:value="{v!r}"{formula}><text:p>{v:.10g}</text:p></table:table-cell>'
 
 
 def o_pct(v):
@@ -287,7 +287,7 @@ def vazias(n):
 t1 = [linha(*[o_str(t) for t in cab])]
 for d, turno, p, t, op, obs, ok in leituras:
     t1.append(linha(o_data(d), o_str(turno), o_num(p), o_num(t), o_str(op), o_str(obs) if obs else VAZIA, o_bool(ok)))
-t1 += [vazias(1), linha(VAZIA, o_str("Média"), o_num(round(media_pressao, 4), f"AVERAGE([.C2:.C{fim}])"))]
+t1 += [vazias(1), linha(VAZIA, o_str("Média"), o_num(media_pressao, f"AVERAGE([.C2:.C{fim}])"))]
 
 t2 = [
     linha('<table:table-cell office:value-type="string" table:number-columns-spanned="6"><text:p>Resumo de março · Estação Norte</text:p></table:table-cell>', '<table:covered-table-cell table:number-columns-repeated="5"/>'),
@@ -295,11 +295,12 @@ t2 = [
     linha(VAZIA, *[o_str(t) for t in ["Semana", "Pressão média", "Maior temperatura", "Leituras", "Variação"]]),
 ]
 for nome, pm, tmax, qtd, var in semanas:
-    t2.append(linha(VAZIA, o_str(nome), o_num(round(pm, 4)), o_num(tmax), o_num(qtd), o_pct(round(var, 4))))
+    t2.append(linha(VAZIA, o_str(nome), o_num(pm), o_num(tmax), o_num(qtd), o_pct(var)))
 t2 += [
+    vazias(1),
     linha(VAZIA, o_str("Total"), VAZIA, VAZIA, o_num(sum(s[3] for s in semanas), "SUM([.E4:.E8])")),
     vazias(1),
-    linha(VAZIA, o_str("Leituras por operador em folga"), '<table:table-cell table:formula="of:=[.E9]/0" office:value-type="string" office:string-value=""><text:p>#DIV/0!</text:p></table:table-cell>'),
+    linha(VAZIA, o_str("Leituras por operador em folga"), '<table:table-cell table:formula="of:=[.E9]/0" office:value-type="string" office:string-value="" calcext:value-type="error"><text:p>#DIV/0!</text:p></table:table-cell>'),
     linha(VAZIA, o_str("Gerado em"), f'<table:table-cell office:value-type="date" office:date-value="{gerado_em.isoformat()}"><text:p>{gerado_em:%d/%m/%Y %H:%M}</text:p></table:table-cell>'),
     linha(VAZIA, o_str("Tempo de operação"), '<table:table-cell office:value-type="time" office:time-value="PT36H15M00S"><text:p>36:15:00</text:p></table:table-cell>'),
 ]

@@ -248,7 +248,7 @@ fn value(v: &Data) -> String {
         Data::Bool(b) => boolean(*b),
         Data::DateTime(d) => datetime(d),
         Data::DateTimeIso(s) => s.replacen('T', " ", 1),
-        Data::DurationIso(s) => s.clone(),
+        Data::DurationIso(s) => iso_duration(s),
         Data::Error(e) => e.to_string(),
         Data::Empty => String::new(),
     }
@@ -263,7 +263,7 @@ fn value_ref(v: &DataRef) -> String {
         DataRef::Bool(b) => boolean(*b),
         DataRef::DateTime(d) => datetime(d),
         DataRef::DateTimeIso(s) => s.replacen('T', " ", 1),
-        DataRef::DurationIso(s) => s.clone(),
+        DataRef::DurationIso(s) => iso_duration(s),
         DataRef::Error(e) => e.to_string(),
         DataRef::Empty => String::new(),
     }
@@ -283,6 +283,49 @@ fn float(f: f64) -> String {
     }
     let rounded: f64 = format!("{f:.14e}").parse().unwrap_or(f);
     rounded.to_string()
+}
+
+/// Hora ou duração do ODS, que vem em ISO 8601 (`PT06H00M00S`, `P1DT12H`, `-PT0.5S`), no mesmo
+/// formato do xlsx: `06:00:00`, `36:15:00`. O ODS não separa horário de duração (os dois são
+/// `time`). Se não reconhecer, mostra o texto como veio.
+fn iso_duration(s: &str) -> String {
+    fn parse(s: &str) -> Option<i64> {
+        let (neg, rest) = match s.strip_prefix('-') { Some(r) => (true, r), None => (false, s) };
+        let rest = rest.strip_prefix('P')?;
+        let (days, time) = match rest.split_once('T') { Some((d, t)) => (d, t), None => (rest, "") };
+        let mut secs = 0f64;
+        if !days.is_empty() {
+            secs += days.strip_suffix('D')?.parse::<f64>().ok()? * 86_400.0;
+        }
+        let mut num = String::new();
+        for ch in time.chars() {
+            let mult = match ch {
+                'H' => 3600.0,
+                'M' => 60.0,
+                'S' => 1.0,
+                c if c.is_ascii_digit() || c == '.' || c == ',' => {
+                    num.push(if c == ',' { '.' } else { c });
+                    continue;
+                }
+                _ => return None,
+            };
+            secs += num.parse::<f64>().ok()? * mult;
+            num.clear();
+        }
+        if !num.is_empty() || (days.is_empty() && time.is_empty()) {
+            return None;
+        }
+        let secs = secs.round() as i64;
+        Some(if neg { -secs } else { secs })
+    }
+    match parse(s) {
+        Some(secs) => {
+            let sign = if secs < 0 { "-" } else { "" };
+            let secs = secs.abs();
+            format!("{sign}{:02}:{:02}:{:02}", secs / 3600, secs / 60 % 60, secs % 60)
+        }
+        None => s.to_string(),
+    }
 }
 
 /// Data em ISO (`2026-03-14`), com hora quando tem (`2026-03-14 08:30:00`), só a hora quando é
@@ -356,6 +399,19 @@ mod tests {
     }
 
     #[test]
+    fn horas_e_duracoes_do_ods() {
+        assert_eq!(iso_duration("PT06H00M00S"), "06:00:00");
+        assert_eq!(iso_duration("PT36H15M00S"), "36:15:00");
+        assert_eq!(iso_duration("P1DT2H30M"), "26:30:00");
+        assert_eq!(iso_duration("PT8H30M15.6S"), "08:30:16");
+        assert_eq!(iso_duration("-PT1H"), "-01:00:00");
+        assert_eq!(iso_duration("PT0,5S"), "00:00:01");
+        for raro in ["", "P", "PT", "PT5X", "6h", "PT5"] {
+            assert_eq!(iso_duration(raro), raro);
+        }
+    }
+
+    #[test]
     fn xlsx_de_exemplo() {
         let path = example("xlsx");
         let abas = list(&path).unwrap();
@@ -425,6 +481,9 @@ mod tests {
         let resumo = read(&path, 1).unwrap();
         assert!(resumo.text.starts_with("Resumo de março · Estação Norte\n\n,Semana,"), "{}", resumo.text);
         assert!(resumo.text.contains(",Gerado em,2026-04-01 08:45:00\n"), "{}", resumo.text);
+        assert!(resumo.text.contains(",Tempo de operação,36:15:00"), "{}", resumo.text);
+        let equipe = read(&path, 2).unwrap();
+        assert!(equipe.text.starts_with("Nome,Função,Entrada\nAna Torres,Operadora,06:00:00\n"), "{}", equipe.text);
     }
 
     #[test]
@@ -468,6 +527,21 @@ mod tests {
 
         let equipe = read(&path, 2).unwrap();
         assert!(equipe.text.starts_with("Nome,Função,Entrada\nAna Torres,Operadora,06:00:00\n"), "{}", equipe.text);
+    }
+
+    #[test]
+    fn os_quatro_formatos_mostram_o_mesmo() {
+        for i in 0..3 {
+            let xlsx = read(&example("xlsx"), i).unwrap().text;
+            assert_eq!(read(&example("ods"), i).unwrap().text, xlsx, "ods, aba {i}");
+            let mut xls = read(&example("xls"), i).unwrap().text;
+            if i == 0 {
+                // a única diferença: o xls do exemplo não guarda o valor da média
+                let media = xlsx.rsplit_once(",Média,").unwrap().1;
+                xls = xls.replace(",Média\n", &format!(",Média,{media}"));
+            }
+            assert_eq!(xls, xlsx, "xls, aba {i}");
+        }
     }
 
     #[test]
