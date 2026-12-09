@@ -2,6 +2,14 @@
 
 Uma seção por versão, da mais nova para a mais antiga. A skill `gerar-versao` acrescenta a versão nova no topo; o app embute este arquivo (Ajuda > "Histórico de versões…"). As versões até a 2.0.0 foram reconstruídas das mensagens das tags.
 
+## 4.9.0 · 2026-12-09
+
+### Novidades
+
+- **Planilhas**: arquivos XLSX, XLSM, XLS (Excel) e ODS (LibreOffice) abrem numa aba só de leitura, com as abas da planilha embaixo, ordenar, filtrar, estatísticas e copiar. As fórmulas mostram o valor salvo no arquivo, sem recalcular, e o arquivo nunca é alterado.
+- **Exportar aba como CSV**: cada aba da planilha pode ser salva em CSV (UTF-8 com BOM, para o Excel mostrar os acentos certos).
+- **Abrir com**: o instalador do Windows associa as extensões de planilha ao Fullpad.
+
 ## 4.8.0 · 2026-12-08
 
 ### Novidades
