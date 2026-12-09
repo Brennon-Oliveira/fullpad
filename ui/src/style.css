@@ -560,6 +560,25 @@ body.ghost-only > :not(.ghost-tab) { display: none; }
 .rd-body { flex: 1; min-height: 0; position: relative; display: flex; }
 .rd-notice { flex: none; display: flex; align-items: center; gap: 8px; padding: 4px 10px; background: var(--code-bg); border-bottom: 1px solid var(--border); color: var(--warn); }
 .rd-notice span { flex: 1; }
+.sh-view { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; background: var(--bg); }
+.sh-banner { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--code-bg); border-bottom: 1px solid var(--border); color: var(--warn); font: 12px var(--sans); }
+.sh-banner::before { content: "⚠"; flex: none; }
+.sh-banner-text { flex: 1; }
+.sh-cut { flex: none; padding: 4px 10px; background: var(--code-bg); border-bottom: 1px solid var(--border); color: var(--muted); font: 12px var(--sans); }
+.sh-view > .csvview { border-left: 0; }
+.sh-view > .csvview[hidden] { display: none !important; }
+.sh-msg { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; color: var(--muted); text-align: center; }
+.sh-msg[hidden] { display: none; }
+.sh-strip { flex: none; display: flex; align-items: center; gap: 10px; padding: 3px 8px; background: var(--bar); border-top: 1px solid var(--border); font: 12px var(--sans); }
+.sh-tabs { flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: thin; }
+.sh-tab { flex: none; border: 1px solid transparent; border-top: 2px solid transparent; background: none; color: var(--muted); border-radius: 0 0 4px 4px; padding: 2px 12px; cursor: pointer; font: inherit; white-space: nowrap; }
+.sh-tab:hover { background: var(--tab); color: var(--fg); }
+.sh-tab.on { background: var(--bg); color: var(--fg); border-color: var(--border); border-top-color: var(--accent); }
+.sh-tab.hidden { font-style: italic; }
+.sh-tab-note { color: var(--muted); }
+.sh-header { flex: none; display: flex; align-items: center; gap: 4px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.sh-export { flex: none; white-space: nowrap; }
+.sh-toast { bottom: 44px; }
 .rd-scroll { flex: 1; min-width: 0; overflow: auto; outline: none; background: var(--tab); position: relative; }
 .rd-pages { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; min-width: max-content; }
 .rd-page { position: relative; flex: none; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); color: #444; }

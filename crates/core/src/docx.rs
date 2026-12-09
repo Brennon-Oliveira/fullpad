@@ -26,25 +26,25 @@ pub fn reader_kind(path: &Path) -> Result<Option<TabKind>> {
     }
 }
 
-#[derive(Debug, Clone, Copy)]
-struct Limits {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Limits {
     /// Mais entradas que isto não é um documento de verdade.
-    entries: usize,
+    pub(crate) entries: usize,
     /// Total descomprimido.
-    total: u64,
+    pub(crate) total: u64,
     /// Uma entrada acima disto só passa se não tiver expandido demais.
-    entry: u64,
-    ratio: u64,
+    pub(crate) entry: u64,
+    pub(crate) ratio: u64,
 }
 
-const LIMITS: Limits = Limits { entries: 5_000, total: 256 * 1024 * 1024, entry: 32 * 1024 * 1024, ratio: 200 };
+pub(crate) const LIMITS: Limits = Limits { entries: 5_000, total: 256 * 1024 * 1024, entry: 32 * 1024 * 1024, ratio: 200 };
 
 /// Um arquivo que não é um ZIP legível passa: o leitor o recusa com a mensagem dele.
 pub fn scan(path: &Path) -> Result<PdfScan> {
     scan_with(path, LIMITS)
 }
 
-fn scan_with(path: &Path, limits: Limits) -> Result<PdfScan> {
+pub(crate) fn scan_with(path: &Path, limits: Limits) -> Result<PdfScan> {
     let file = std::fs::File::open(path).at(path)?;
     let packed_file = file.metadata().at(path)?.len();
     let Ok(mut zip) = zip::ZipArchive::new(std::io::BufReader::new(file)) else {

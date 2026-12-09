@@ -17,6 +17,7 @@ Arquivos para abrir no app (Ctrl+O, ou arraste-os para a janela) e ver o que ele
 | `example.epub` | Livro com 8 capítulos e posfácio: sumário, busca, zoom do texto, tema escuro, citação com capítulo |
 | `example.docx` | Aba de leitura de documento do Word: páginas com cabeçalho, tabela, imagem e nota de rodapé; sumário pelos títulos, zoom, busca (`Ctrl+F`) e citação (`Ctrl+Shift+C`) |
 | `example.odt` | O mesmo leitor para OpenDocument (ODT e OTT): texto corrido que o Fullpad divide em páginas, miniaturas na lateral ("Páginas"), `Ctrl+G` para ir a uma página, lista, tabela, imagem e nota |
+| `example.xlsx` `example.xlsm` `example.xls` `example.ods` | **Planilha só de leitura** (os quatro formatos, mesmo conteúdo): faixa de aviso no topo, a tabela do CSV sem edição (ordenar, filtrar, estatísticas, copiar), abas embaixo ("Leituras", "Resumo" e "Equipe", oculta), "Exportar aba como CSV". Fórmulas mostram o valor salvo; datas, horas, durações, booleanos e `#DIV/0!`; a aba "Resumo" começa em B3 e mostra o alinhamento ao A1. No `.xls` a média no fim de "Leituras" fica vazia (o arquivo não guarda o valor da fórmula) |
 | `example.html` + `example.png` | **Visão segura** ao lado do código (`Ctrl+E`; Visualizar: só visualização, só código ou lado a lado): grid, variáveis CSS, degradê, tema escuro do sistema, imagem local, `<details>`, âncora e link externo. A faixa no topo conta o que ficou de fora: o `<script>` não roda e a imagem da rede não é carregada |
 | `example.svg` | Desenho ao lado do código, com zoom e arrastar: degradês, símbolos reaproveitados, texto em curva e animação. O `<script>` e a imagem da rede não fazem nada; quebre uma tag para ver o erro na faixa embaixo |
 | `example.png` | Aba de imagem só de leitura: ajustar, 100%, `Ctrl`+roda, arrastar para mover, botão direito para copiar |
@@ -27,7 +28,7 @@ Arquivos para abrir no app (Ctrl+O, ou arraste-os para a janela) e ver o que ele
 
 ## Regenerar
 
-`example.docx` sai de `_gerar/docx.mjs` (`node examples/_gerar/docx.mjs`, com as dependências da UI instaladas) e `example.odt` de `_gerar/odt.py`. `example.json`, `.csv` e `.tsv` saem de `_gerar/dados.py` (só Python 3). `imagens/example/*.png` (a imagem do `example.md`, nomeada pelo hash) e `example.png` saem de `_gerar/imagem.py`. `example.pdf` e `example.epub` saem de `_gerar/pdf.py` e `_gerar/epub.py`, que precisam de `reportlab` e `pillow` (o reportlab ainda não roda no Python 3.14; use 3.12):
+`example.docx` sai de `_gerar/docx.mjs` (`node examples/_gerar/docx.mjs`, com as dependências da UI instaladas) e `example.odt` de `_gerar/odt.py`. `example.xlsx`, `example.xlsm`, `example.xls` e `example.ods` saem de `_gerar/planilha.py` (Python 3; o `.xls` precisa do `xlwt`, `pip install xlwt`, e sem ele o script pula só esse). `example.json`, `.csv` e `.tsv` saem de `_gerar/dados.py` (só Python 3). `imagens/example/*.png` (a imagem do `example.md`, nomeada pelo hash) e `example.png` saem de `_gerar/imagem.py`. `example.pdf` e `example.epub` saem de `_gerar/pdf.py` e `_gerar/epub.py`, que precisam de `reportlab` e `pillow` (o reportlab ainda não roda no Python 3.14; use 3.12):
 
 ```sh
 uv venv --python 3.12 /tmp/v && uv pip install --python /tmp/v/bin/python reportlab pillow
@@ -35,4 +36,5 @@ uv venv --python 3.12 /tmp/v && uv pip install --python /tmp/v/bin/python report
 /tmp/v/bin/python examples/_gerar/epub.py
 python3 examples/_gerar/dados.py
 python3 examples/_gerar/imagem.py
+python3 examples/_gerar/planilha.py
 ```

@@ -262,6 +262,7 @@ function effectiveLang(tab: TabState): Lang {
   if (tab.kind === "epub") return "epub";
   if (tab.kind === "docx") return "docx";
   if (tab.kind === "image") return "image";
+  if (tab.kind === "sheet") return "sheet";
   return tab.language === "auto" ? (detected.get(tab.id) ?? "plain") : tab.language;
 }
 
@@ -1652,7 +1653,7 @@ const ENC_LABEL: Record<Encoding, string> = {
   utf16be: "UTF-16 BE BOM",
   windows1252: "Windows-1252",
 };
-const LANG_LABEL: Record<Lang, string> = { plain: "Texto simples", markdown: "Markdown", dbml: "DBML", mermaid: "Mermaid", latex: "LaTeX", json: "JSON", csv: "CSV", yaml: "YAML", toml: "TOML", pdf: "PDF", epub: "EPUB", docx: "DOCX", html: "HTML", svg: "SVG", image: "Imagem" };
+const LANG_LABEL: Record<Lang, string> = { plain: "Texto simples", markdown: "Markdown", dbml: "DBML", mermaid: "Mermaid", latex: "LaTeX", json: "JSON", csv: "CSV", yaml: "YAML", toml: "TOML", pdf: "PDF", epub: "EPUB", docx: "DOCX", html: "HTML", svg: "SVG", image: "Imagem", sheet: "Planilha (só leitura)" };
 
 function langLabel(tab: TabState): string {
   const l = LANG_LABEL[effectiveLang(tab)];
@@ -3668,7 +3669,7 @@ async function checkUpdates(manual: boolean) {
 // ---- arquivos ---------------------------------------------------------------
 
 const OPEN_FILTERS = [
-  { name: "Texto, Markdown, DBML, Mermaid, LaTeX, JSON, YAML, TOML, CSV, HTML, PDF, EPUB, documentos e imagens", extensions: ["html", "htm", "xhtml", "svg", "png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "avif", "md", "markdown", "txt", "dbml", "dbmlx", "mmd", "mermaid", "tex", "latex", "ltx", "json", "jsonc", "yaml", "yml", "toml", "csv", "tsv", "pdf", "epub", "docx", "odt", "ott", "wps"] },
+  { name: "Texto, Markdown, DBML, Mermaid, LaTeX, JSON, YAML, TOML, CSV, HTML, PDF, EPUB, documentos, planilhas e imagens", extensions: ["html", "htm", "xhtml", "svg", "png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "avif", "md", "markdown", "txt", "dbml", "dbmlx", "mmd", "mermaid", "tex", "latex", "ltx", "json", "jsonc", "yaml", "yml", "toml", "csv", "tsv", "pdf", "epub", "docx", "odt", "ott", "wps", "xlsx", "xlsm", "xls", "ods"] },
   { name: "Todos os arquivos", extensions: ["*"] },
 ];
 
@@ -3865,7 +3866,7 @@ async function openPaths(paths: string[]) {
     snapshotActive();
     try {
       // PDF/EPUB abrem como aba de leitura (o arquivo só é lido quando o usuário clicar em "Carregar")
-      const reader = /\.(pdf|epub|docx|odt|ott|wps|png|jpe?g|gif|webp|bmp|ico|avif)$/i.test(path);
+      const reader = /\.(pdf|epub|docx|odt|ott|wps|png|jpe?g|gif|webp|bmp|ico|avif|xlsx|xlsm|xls|ods)$/i.test(path);
       // arquivo de texto muito grande: modo de lotes (o arquivo nem é lido; os comuns seguem o caminho de sempre)
       const probe = reader ? ({ kind: "normal" } as const) : await api.largeProbe(path);
       if (probe.kind === "utf16" && !(await confirmWholeLoad(path, probe.size))) continue;

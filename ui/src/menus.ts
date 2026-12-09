@@ -261,7 +261,7 @@ function textItems(a: MenuActions): MenuItem[] {
 }
 
 /** Nome do menu de ações do tipo de arquivo da aba ativa (muda com a linguagem). */
-export const LANG_MENU: Record<Lang, string> = { plain: "Texto", markdown: "Markdown", dbml: "DBML", mermaid: "Mermaid", latex: "LaTeX", json: "JSON", csv: "CSV", yaml: "YAML", toml: "TOML", pdf: "PDF", epub: "EPUB", docx: "DOCX", html: "HTML", svg: "SVG", image: "Imagem" };
+export const LANG_MENU: Record<Lang, string> = { plain: "Texto", markdown: "Markdown", dbml: "DBML", mermaid: "Mermaid", latex: "LaTeX", json: "JSON", csv: "CSV", yaml: "YAML", toml: "TOML", pdf: "PDF", epub: "EPUB", docx: "DOCX", html: "HTML", svg: "SVG", image: "Imagem", sheet: "Planilha" };
 
 /** Itens do menu "YAML"/"TOML": só árvore e caminho (não reescrevemos o texto: perderia comentários). */
 export function treeItems(a: MenuActions): MenuItem[] {
@@ -350,6 +350,13 @@ export function langMenuItems(a: MenuActions): MenuItem[] {
       return [
         { label: "Carregar imagem", action: a.readerLoad },
         { label: "Localizar arquivo…", action: a.readerLocate },
+      ];
+    case "sheet":
+      return [
+        { label: "Carregar planilha", action: a.readerLoad },
+        { label: "Localizar arquivo…", action: a.readerLocate },
+        "sep",
+        { label: "Filtrar linhas…", shortcut: "Ctrl+F", action: a.find },
       ];
     case "docx":
       return [

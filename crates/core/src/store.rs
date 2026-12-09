@@ -312,7 +312,7 @@ impl Store {
         if reader::status(path)? == reader::FileStatus::Missing {
             return Err(Error::Invalid(format!("arquivo não encontrado: {}", path.display())));
         }
-        let kind = crate::docx::reader_kind(path)?.ok_or_else(|| Error::Invalid(format!("{} não é um PDF, EPUB, documento ou imagem", path.display())))?;
+        let kind = crate::docx::reader_kind(path)?.ok_or_else(|| Error::Invalid(format!("{} não é um PDF, EPUB, documento, imagem ou planilha", path.display())))?;
         let mut tab = self.create_note()?;
         tab.path = Some(path.to_path_buf());
         tab.title = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
@@ -326,8 +326,8 @@ impl Store {
         let session = self.load_session()?;
         let tab = session.tabs.iter().find(|t| t.id == id).ok_or_else(|| Error::Invalid("aba não encontrada".into()))?;
         match (tab.kind, &tab.path) {
-            (kind @ (TabKind::Pdf | TabKind::Epub | TabKind::Docx | TabKind::Image), Some(path)) => Ok((kind, path.clone())),
-            _ => Err(Error::Invalid("a aba não é um leitor de PDF, EPUB, documento ou imagem".into())),
+            (kind @ (TabKind::Pdf | TabKind::Epub | TabKind::Docx | TabKind::Image | TabKind::Sheet), Some(path)) => Ok((kind, path.clone())),
+            _ => Err(Error::Invalid("a aba não é um leitor de PDF, EPUB, documento, imagem ou planilha".into())),
         }
     }
 
@@ -1172,6 +1172,11 @@ mod tests {
         assert_eq!(TabKind::for_path(Path::new("livros/Romance.EPUB")), Some(TabKind::Epub));
         assert_eq!(TabKind::for_path(Path::new("a/nota.md")), None);
         assert_eq!(TabKind::for_path(Path::new("pdf")), None);
+        for planilha in ["contas.xlsx", "macro.XLSM", "antiga.xls", "livre.ods"] {
+            assert_eq!(TabKind::for_path(Path::new(planilha)), Some(TabKind::Sheet), "{planilha}");
+        }
+        // CSV continua texto editável
+        assert_eq!(TabKind::for_path(Path::new("dados.csv")), None);
     }
 
     fn dbml_tab(s: &Store, path: Option<&Path>) -> TabState {

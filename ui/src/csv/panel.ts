@@ -116,6 +116,11 @@ export interface CsvHooks {
   onHover?(spans: Span[] | null, rev: number): void;
   /** Clique numa célula: leva o cursor do código para ela. `rev` é a versão do texto da tabela. */
   onSelect?(pos: number, rev: number): void;
+  /**
+   * Só leitura (a aba de uma planilha): ordenar, filtrar, estatísticas e copiar continuam; editar,
+   * colar, apagar e mexer em linhas ou colunas avisam e não fazem nada.
+   */
+  readOnly?: boolean;
 }
 
 export interface CsvPanel {
@@ -184,6 +189,7 @@ const display = (v: string) => v.replace(/\r\n|\r|\n/g, " ⏎ ");
 
 export function createCsvPanel(host: HTMLElement, hooks: CsvHooks = {}): CsvPanel {
   host.classList.add("csv-host");
+  const readOnly = !!hooks.readOnly;
   const bar = el("div", "csv-bar");
   const filterIn = el("input", "csv-filter");
   filterIn.type = "search";
@@ -275,6 +281,12 @@ export function createCsvPanel(host: HTMLElement, hooks: CsvHooks = {}): CsvPane
     const h = info?.header?.cells[c]?.value.trim();
     return h ? display(h) : cfg.header ? `Coluna ${c + 1}` : letters(c);
   };
+
+  /** Só leitura: avisa (uma vez por tentativa) em vez de editar. Devolve `true` para quem deve parar. */
+  function blocked(): boolean {
+    if (readOnly) toast("Esta planilha é só leitura. Para editar, abra-a no programa de planilhas.");
+    return readOnly;
+  }
 
   /** Num arquivo grande a tabela mostra só o trecho carregado: o que age sobre as linhas ou colunas todas não vale. */
   function largeNotice(what: string) {
@@ -694,6 +706,23 @@ export function createCsvPanel(host: HTMLElement, hooks: CsvHooks = {}): CsvPane
   });
 
   function sortMenu(c: number): MenuItem[] {
+    if (readOnly) {
+      const cur = ui.sort?.col === c ? ui.sort : null;
+      return [
+        {
+          label: "Ordenar",
+          submenu: [
+            { label: "Crescente", checked: !!cur && !cur.desc, action: () => setSort({ col: c, desc: false }) },
+            { label: "Decrescente", checked: !!cur && cur.desc, action: () => setSort({ col: c, desc: true }) },
+            "sep",
+            { label: "Limpar ordenação", disabled: !ui.sort, action: () => setSort(null) },
+          ],
+        },
+        "sep",
+        { label: "Filtrar por esta coluna", action: () => void filterByColumn(c) },
+        { label: "Copiar nome da coluna", action: () => void copyText(colLabel(c), "Copiado") },
+      ];
+    }
     if (large) {
       return [
         { label: "Renomear coluna", disabled: !cfg.header || !!large.headerPrefix, action: () => void renameCol(c) },
@@ -932,6 +961,7 @@ export function createCsvPanel(host: HTMLElement, hooks: CsvHooks = {}): CsvPane
 
   /** Manda as trocas para o código e refaz o índice na hora (sem esperar a pausa de quem digita no código). */
   async function applyEdits(list: { row: number; col: number; value: string }[]): Promise<boolean> {
+    if (blocked()) return false;
     if (!(await settled())) {
       toast("A tabela está atualizando; tente de novo");
       return false;
@@ -961,6 +991,7 @@ export function createCsvPanel(host: HTMLElement, hooks: CsvHooks = {}): CsvPane
 
   /** Roda a mudança no Rust e grava as trocas no código (um passo no desfazer). */
   async function structure(op: CsvOp, done?: string, fix?: () => void): Promise<boolean> {
+    if (blocked()) return false;
     if (!info || editing) return false;
     if (!(await settled())) {
       toast("A tabela está atualizando; tente de novo");
@@ -1032,6 +1063,7 @@ export function createCsvPanel(host: HTMLElement, hooks: CsvHooks = {}): CsvPane
   }
 
   async function startEdit(p: Pos, initial?: string) {
+    if (blocked()) return;
     if (!info || editing) return;
     const data = rowAt(p.r);
     if (!data) return;
@@ -1096,6 +1128,7 @@ export function createCsvPanel(host: HTMLElement, hooks: CsvHooks = {}): CsvPane
    * (passando do fim, cria linhas e colunas). Uma célula só, com várias selecionadas, preenche todas.
    */
   async function paste(grid: string[][]) {
+    if (blocked()) return;
     if (!info || editing || grid.length === 0) return;
     const anchor = sel ? { r: Math.min(sel.a.r, sel.b.r), c: Math.min(sel.a.c, sel.b.c) } : focus;
     if (!anchor) return toast("Selecione uma célula para colar");
@@ -1147,6 +1180,7 @@ export function createCsvPanel(host: HTMLElement, hooks: CsvHooks = {}): CsvPane
 
   /** Renomear coluna: edita a célula do cabeçalho (primeira linha do arquivo) sobre o próprio cabeçalho. */
   async function renameCol(c: number) {
+    if (blocked()) return;
     if (!info || editing || !cfg.header) return;
     if (!(await settled())) return toast("A tabela está atualizando; tente de novo");
     const mine = tab;
@@ -1184,6 +1218,7 @@ export function createCsvPanel(host: HTMLElement, hooks: CsvHooks = {}): CsvPane
 
   /** Delete: esvazia as células selecionadas (uma transação só). */
   async function clearCells() {
+    if (blocked()) return;
     if (!sel || !info) return;
     const [r0, r1] = [Math.min(sel.a.r, sel.b.r), Math.max(sel.a.r, sel.b.r)];
     const [c0, c1] = [Math.min(sel.a.c, sel.b.c), Math.max(sel.a.c, sel.b.c)];
@@ -1320,9 +1355,18 @@ export function createCsvPanel(host: HTMLElement, hooks: CsvHooks = {}): CsvPane
     if (!inSel(at.r, at.c)) select(at, at);
     const single = !!sel && sel.a.r === sel.b.r && sel.a.c === sel.b.c;
     const nRows = sel ? Math.abs(sel.a.r - sel.b.r) + 1 : 1;
-    showMenuAt(e.clientX, e.clientY, [
+    const copy: MenuItem[] = [
       { label: single ? "Copiar" : "Copiar seleção", shortcut: "Ctrl+C", action: () => void copySelection() },
       ...(single ? [] : [{ label: "Copiar só esta célula", action: () => void copyCell(at) }]),
+    ];
+    const tail: MenuItem[] = [
+      { label: "Ver o texto completo", action: () => void openPop(cellEl(at) ?? rowsEl, at.r, at.c) },
+      "sep",
+      { label: "Selecionar tudo", shortcut: "Ctrl+A", action: () => select({ r: 0, c: 0 }, { r: rows() - 1, c: cols() - 1 }) },
+    ];
+    if (readOnly) return showMenuAt(e.clientX, e.clientY, [...copy, "sep", ...tail]);
+    showMenuAt(e.clientX, e.clientY, [
+      ...copy,
       { label: "Colar", shortcut: "Ctrl+V", action: () => void pasteFromClipboard() },
       "sep",
       { label: "Inserir linha acima", action: () => insertRows(at.r, false) },
@@ -1332,9 +1376,7 @@ export function createCsvPanel(host: HTMLElement, hooks: CsvHooks = {}): CsvPane
         action: () => deleteRows(Math.min(sel!.a.r, sel!.b.r), Math.max(sel!.a.r, sel!.b.r)),
       },
       "sep",
-      { label: "Ver o texto completo", action: () => void openPop(cellEl(at) ?? rowsEl, at.r, at.c) },
-      "sep",
-      { label: "Selecionar tudo", shortcut: "Ctrl+A", action: () => select({ r: 0, c: 0 }, { r: rows() - 1, c: cols() - 1 }) },
+      ...tail,
     ]);
   });
 

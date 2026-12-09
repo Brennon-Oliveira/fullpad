@@ -938,6 +938,9 @@ async fn reader_check(state: State<'_, AppState>, id: String) -> Result<PdfScan,
         match kind {
             TabKind::Pdf => fullpad_core::reader::scan_pdf(&path).map_err(err),
             TabKind::Docx => fullpad_core::docx::scan(&path).map_err(err),
+            // xlsx, xlsm e ods são ZIP: a conferência do DOCX sem o teto total (`sheet::ZIP_LIMITS`).
+            // O xls não é ZIP e passa direto; o limite de tamanho dele fica em `sheet::list`/`sheet::read`.
+            TabKind::Sheet => fullpad_core::sheet::scan(&path).map_err(err),
             _ => Ok(PdfScan::Ok),
         }
     })
@@ -963,6 +966,56 @@ async fn epub_open(state: State<'_, AppState>, id: String) -> Result<fullpad_cor
     let info = book.info().clone();
     state.epubs.lock().unwrap().insert(uuid, book);
     Ok(info)
+}
+
+/// As abas de dados da planilha da aba (nome e se está oculta), na ordem do arquivo.
+#[tauri::command]
+async fn sheet_open(state: State<'_, AppState>, id: String) -> Result<Vec<fullpad_core::sheet::SheetInfo>, String> {
+    let id = parse_id(&id)?;
+    let store = state.store.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let (kind, path) = store.reader_file(id).map_err(err)?;
+        if kind != TabKind::Sheet {
+            return Err("a aba não é uma planilha".to_string());
+        }
+        fullpad_core::sheet::list(&path).map_err(err)
+    })
+    .await
+    .map_err(err)?
+}
+
+/// Uma aba da planilha como CSV, para a tabela mostrar sem edição. Relê o arquivo a cada pedido
+/// (nada da planilha fica em memória no Rust além do que a tabela indexa).
+#[tauri::command]
+async fn sheet_read(state: State<'_, AppState>, id: String, index: usize) -> Result<fullpad_core::sheet::SheetText, String> {
+    let id = parse_id(&id)?;
+    let store = state.store.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let (kind, path) = store.reader_file(id).map_err(err)?;
+        if kind != TabKind::Sheet {
+            return Err("a aba não é uma planilha".to_string());
+        }
+        fullpad_core::sheet::read(&path, index).map_err(err)
+    })
+    .await
+    .map_err(err)?
+}
+
+/// "Exportar aba como CSV": o Rust relê a aba e grava `path` direto (UTF-8 com BOM, escrita
+/// atômica), sem o texto passar pela janela. Devolve o resumo sem o texto.
+#[tauri::command]
+async fn sheet_export(state: State<'_, AppState>, id: String, index: usize, path: PathBuf) -> Result<fullpad_core::sheet::SheetText, String> {
+    let id = parse_id(&id)?;
+    let store = state.store.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let (kind, src) = store.reader_file(id).map_err(err)?;
+        if kind != TabKind::Sheet {
+            return Err("a aba não é uma planilha".to_string());
+        }
+        fullpad_core::sheet::export(&src, index, &path).map_err(err)
+    })
+    .await
+    .map_err(err)?
 }
 
 /// O texto puro de um capítulo do EPUB aberto (para a busca no livro).
@@ -1064,7 +1117,7 @@ fn reader_relocate(state: State<AppState>, id: String, path: PathBuf) -> Result<
     let _g = state.session_lock.lock().unwrap();
     let mut session = state.store.load_session().map_err(err)?;
     let tab = session.tabs.iter_mut().find(|t| t.id == id).ok_or("aba não encontrada")?;
-    if !matches!(tab.kind, TabKind::Pdf | TabKind::Epub | TabKind::Docx | TabKind::Image) || fullpad_core::docx::reader_kind(&path).map_err(err)? != Some(tab.kind) {
+    if !matches!(tab.kind, TabKind::Pdf | TabKind::Epub | TabKind::Docx | TabKind::Image | TabKind::Sheet) || fullpad_core::docx::reader_kind(&path).map_err(err)? != Some(tab.kind) {
         return Err("escolha um arquivo do mesmo tipo".into());
     }
     if fullpad_core::reader::status(&path).map_err(err)? == FileStatus::Missing {
@@ -1372,6 +1425,15 @@ async fn csv_load(
     .map_err(err)?;
     state.csvs.lock().unwrap().insert(id, entry);
     Ok(info)
+}
+
+/// Solta o índice de uma tabela que não está mais na tela (a aba de uma planilha que deixou de ser
+/// a da vez, ou a planilha fechada). As abas de texto soltam o delas ao fechar (`close_note`).
+#[tauri::command]
+fn csv_forget(state: State<AppState>, tab: String) -> Result<(), String> {
+    let id = parse_id(&tab)?;
+    state.csvs.lock().unwrap().remove(&id);
+    Ok(())
 }
 
 /// Refaz a visão (ordem, filtro, cabeçalho, decimal) do CSV já carregado, sem reenviar o texto.
@@ -1859,6 +1921,9 @@ fn main() {
             reader_check,
             epub_open,
             epub_chapter,
+            sheet_open,
+            sheet_read,
+            sheet_export,
             epub_text,
             reader_memo,
             reader_remember,
@@ -1908,6 +1973,7 @@ fn main() {
             search_tabs,
             csv_detect,
             csv_load,
+            csv_forget,
             csv_view,
             csv_rows,
             csv_stats,

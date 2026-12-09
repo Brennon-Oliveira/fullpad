@@ -1136,3 +1136,48 @@ describe("tabela de arquivo grande (o trecho carregado do texto)", () => {
     expect(p.topLine()).toBe(10_003);
   });
 });
+
+describe("só leitura (planilha)", () => {
+  const rowsEl = () => host.querySelector(".csv-rows")!;
+  const scroll = () => host.querySelector(".csv-scroll")!;
+  const key = (k: string) => scroll().dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+  const setup = async () => {
+    const onEdit = vi.fn(() => true);
+    const p = createCsvPanel(host, { onEdit, readOnly: true });
+    p.show("t1", "x", CFG, 1);
+    await flush();
+    return { p, onEdit };
+  };
+
+  it("duplo clique, F2, digitar e Delete não editam: avisam", async () => {
+    const { onEdit } = await setup();
+    rowsEl().dispatchEvent(new MouseEvent("dblclick", { bubbles: true, clientX: 60, clientY: 30 }));
+    await flush(10);
+    expect(host.querySelector(".csv-edit")).toBeNull();
+    expect(host.querySelector(".csv-toast")?.textContent).toContain("só leitura");
+    click(host.querySelectorAll(".csv-cell")[0], { clientX: 60, clientY: 30 });
+    await flush(10);
+    for (const k of ["F2", "Enter", "x", "Delete"]) key(k);
+    await flush();
+    expect(host.querySelector(".csv-edit")).toBeNull();
+    expect(api.csvEdit).not.toHaveBeenCalled();
+    expect(api.csvStructure).not.toHaveBeenCalled();
+    expect(onEdit).not.toHaveBeenCalled();
+  });
+
+  it("menus só com ordenar, filtrar e copiar; ordenar continua valendo", async () => {
+    await setup();
+    rightClick(host.querySelectorAll(".csv-hcell")[1]);
+    expect(menuLabels()).toEqual(["Ordenar", "Filtrar por esta coluna", "Copiar nome da coluna"]);
+    menuItem("Ordenar").dispatchEvent(new MouseEvent("mouseenter"));
+    menuItem("Decrescente").click();
+    await flush();
+    expect(api.csvView).toHaveBeenLastCalledWith("t1", true, ".", { col: 1, desc: true }, null);
+    document.querySelectorAll(".menu").forEach((e) => e.remove());
+    rightClick(rowsEl(), { clientX: 60, clientY: 30 });
+    const labels = menuLabels();
+    expect(labels).toContain("Copiar");
+    expect(labels).not.toContain("Colar");
+    expect(labels.some((l) => l?.startsWith("Inserir") || l?.startsWith("Apagar"))).toBe(false);
+  });
+});
