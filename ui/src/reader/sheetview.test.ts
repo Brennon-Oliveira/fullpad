@@ -5,10 +5,11 @@ const api = vi.hoisted(() => ({
   sheetOpen: vi.fn(),
   sheetRead: vi.fn(),
   csvForget: vi.fn(),
-  exportFile: vi.fn(),
+  sheetExport: vi.fn(),
 }));
 vi.mock("../api", () => ({ api }));
-vi.mock("@tauri-apps/plugin-dialog", () => ({ save: vi.fn() }));
+const dialog = vi.hoisted(() => ({ save: vi.fn() }));
+vi.mock("@tauri-apps/plugin-dialog", () => dialog);
 const panel = vi.hoisted(() => ({ show: vi.fn(), hide: vi.fn(), focusFilter: vi.fn(), opts: null as unknown }));
 vi.mock("../csv/panel", () => ({
   createCsvPanel: (_host: HTMLElement, opts: unknown) => {
@@ -24,7 +25,7 @@ let body: HTMLElement;
 beforeEach(() => {
   body = document.createElement("div");
   document.body.append(body);
-  for (const f of [api.sheetOpen, api.sheetRead, api.csvForget, api.exportFile, panel.show, panel.hide, panel.focusFilter]) f.mockReset();
+  for (const f of [api.sheetOpen, api.sheetRead, api.csvForget, api.sheetExport, dialog.save, panel.show, panel.hide, panel.focusFilter]) f.mockReset();
   api.csvForget.mockResolvedValue(undefined);
   api.sheetOpen.mockResolvedValue([
     { name: "Oculta", hidden: true },
@@ -88,5 +89,41 @@ describe("visão da planilha", () => {
     await openSheetView(body, "id1", 10, "a.xls", { page: 1, frac: 0, zoom: null }, h);
     expect(body.querySelector(".sh-msg")?.textContent).toContain("aba corrompida");
     expect(h.onFatal).not.toHaveBeenCalled();
+  });
+
+  it("trocar de aba rápido não lê em paralelo: termina a leitura em curso e lê só a última", async () => {
+    await openSheetView(body, "id1", 10, "a.xlsx", { page: 1, frac: 0, zoom: null }, hooks());
+    let release!: () => void;
+    api.sheetRead.mockImplementationOnce((_id: string, i: number) => new Promise((ok) => (release = () => ok({ text: `aba ${i}\n`, rows: 1, cols: 1, truncated: false }))));
+    const tabs = body.querySelectorAll<HTMLElement>(".sh-tab");
+    tabs[2].click(); // começa a ler a 2
+    tabs[0].click();
+    tabs[2].click();
+    tabs[0].click(); // a última escolhida
+    expect(api.sheetRead).toHaveBeenCalledTimes(2); // a inicial e a 2, nenhuma em paralelo
+    release();
+    await vi.waitFor(() => expect(api.sheetRead).toHaveBeenCalledTimes(3));
+    expect(api.sheetRead).toHaveBeenLastCalledWith("id1", 0);
+    await vi.waitFor(() => expect(panel.show).toHaveBeenCalledTimes(2));
+    expect(panel.show).toHaveBeenLastCalledWith(expect.any(String), "aba 0\n", expect.anything(), expect.any(Number)); // a 2 não chegou à tela
+  });
+
+  it("erro numa aba solta a tabela que estava na tela", async () => {
+    await openSheetView(body, "id1", 10, "a.xlsx", { page: 1, frac: 0, zoom: null }, hooks());
+    const key = panel.show.mock.calls[0][0];
+    api.sheetRead.mockRejectedValueOnce("quebrada");
+    body.querySelectorAll<HTMLElement>(".sh-tab")[2].click();
+    await vi.waitFor(() => expect(api.csvForget).toHaveBeenCalledWith(key));
+    expect(body.querySelector<HTMLElement>(".csvview")!.hidden).toBe(true);
+  });
+
+  it("exportar grava pelo Rust, sem o texto passar pela janela", async () => {
+    await openSheetView(body, "id1", 10, "Contas.xlsx", { page: 1, frac: 0, zoom: null }, hooks());
+    dialog.save.mockResolvedValue("/tmp/Contas - Leituras.csv");
+    api.sheetExport.mockResolvedValue({ text: "", rows: 1, cols: 1, truncated: false });
+    body.querySelector<HTMLElement>(".sh-export")!.click();
+    await vi.waitFor(() => expect(api.sheetExport).toHaveBeenCalledWith("id1", 1, "/tmp/Contas - Leituras.csv"));
+    expect(dialog.save).toHaveBeenCalledWith(expect.objectContaining({ defaultPath: "Contas - Leituras.csv" }));
+    await vi.waitFor(() => expect(body.querySelector(".sh-toast")?.textContent).toBe("Aba exportada"));
   });
 });

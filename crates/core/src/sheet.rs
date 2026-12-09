@@ -87,18 +87,40 @@ pub fn list(path: &Path) -> Result<Vec<SheetInfo>> {
 
 /// A aba `index` (na ordem de [`list`]) como CSV.
 pub fn read(path: &Path, index: usize) -> Result<SheetText> {
+    read_limited(path, index, MAX_CELLS, crate::csv::MAX_CHARS)
+}
+
+/// Grava a aba `index` em `dest` como CSV em UTF-8 **com BOM** (sem ele, o Excel do Windows lê os
+/// acentos como Windows-1252), com escrita atômica. A planilha não é tocada. Devolve o que foi
+/// gravado, sem o texto (a UI só precisa saber se a aba saiu cortada).
+pub fn export(path: &Path, index: usize, dest: &Path) -> Result<SheetText> {
+    let mut out = read(path, index)?;
+    let mut bytes = Vec::with_capacity(out.text.len() + 3);
+    bytes.extend_from_slice("\u{feff}".as_bytes());
+    bytes.extend_from_slice(out.text.as_bytes());
+    crate::atomic::write_atomic(dest, &bytes)?;
+    out.text = String::new();
+    Ok(out)
+}
+
+fn read_limited(path: &Path, index: usize, max_cells: usize, max_chars: usize) -> Result<SheetText> {
     let mut book = open(path)?;
     let name = worksheets(&book).into_iter().nth(index).ok_or_else(|| Error::Invalid("Essa aba não existe mais na planilha.".into()))?.name;
     let mut cells: Vec<(u32, u32, String)> = Vec::new();
     let mut truncated = false;
+    // as células chegam por linha (o xlsx em fluxo e o `used_cells` dos outros): quando só os
+    // valores já passam do teto de texto (cada um com ao menos um separador), o CSV vai ser cortado
+    // antes de qualquer célula seguinte, então parar aqui não muda o resultado e poupa memória
+    let mut chars = 0usize;
     let mut push = |row: u32, col: u32, value: String| {
         if value.is_empty() {
             return true;
         }
-        if cells.len() >= MAX_CELLS {
+        if cells.len() >= max_cells || chars > max_chars {
             truncated = true;
             return false;
         }
+        chars += value.chars().count() + 1;
         cells.push((row, col, value));
         true
     };
@@ -131,7 +153,7 @@ pub fn read(path: &Path, index: usize) -> Result<SheetText> {
             }
         }
     }
-    let mut out = to_csv(cells, crate::csv::MAX_CHARS);
+    let mut out = to_csv(cells, max_chars);
     out.truncated |= truncated;
     Ok(out)
 }
@@ -351,6 +373,30 @@ mod tests {
         let equipe = read(&path, 2).unwrap();
         assert!(equipe.text.starts_with("Nome,Função,Entrada\nAna Torres,Operadora,06:00:00\n"), "{}", equipe.text);
         assert!(read(&path, 3).is_err());
+    }
+
+    #[test]
+    fn para_de_ler_quando_o_texto_ja_passou_do_teto() {
+        let path = example("xlsx");
+        let inteira = read(&path, 0).unwrap();
+        // um teto pequeno: o resultado é o mesmo começo que o texto inteiro, só que cortado
+        let cortada = read_limited(&path, 0, MAX_CELLS, 300).unwrap();
+        assert!(cortada.truncated);
+        assert!(cortada.text.chars().count() <= 300);
+        assert!(inteira.text.starts_with(&cortada.text));
+        assert!(read_limited(&path, 0, 10, crate::csv::MAX_CHARS).unwrap().truncated);
+    }
+
+    #[test]
+    fn exporta_a_aba_com_bom() {
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("Resumo.csv");
+        let out = export(&example("xlsx"), 1, &dest).unwrap();
+        assert!(!out.truncated && out.text.is_empty());
+        let bytes = std::fs::read(&dest).unwrap();
+        assert_eq!(&bytes[..3], b"\xef\xbb\xbf");
+        assert_eq!(std::str::from_utf8(&bytes[3..]).unwrap(), read(&example("xlsx"), 1).unwrap().text);
+        assert!(export(&example("xlsx"), 9, &dest).is_err());
     }
 
     #[test]

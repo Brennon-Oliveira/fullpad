@@ -17,7 +17,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: s
 
 /** O aviso fixo do topo: o que a tabela não mostra. */
 export const READ_ONLY_NOTICE =
-  "Planilha aberta só para leitura. Formatação, gráficos, imagens e células mescladas não aparecem, e cada fórmula mostra o último valor salvo no arquivo (nada é recalculado).";
+  "Planilha aberta só para leitura. Formatação, gráficos, imagens e células mescladas não aparecem. Cada fórmula mostra o último valor salvo no arquivo (nada é recalculado); se o arquivo não guardou o valor, a célula fica vazia.";
 
 /** Nome sugerido ao exportar: "Contas - Resumo.csv" (sem caracteres que o Windows recusa). */
 export function exportName(title: string, sheet: string): string {
@@ -53,11 +53,15 @@ export async function openSheetView(body: HTMLElement, id: string, size: number,
   // uma chave por aba da planilha: a ordem, o filtro e as larguras de cada uma ficam guardados
   const keys = sheets.map(() => crypto.randomUUID());
   const header = sheets.map(() => false);
-  let current = -1;
+  let current = -1; // a aba escolhida (a tela já mostra o botão dela)
+  let shown = -1; // a aba cuja tabela está carregada (a chave dela é a que ocupa o Rust)
   let text = ""; // texto da aba na tela (para ligar/desligar o cabeçalho sem reler)
   let rev = 0;
-  let token = 0;
   let disposed = false;
+  // uma leitura de cada vez: ler uma aba grande custa segundos e centenas de MB, então trocar de aba
+  // rápido não dispara leituras em paralelo; ao terminar uma, lê só a última escolhida
+  let pending = -1;
+  let reading: Promise<void> | null = null;
 
   const position = (): ReaderPos => ({ page: Math.max(1, current + 1), frac: 0, zoom: null });
 
@@ -75,10 +79,14 @@ export async function openSheetView(body: HTMLElement, id: string, size: number,
     hooks.onView(current + 1, sheets.length, 1, false, `Aba ${current + 1} de ${sheets.length} · ${s.name} · ${rows.toLocaleString("pt-BR")} linhas · ${formatBytes(size)}`);
   }
 
-  async function show(i: number) {
-    if (disposed || i < 0 || i >= sheets.length) return;
-    const my = ++token;
-    const previous = current;
+  function forget(i: number) {
+    if (i >= 0) void api.csvForget(keys[i]).catch(() => {});
+  }
+
+  function show(i: number): Promise<void> {
+    if (disposed || i < 0 || i >= sheets.length) return reading ?? Promise.resolve();
+    // a aba que já está sendo lida: nada a fazer
+    if (reading && i === current && pending < 0) return reading;
     current = i;
     buttons.forEach((b, k) => b.classList.toggle("on", k === i));
     buttons[i].scrollIntoView?.({ block: "nearest", inline: "nearest" });
@@ -86,9 +94,26 @@ export async function openSheetView(body: HTMLElement, id: string, size: number,
     msg.hidden = true;
     cut.hidden = true;
     hooks.onPosition(position());
+    pending = i;
+    reading ??= (async () => {
+      try {
+        while (pending >= 0 && !disposed) {
+          const next = pending;
+          pending = -1;
+          await load(next);
+        }
+      } finally {
+        reading = null;
+      }
+    })();
+    return reading;
+  }
+
+  async function load(i: number) {
     try {
       const out = await api.sheetRead(id, i);
-      if (my !== token || disposed) return;
+      // outra aba foi escolhida enquanto esta era lida: a próxima volta do laço lê aquela
+      if (pending >= 0 || disposed) return;
       text = out.text;
       if (out.truncated) {
         cut.hidden = false;
@@ -98,11 +123,15 @@ export async function openSheetView(body: HTMLElement, id: string, size: number,
       panel.show(keys[i], text, { delimiter: ",", header: header[i], decimal: "." }, ++rev);
       report(out.rows);
       // a tabela da aba anterior saiu da tela: o índice dela no Rust é solto (voltar a ela relê)
-      if (previous >= 0 && previous !== i) void api.csvForget(keys[previous]).catch(() => {});
+      if (shown !== i) forget(shown);
+      shown = i;
     } catch (e) {
-      if (my !== token || disposed) return;
+      if (pending >= 0 || disposed) return;
       text = "";
       tableHost.hidden = true;
+      // a tabela que estava na tela some com o erro: o índice dela também
+      forget(shown);
+      shown = -1;
       msg.hidden = false;
       msg.textContent = `Não foi possível ler a aba "${sheets[i].name}": ${e}`;
       hooks.onView(current + 1, sheets.length, 1, false, `Aba ${current + 1} de ${sheets.length} · ${sheets[i].name}`);
@@ -122,9 +151,8 @@ export async function openSheetView(body: HTMLElement, id: string, size: number,
       try {
         const path = await saveDialog({ defaultPath: exportName(title, sheets[i].name), filters: [{ name: "CSV", extensions: ["csv"] }] });
         if (!path) return;
-        // relê do arquivo: é o que está no disco agora, não o que a tabela guardou
-        const out = await api.sheetRead(id, i);
-        await api.exportFile(path, Array.from(new TextEncoder().encode(out.text)));
+        // o Rust relê do arquivo (o que está no disco agora, não o que a tabela guardou) e grava
+        const out = await api.sheetExport(id, i, path);
         flash(out.truncated ? "Exportado (a aba foi cortada no limite, como na tabela)" : "Aba exportada");
       } catch (e) {
         flash(`Não foi possível exportar: ${e}`);
@@ -154,7 +182,7 @@ export async function openSheetView(body: HTMLElement, id: string, size: number,
     filter: () => panel.focusFilter(),
     async dispose() {
       disposed = true;
-      token++;
+      pending = -1;
       panel.hide();
       wrap.remove();
       for (const k of keys) void api.csvForget(k).catch(() => {});

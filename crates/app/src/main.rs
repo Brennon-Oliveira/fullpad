@@ -1001,6 +1001,23 @@ async fn sheet_read(state: State<'_, AppState>, id: String, index: usize) -> Res
     .map_err(err)?
 }
 
+/// "Exportar aba como CSV": o Rust relê a aba e grava `path` direto (UTF-8 com BOM, escrita
+/// atômica), sem o texto passar pela janela. Devolve o resumo sem o texto.
+#[tauri::command]
+async fn sheet_export(state: State<'_, AppState>, id: String, index: usize, path: PathBuf) -> Result<fullpad_core::sheet::SheetText, String> {
+    let id = parse_id(&id)?;
+    let store = state.store.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let (kind, src) = store.reader_file(id).map_err(err)?;
+        if kind != TabKind::Sheet {
+            return Err("a aba não é uma planilha".to_string());
+        }
+        fullpad_core::sheet::export(&src, index, &path).map_err(err)
+    })
+    .await
+    .map_err(err)?
+}
+
 /// O texto puro de um capítulo do EPUB aberto (para a busca no livro).
 #[tauri::command]
 async fn epub_text(state: State<'_, AppState>, id: String, index: usize) -> Result<String, String> {
@@ -1906,6 +1923,7 @@ fn main() {
             epub_chapter,
             sheet_open,
             sheet_read,
+            sheet_export,
             epub_text,
             reader_memo,
             reader_remember,

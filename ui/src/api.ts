@@ -442,6 +442,8 @@ export const api = {
   sheetOpen: (id: string) => invoke<SheetInfo[]>("sheet_open", { id }),
   /** Uma aba da planilha como CSV (vírgula, aspas do RFC 4180), alinhada ao A1. */
   sheetRead: (id: string, index: number) => invoke<SheetText>("sheet_read", { id, index }),
+  /** Grava a aba como CSV (UTF-8 com BOM) direto no Rust; o texto não vem para a janela (`text` vazio). */
+  sheetExport: (id: string, index: number, path: string) => invoke<SheetText>("sheet_export", { id, index, path }),
   /** Refaz a visão do CSV já carregado, sem reenviar o texto. */
   csvView: (tab: string, header: boolean, decimal: string, sort: CsvSort | null, filter: CsvFilter | null) =>
     invoke<CsvInfo>("csv_view", { tab, header, decimal, sort, filter }),
