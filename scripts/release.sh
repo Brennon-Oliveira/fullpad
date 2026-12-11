@@ -8,6 +8,8 @@
 #   LINUX=0 scripts/release.sh    só Windows (o padrão gera também AppImage, .deb, .rpm e o pacote do Arch, nativos)
 #   NOTES="..." / NOTES_FILE=arq  notas da versão (padrão: crates/app/release-notes.md, que também
 #                                 vai embutido no app como a nota de versão)
+#   WIN_BUNDLE=pasta LINUX_BUNDLE=pasta  com BUILD=0, publica de outras pastas (o Action de versão,
+#                                 .github/workflows/versao.yml, compila nos runners e publica por aqui)
 set -euo pipefail
 # O instalador é sempre o de produção: nada do build de desenvolvimento (docs/rules/build-dev.md) pode vazar para cá.
 unset TAURI_CONFIG
@@ -18,12 +20,12 @@ cd "$ROOT"
 
 VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' crates/app/Cargo.toml | head -1)
 TAG="v$VERSION"
-DIR="$ROOT/target/x86_64-pc-windows-msvc/release/bundle/nsis"
+DIR="${WIN_BUNDLE:-$ROOT/target/x86_64-pc-windows-msvc/release/bundle/nsis}"
 EXE="Fullpad_${VERSION}_x64-setup.exe"
 LINUX="${LINUX:-1}"
 # o Linux compila num diretório próprio: o cargo trava o `target/` inteiro e os dois builds esperariam um ao outro
 LTARGET="$ROOT/target/linux"
-LDIR="$LTARGET/release/bundle"
+LDIR="${LINUX_BUNDLE:-$LTARGET/release/bundle}"
 # pacote do Arch (pacman -U): montado por scripts/pacman.py a partir da árvore do .deb; sem .sig nem chave no
 # latest.json (o atualizador do Tauri não conhece pacman)
 PKG="fullpad-${VERSION}-1-x86_64.pkg.tar.zst"
