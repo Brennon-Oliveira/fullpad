@@ -15,7 +15,8 @@ crates/app/windows/  template e ganchos do instalador NSIS (integração com o W
 crates/app/tauri.dev.conf.json + icons-dev/ + scripts/dev-windows.sh  build de desenvolvimento (feature `dev-build`); ver rules/build-dev.md.
 crates/app/linux/  modelo do `.desktop` dos pacotes de Linux ("Abrir com", `%F`); ver rules/build-linux.md. No Linux, `linux_env` (em `main.rs`) força X11/XWayland em sessão Wayland e desliga o DMABUF do WebKit.
 crates/app/icons/  ícone do app: `fullpad.svg` é a fonte; os PNG/ICO/ICNS saem dele por `cargo tauri icon`; `original/` guarda os ícones provisórios antigos.
-scripts/release.sh  gera o instalador assinado e publica a versão nos Releases públicos (atualização automática).
+scripts/release.sh  gera o instalador assinado e publica a versão nos Releases públicos (atualização automática). No fluxo normal quem o chama é o Action de versão (abaixo), só para publicar.
+.github/workflows/  `testes.yml` (tsc, vitest, build da UI, `cargo test` do core e do app, licenças) roda em todo PR e push na `main`, sem gerar versão; `versao.yml` roda no push de uma tag `vX.Y.Z`: confere a tag contra o `Cargo.toml`, roda o `testes.yml`, compila e assina Windows e Linux e publica no `fullpad-releases`; `pages.yml` publica o site.
 scripts/gerar-licencas.py  gera o `THIRD_PARTY_LICENSES.md` (licenças e avisos de tudo que viaja no app; vai no instalador) e falha se entrar licença fora da lista permitida; textos de apoio em `scripts/licencas/`. Ver rules/licencas.md.
 scripts/gifs/  grava os GIFs do README com o Fullpad aberto no Windows: `gravar.sh` define as cenas (uma por recurso) e chama `gravar.ps1`, que usa teclado (por scancode, para o `event.code` sair certo) e mouse, captura só o retângulo da janela e desenha o cursor e os cliques por cima; `montar.py` monta o GIF e **descarta quadros com o popup de ditado do Windows e com o tooltip da aba (mostra o caminho completo do arquivo)**. A pessoa precisa dar foco ao app e não mexer no mouse (mexer aborta a gravação e solta o botão). Não edita arquivos e não exporta nada. Saída em `docs/img/`; precisa de Python 3.12/3.13 com Pillow e numpy (o 3.14 com o Pillow 13 caiu). Ver o cabeçalho do `gravar.sh`.
 ui/           TypeScript + CodeMirror 6 + Vite (abas, editor, live preview, menus, barra de status).
@@ -106,7 +107,7 @@ cd crates/app && cargo tauri dev      # app em desenvolvimento
 cd crates/app && cargo tauri build    # instalador / binário
 ```
 
-Não há pipeline de CI por enquanto (o único workflow do GitHub publica o site no Pages); testes e build rodam localmente. Neste WSL só `core` e a UI compilam nativamente (faltam libs do webkit para `app`); o `app` para Windows sai por cross-compile ([rules/build-windows.md](rules/build-windows.md)). Veja "Pendências de ambiente" no PLANO.
+Os testes rodam no GitHub Actions em todo PR e push na `main` (`.github/workflows/testes.yml`), e a versão sai por tag (`versao.yml`); rode-os também localmente antes de commitar. Neste WSL só `core` e a UI compilam nativamente (faltam libs do webkit para `app`); o `app` para Windows sai por cross-compile ([rules/build-windows.md](rules/build-windows.md)). Veja "Pendências de ambiente" no PLANO.
 
 ## Convenções
 
