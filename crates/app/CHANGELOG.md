@@ -2,6 +2,12 @@
 
 Uma seção por versão, da mais nova para a mais antiga. A skill `gerar-versao` acrescenta a versão nova no topo; o app embute este arquivo (Ajuda > "Histórico de versões…"). As versões até a 2.0.0 foram reconstruídas das mensagens das tags.
 
+## 4.10.0 · 2026-12-11
+
+### Melhorias
+
+- As versões agora são compiladas e publicadas automaticamente, e só saem depois de passar por todos os testes, no Windows e no Linux.
+
 ## 4.9.0 · 2026-12-09
 
 ### Novidades
