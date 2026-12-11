@@ -208,7 +208,7 @@ Vale como vulnerabilidade, por exemplo: abrir um arquivo (PDF, EPUB, Markdown, C
 
 Só o mantenedor publica versões. O app instalado se atualiza a partir dos Releases do repositório `Brennon-Oliveira/fullpad-releases`, onde somente o mantenedor tem permissão de escrita, e as atualizações são assinadas com uma chave que não está (e nunca estará) no repositório. Um instalador seu, feito de um fork, **não** é aceito pelas instalações oficiais; se você distribui o seu, troque a chave pública e o endereço do atualizador pelos seus. Os passos estão em [`docs/rules/build-windows.md`](docs/rules/build-windows.md).
 
-Você não precisa mexer em versão, `CHANGELOG.md` nem `release-notes.md`: isso sai dos commits, na hora de gerar a versão. Mesclar um PR não gera versão; ela sai quando o mantenedor cria uma tag `vX.Y.Z`, que dispara o `.github/workflows/versao.yml`.
+Você não precisa mexer em versão, `CHANGELOG.md` nem `release-notes.md`: isso sai dos commits, na hora de gerar a versão. Mesclar um PR não gera versão; ela sai quando o mantenedor mescla a PR que sobe a versão no `crates/app/Cargo.toml`, que dispara o `.github/workflows/versao.yml`.
 
 ## Usando ferramentas de IA
 

@@ -1,24 +1,24 @@
 ---
 name: gerar-versao
-description: "Gera e publica uma versão do Fullpad: lê os commits desde a última tag, usa a versão pedida (argumento ou --bug/--minor/--major) ou pergunta qual, escreve as notas, sobe a versão, roda os testes, abre uma PR com a versão, mescla e cria a tag; a tag dispara o GitHub Action de versão (.github/workflows/versao.yml), que roda os testes, compila e assina o instalador de Windows e os pacotes de Linux (AppImage, deb, rpm e o pacote do Arch; a versão só sai se tudo passar) e publica o release no repositório público de releases (de onde a atualização automática baixa). Use quando pedirem para gerar, lançar ou publicar uma versão."
+description: "Gera e publica uma versão do Fullpad: lê os commits desde a última tag, usa a versão pedida (argumento ou --bug/--minor/--major) ou pergunta qual, escreve as notas, sobe a versão, roda os testes, abre uma PR com a versão e mescla; o merge dispara o GitHub Action de versão (.github/workflows/versao.yml), que roda os testes, compila e assina o instalador de Windows e os pacotes de Linux (AppImage, deb, rpm e o pacote do Arch; a versão só sai se tudo passar) e publica o release no repositório público de releases (de onde a atualização automática baixa). Use quando pedirem para gerar, lançar ou publicar uma versão."
 ---
 
 # Gerar versão
 
 Publica uma versão nova do Fullpad. Quem já tem o app instalado recebe a versão pela atualização automática (o app lê o `latest.json` do release mais recente). Cada versão leva **Windows e Linux**: o Linux compilar e empacotar é critério para publicar (falhou, nada é publicado). Detalhes do instalador, da chave e do `scripts/release.sh`: [../../rules/build-windows.md](../../rules/build-windows.md) e [../../rules/build-linux.md](../../rules/build-linux.md).
 
-**Quem compila e publica é o GitHub Action** [`.github/workflows/versao.yml`](../../../.github/workflows/versao.yml), disparado pelo push de uma tag `vX.Y.Z`. Esta skill prepara a versão (número, notas, testes locais, commit e tag) e acompanha o Action. Mesclar na `main` **não** gera versão: o [`testes.yml`](../../../.github/workflows/testes.yml) só roda os testes em cada PR e push na `main`. O Action:
+**Quem compila e publica é o GitHub Action** [`.github/workflows/versao.yml`](../../../.github/workflows/versao.yml), disparado quando a PR da versão (a que sobe a `version` do `crates/app/Cargo.toml`) é mesclada na `main`. Esta skill prepara a versão (número, notas, testes locais e a PR), mescla e acompanha o Action; **ninguém cria tag à mão**: o próprio Action cria a `vX.Y.Z` no commit publicado. Mesclar outras PRs **não** gera versão: o [`testes.yml`](../../../.github/workflows/testes.yml) só roda os testes, e o `versao.yml` só segue se a versão do `Cargo.toml` ainda não tem tag. O Action:
 
-1. confere a tag (igual à `version` do `crates/app/Cargo.toml`, num commit da `main`, com a seção da versão no `CHANGELOG.md`), os secrets e que a versão é maior que a publicada e ainda não existe no `fullpad-releases`;
+1. lê a `version` do `crates/app/Cargo.toml`: se a tag `v<versão>` já existe, não há versão nova e para ali, sem erro. Senão confere a seção da versão no `CHANGELOG.md`, o `release-notes.md`, os secrets e que a versão é maior que a publicada e ainda não existe no `fullpad-releases`;
 2. roda os testes (o mesmo `testes.yml`: tsc, vitest, build da UI, `cargo test` do core e do app, licenças);
 3. compila e assina, em paralelo, o instalador de Windows (runner Windows) e o AppImage, o `.deb`, o `.rpm` e o pacote do Arch (runner Ubuntu 22.04);
-4. publica com o próprio `scripts/release.sh` (`BUILD=0`, lendo os arquivos dos runners): `latest.json` e release `v<versão>` no `fullpad-releases`, e confere o `latest.json` publicado.
+4. cria a tag anotada `v<versão>` (com as notas) no commit mesclado e publica com o próprio `scripts/release.sh` (`BUILD=0`, lendo os arquivos dos runners): `latest.json` e release `v<versão>` no `fullpad-releases`, e confere o `latest.json` publicado.
 
 Secrets do repositório (Settings > Secrets and variables > Actions): `TAURI_SIGNING_PRIVATE_KEY` (conteúdo de `~/.tauri/fullpad.key`, a mesma chave de sempre), `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (a chave atual não tem senha, então pode ficar sem) e `FULLPAD_RELEASES_TOKEN` (token fine-grained só do `fullpad-releases`, permissão Contents: Read and write). Sem eles o Action para logo no começo, sem publicar nada.
 
-**Plano B, local**: se o Action não puder rodar, a versão sai como antes, pela máquina do mantenedor (`PUBLISH=0 scripts/release.sh` e `BUILD=0 scripts/release.sh`, com a chave em `~/.tauri/fullpad.key`, `cargo-xwin`, `makensis` e as libs do Linux). Nesse caso **não** dê push da tag antes de publicar, senão o Action também tenta (e falha por já existir o release, ou publica junto).
+**Plano B, local**: se o Action não puder rodar, a versão sai como antes, pela máquina do mantenedor (`PUBLISH=0 scripts/release.sh` e `BUILD=0 scripts/release.sh`, com a chave em `~/.tauri/fullpad.key`, `cargo-xwin`, `makensis` e as libs do Linux). Nesse caso crie a tag `v<versão>` à mão depois de publicar. Se o Action rodou e falhou, ele para no passo de conferir enquanto a versão não tiver tag, então prefira rodar de novo os jobs que falharam (passo 8).
 
-- Código: este repositório (público, aberto a contribuições). Tag `v<versão>` no commit que gerou a versão.
+- Código: este repositório (público, aberto a contribuições). Tag `v<versão>` no commit que gerou a versão (criada pelo Action).
 - Releases: `Brennon-Oliveira/fullpad-releases` (público para ler, mas só o mantenedor publica: instaladores e `latest.json`, sem código). É de lá que o app instalado se atualiza, então ninguém além do mantenedor deve ter permissão de escrita nele.
 - Versão: `version` em `crates/app/Cargo.toml` (o `tauri.conf.json` não tem versão).
 
@@ -60,7 +60,7 @@ gh run list -R Brennon-Oliveira/fullpad --workflow testes.yml --branch main --li
 
 - Árvore suja: **não publique código que não está em commit**. Com `--commit`: crie já a branch da versão (`git switch -c versao/v<nova>`, passo 7), commite o que houver nela (um commit por mudança lógica, [../../rules/commits.md](../../rules/commits.md)) e siga. Sem a flag: mostre o que falta e pergunte se é para commitar antes ou parar.
 
-A `main` é protegida: só muda por PR (sem push direto). Por isso a versão sobe numa PR própria (passo 7) e a tag é criada no commit que a PR deixou na `main`.
+A `main` é protegida: só muda por PR (sem push direto). Por isso a versão sobe numa PR própria (passo 7), e o merge dela é o que publica.
 - Testes da `main` vermelhos no último run: mostre e pergunte antes de seguir (o Action vai falhar nos mesmos testes).
 - A chave e o token ficam nos secrets do repositório, não na máquina. Se o Action reclamar de secret faltando, diga ao usuário qual criar (lista acima); **nunca gere outra chave** sem ele saber que isso quebra a atualização de quem já instalou.
 
@@ -139,9 +139,9 @@ O build e a assinatura saem no Action (passo 8), não aqui. A versão é **de pr
 
 Confira que a primeira linha `version` do `Cargo.toml` é a do `[package]`. Falhou um teste: pare, desfaça a mudança de versão e as notas (`git checkout crates/app/Cargo.toml Cargo.lock crates/app/release-notes.md crates/app/CHANGELOG.md`) e relate a saída.
 
-## 7. PR da versão, merge e tag
+## 7. PR da versão e merge
 
-A `main` não aceita push direto, então a versão entra por uma PR, e a tag vai no commit que ela deixar na `main`:
+A `main` não aceita push direto, então a versão entra por uma PR. **Mesclar essa PR publica a versão** (o `versao.yml` roda no push da `main` que mexe no `Cargo.toml`). Regras de quem mexe nesses arquivos e de como evitar conflito: [../../rules/versao.md](../../rules/versao.md). A branch sai da `main` atualizada (`git fetch origin` e `git switch -c versao/v<nova> origin/main`, ou a partir da `main` já sincronizada no passo 1):
 
 ```sh
 git switch -c versao/v<nova>        # se o --commit ainda não criou
@@ -155,30 +155,22 @@ gh pr merge <n> -R Brennon-Oliveira/fullpad --rebase --delete-branch
 
 - Merge com `--rebase` (não `--squash`): cada commit entra na `main` como está, então o `chore(versao)` e os commits do `--commit` continuam separados no histórico de onde saem as próximas notas.
 - Testes vermelhos na PR: pare e relate; não mescle.
+- Mescle assim que os testes passarem. Se a `main` andou enquanto a PR esperava, `git rebase origin/main`, confira de novo que a versão é a próxima (outra pode ter saído) e só então mescle.
+- Mescle junto só a versão: outra mudança no `Cargo.toml` mesclada depois, com a mesma versão, não publica de novo (a tag já existe).
 - Se o merge for recusado pela proteção da `main`, mostre o link da PR e peça ao usuário para mesclar; continue depois que ele disser que mesclou.
 
-Depois do merge, a tag vai no último commit da PR já na `main`:
-
-```sh
-git switch main && git pull --ff-only origin main
-SHA=$(gh pr view <n> -R Brennon-Oliveira/fullpad --json mergeCommit -q .mergeCommit.oid)
-git show --stat "$SHA" | head -5            # tem de ser o chore(versao): <nova>
-git tag -a v<nova> "$SHA" -m "Fullpad <nova>" -m "$(cat crates/app/release-notes.md)"
-git push origin v<nova>                     # dispara o Action de versão
-```
-
-A tag anotada guarda as notas: `git show v<nova>` diz o que entrou em cada versão. O Action recusa tag em commit que não está na `main`, por isso ela só sai depois do merge.
+Não crie a tag: o Action cria a `v<nova>` (anotada, com as notas: `git show v<nova>` diz o que entrou em cada versão) no commit mesclado, logo antes de publicar. Ela só aparece se os testes e os dois builds passarem.
 
 ## 8. Acompanhar o Action
 
 ```sh
-gh run list -R Brennon-Oliveira/fullpad --workflow versao.yml --limit 1
+gh run list -R Brennon-Oliveira/fullpad --workflow versao.yml --branch main --limit 1   # o run do merge
 gh run watch -R Brennon-Oliveira/fullpad <id> --exit-status
 ```
 
 Ele publica o instalador de Windows, o AppImage, o `.deb`, o `.rpm`, o pacote do Arch e o `latest.json` (com as chaves `windows-x86_64` e `linux-x86_64-appimage`/`-deb`/`-rpm`) como release `v<nova>`. Leva alguns minutos (dois builds completos).
 
-Falhou: leia o log (`gh run view <id> --log-failed`) e relate. Nada foi publicado se a falha veio antes do job "Publicar". Depois de corrigir, **não mova a tag**: se a correção mudou código, é outra versão (`--bug`); se foi só um secret ou uma falha passageira do runner, rode de novo os jobs que falharam (`gh run rerun <id> --failed`).
+Falhou: leia o log (`gh run view <id> --log-failed`) e relate. Nada foi publicado se a falha veio antes do job "Publicar". Se a correção mudou código, é outra versão (`--bug`, nova PR); se foi só um secret ou uma falha passageira do runner, rode de novo os jobs que falharam (`gh run rerun <id> --failed`) ou o workflow inteiro na `main` (`gh workflow run versao.yml -R Brennon-Oliveira/fullpad --ref main`): enquanto a versão não tem tag, ele publica. Se a tag já existe e o release não, apague a tag antes de rodar de novo.
 
 ## 9. Conferir
 

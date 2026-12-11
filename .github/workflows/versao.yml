@@ -1,6 +1,10 @@
 name: Versão
 
-# Gera e publica uma versão quando uma tag vX.Y.Z é enviada (git push origin vX.Y.Z).
+# Gera e publica uma versão quando a PR que sobe a `version` do crates/app/Cargo.toml é mesclada na main
+# (push na main que mexe no Cargo.toml). Se a versão do Cargo.toml já tem a tag vX.Y.Z, não há versão
+# nova e nada roda além da conferência. Também dá para disparar à mão (Actions > Versão > Run workflow,
+# ou `gh workflow run versao.yml --ref main`), por exemplo depois de corrigir um secret.
+# A tag vX.Y.Z é criada pelo próprio Action no commit publicado, logo antes de publicar.
 # Faz o mesmo que scripts/release.sh na máquina do mantenedor: confere, roda os testes (testes.yml),
 # compila o instalador de Windows e os pacotes de Linux (AppImage, deb, rpm e o do Arch), assina as
 # atualizações e publica o release em Brennon-Oliveira/fullpad-releases, com o latest.json.
@@ -13,13 +17,15 @@ name: Versão
 
 on:
   push:
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    branches: [main]
+    paths: [crates/app/Cargo.toml]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: versao-${{ github.ref }}
+  group: versao
   cancel-in-progress: false
 
 env:
@@ -27,15 +33,42 @@ env:
 
 jobs:
   conferir:
-    name: Conferir tag, versão e secrets
+    name: Conferir versão e secrets
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.versao.outputs.version }}
+      publicar: ${{ steps.versao.outputs.publicar }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Versão nova no Cargo.toml
+        id: versao
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::A versão só sai da main (este run é de $GITHUB_REF_NAME)."
+            exit 1
+          fi
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' crates/app/Cargo.toml | head -1)
+          tag="v$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "::notice::A $version já tem a tag $tag: não há versão nova para publicar."
+            echo "publicar=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! awk -v v="$version" '$1 == "##" && $2 == v { achou = 1 } END { exit !achou }' crates/app/CHANGELOG.md; then
+            echo "::error::O crates/app/CHANGELOG.md não tem a seção \"## $version\". Escreva as notas (release-notes.md e CHANGELOG.md) na PR da versão."
+            exit 1
+          fi
+          if [ -z "$(tr -d '[:space:]' < crates/app/release-notes.md)" ]; then
+            echo "::error::crates/app/release-notes.md está vazio."
+            exit 1
+          fi
+          echo "publicar=true" >> "$GITHUB_OUTPUT"
       - name: Secrets configurados
+        if: steps.versao.outputs.publicar == 'true'
         env:
           KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TOKEN: ${{ secrets.FULLPAD_RELEASES_TOKEN }}
@@ -47,52 +80,30 @@ jobs:
             echo "::error::Faltam os secrets:$falta (Settings > Secrets and variables > Actions)."
             exit 1
           fi
-      - name: Tag igual à versão do app
-        id: versao
-        run: |
-          tag="$GITHUB_REF_NAME"
-          version=$(sed -n 's/^version = "\(.*\)"/\1/p' crates/app/Cargo.toml | head -1)
-          if [ "v$version" != "$tag" ]; then
-            echo "::error::A tag $tag não bate com a versão do crates/app/Cargo.toml ($version). Suba a versão no Cargo.toml (com as notas), commite na main e crie a tag v<versão> nesse commit."
-            exit 1
-          fi
-          if ! awk -v v="$version" '$1 == "##" && $2 == v { achou = 1 } END { exit !achou }' crates/app/CHANGELOG.md; then
-            echo "::error::O crates/app/CHANGELOG.md não tem a seção \"## $version\". Escreva as notas (release-notes.md e CHANGELOG.md) antes da tag."
-            exit 1
-          fi
-          if [ -z "$(tr -d '[:space:]' < crates/app/release-notes.md)" ]; then
-            echo "::error::crates/app/release-notes.md está vazio."
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Tag num commit da main
-        run: |
-          git fetch --quiet origin main
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
-            echo "::error::A tag $GITHUB_REF_NAME aponta para um commit que não está na main. Só sai versão do que já foi mesclado."
-            exit 1
-          fi
       - name: Versão nova e ainda não publicada
+        if: steps.versao.outputs.publicar == 'true'
         env:
           GH_TOKEN: ${{ secrets.FULLPAD_RELEASES_TOKEN }}
+          TAG: ${{ steps.versao.outputs.tag }}
         run: |
           if ! gh release list -R "$RELEASES_REPO" --limit 1 >/dev/null; then
             echo "::error::O FULLPAD_RELEASES_TOKEN não consegue ler $RELEASES_REPO (expirado ou sem acesso ao repositório)."
             exit 1
           fi
-          if gh release view "$GITHUB_REF_NAME" -R "$RELEASES_REPO" >/dev/null 2>&1; then
-            echo "::error::$GITHUB_REF_NAME já foi publicada em $RELEASES_REPO."
+          if gh release view "$TAG" -R "$RELEASES_REPO" >/dev/null 2>&1; then
+            echo "::error::$TAG já foi publicada em $RELEASES_REPO."
             exit 1
           fi
           atual=$(gh release view -R "$RELEASES_REPO" --json tagName -q .tagName 2>/dev/null || true)
-          if [ -n "$atual" ] && [ "$(printf '%s\n%s\n' "${atual#v}" "${GITHUB_REF_NAME#v}" | sort -V | tail -1)" != "${GITHUB_REF_NAME#v}" ]; then
-            echo "::error::$GITHUB_REF_NAME não é maior que a versão publicada ($atual): o atualizador só oferece versão maior."
+          if [ -n "$atual" ] && [ "$(printf '%s\n%s\n' "${atual#v}" "${TAG#v}" | sort -V | tail -1)" != "${TAG#v}" ]; then
+            echo "::error::$TAG não é maior que a versão publicada ($atual): o atualizador só oferece versão maior."
             exit 1
           fi
-          echo "versão anterior: ${atual:-nenhuma}; nova: $GITHUB_REF_NAME"
+          echo "versão anterior: ${atual:-nenhuma}; nova: $TAG"
 
   testes:
     needs: conferir
+    if: needs.conferir.outputs.publicar == 'true'
     uses: ./.github/workflows/testes.yml
 
   windows:
@@ -203,6 +214,8 @@ jobs:
     name: Publicar no fullpad-releases
     needs: [conferir, windows, linux]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # só para criar a tag vX.Y.Z neste repositório
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -213,6 +226,21 @@ jobs:
         with:
           name: linux
           path: dist/linux
+      # a tag marca o commit publicado (as próximas notas contam a partir dela). Criada pelo
+      # GITHUB_TOKEN, não dispara outro workflow. Se já existe (re-run deste job), segue.
+      - name: Criar a tag
+        env:
+          VERSION: ${{ needs.conferir.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          if [ -n "$(git ls-remote --tags origin "refs/tags/$tag")" ]; then
+            echo "a tag $tag já existe"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" "$GITHUB_SHA" -m "Fullpad $VERSION" -m "$(cat crates/app/release-notes.md)"
+          git push origin "$tag"
       # o mesmo script da publicação local, sem compilar: monta o latest.json e cria o release
       - name: Publicar
         env:

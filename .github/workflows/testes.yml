@@ -1,7 +1,7 @@
 name: Testes
 
 # Roda em todo PR e em todo push na main: a mesclagem acontece com os testes, mas sem gerar versão.
-# A versão só sai por tag (versao.yml), que chama este mesmo arquivo antes de compilar.
+# A versão só sai no merge da PR que sobe a versão (versao.yml), que chama este mesmo arquivo antes de compilar.
 # Testes novos (inclusive os de integração) entram aqui, e passam a valer para os dois.
 #
 # pnpm 11: o pnpm-lock.yaml guarda o hash do patch do @dbml/parse no formato do pnpm 11+, e o
