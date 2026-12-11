@@ -141,7 +141,7 @@ Confira que a primeira linha `version` do `Cargo.toml` é a do `[package]`. Falh
 
 ## 7. PR da versão e merge
 
-A `main` não aceita push direto, então a versão entra por uma PR. **Mesclar essa PR publica a versão** (o `versao.yml` roda no push da `main` que mexe no `Cargo.toml`):
+A `main` não aceita push direto, então a versão entra por uma PR. **Mesclar essa PR publica a versão** (o `versao.yml` roda no push da `main` que mexe no `Cargo.toml`). Regras de quem mexe nesses arquivos e de como evitar conflito: [../../rules/versao.md](../../rules/versao.md). A branch sai da `main` atualizada (`git fetch origin` e `git switch -c versao/v<nova> origin/main`, ou a partir da `main` já sincronizada no passo 1):
 
 ```sh
 git switch -c versao/v<nova>        # se o --commit ainda não criou
@@ -155,6 +155,7 @@ gh pr merge <n> -R Brennon-Oliveira/fullpad --rebase --delete-branch
 
 - Merge com `--rebase` (não `--squash`): cada commit entra na `main` como está, então o `chore(versao)` e os commits do `--commit` continuam separados no histórico de onde saem as próximas notas.
 - Testes vermelhos na PR: pare e relate; não mescle.
+- Mescle assim que os testes passarem. Se a `main` andou enquanto a PR esperava, `git rebase origin/main`, confira de novo que a versão é a próxima (outra pode ter saído) e só então mescle.
 - Mescle junto só a versão: outra mudança no `Cargo.toml` mesclada depois, com a mesma versão, não publica de novo (a tag já existe).
 - Se o merge for recusado pela proteção da `main`, mostre o link da PR e peça ao usuário para mesclar; continue depois que ele disser que mesclou.
 

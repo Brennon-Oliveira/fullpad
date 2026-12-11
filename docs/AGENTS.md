@@ -116,6 +116,7 @@ Os testes rodam no GitHub Actions em todo PR e push na `main` (`.github/workflow
 - Commits: [rules/commits.md](rules/commits.md).
 - Persistência (`crates/core`): [rules/persistencia.md](rules/persistencia.md).
 - Arquivos de exemplo (`examples/`): [rules/exemplos.md](rules/exemplos.md).
+- Versão do app (`version` do `crates/app/Cargo.toml`, `release-notes.md`, `CHANGELOG.md`): só a `gerar-versao` mexe, sempre a partir da `main` atualizada, porque mesclar a versão publica: [rules/versao.md](rules/versao.md).
 - Licenças e dependências (nada de copyleft forte; `THIRD_PARTY_LICENSES.md` é gerado por `scripts/gerar-licencas.py`): [rules/licencas.md](rules/licencas.md).
 - Contribuições externas: [CONTRIBUTING.md](../CONTRIBUTING.md).
 - Publicar uma versão (notas, PR da versão, instalador, release): skill [gerar-versao](skills/gerar-versao/SKILL.md). Com `--readme` ela chama a [atualizar-readme](skills/atualizar-readme/SKILL.md), que atualiza **os dois READMEs** (o do código e o do `fullpad-releases`) (`--full` exige a frase "Autorizo regerar todo o README.md"; `--record` grava GIFs/prints com `scripts/gifs/`).
