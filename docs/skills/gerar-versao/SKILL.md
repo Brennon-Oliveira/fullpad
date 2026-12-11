@@ -1,6 +1,6 @@
 ---
 name: gerar-versao
-description: "Gera e publica uma versão do Fullpad: lê os commits desde a última tag, usa a versão pedida (argumento ou --bug/--minor/--major) ou pergunta qual, escreve as notas, sobe a versão, roda os testes, commita na main e cria a tag; a tag dispara o GitHub Action de versão (.github/workflows/versao.yml), que roda os testes, compila e assina o instalador de Windows e os pacotes de Linux (AppImage, deb, rpm e o pacote do Arch; a versão só sai se tudo passar) e publica o release no repositório público de releases (de onde a atualização automática baixa). Use quando pedirem para gerar, lançar ou publicar uma versão."
+description: "Gera e publica uma versão do Fullpad: lê os commits desde a última tag, usa a versão pedida (argumento ou --bug/--minor/--major) ou pergunta qual, escreve as notas, sobe a versão, roda os testes, abre uma PR com a versão, mescla e cria a tag; a tag dispara o GitHub Action de versão (.github/workflows/versao.yml), que roda os testes, compila e assina o instalador de Windows e os pacotes de Linux (AppImage, deb, rpm e o pacote do Arch; a versão só sai se tudo passar) e publica o release no repositório público de releases (de onde a atualização automática baixa). Use quando pedirem para gerar, lançar ou publicar uma versão."
 ---
 
 # Gerar versão
@@ -39,7 +39,7 @@ Secrets do repositório (Settings > Secrets and variables > Actions): `TAURI_SIG
 
 **O que pular das perguntas:**
 
-- `--commit`: se a árvore estiver suja, **não pergunta** (passo 1): commita o que houver (seguindo [../../rules/commits.md](../../rules/commits.md)), dá `git push origin main` e segue com a release. Sem a flag, pergunta. Com a árvore limpa a flag não muda nada.
+- `--commit`: se a árvore estiver suja, **não pergunta** (passo 1): commita o que houver (seguindo [../../rules/commits.md](../../rules/commits.md)) na branch da versão, que vai na mesma PR (passo 7), e segue com a release. Sem a flag, pergunta. Com a árvore limpa a flag não muda nada.
 - `--approve`: **não pede aprovação** das notas de versão (passo 5): mostra as notas no relatório e avança sozinho. Sem a flag, para, mostra como vão ficar e pede para aprovar ou rejeitar.
 
 - `--readme`: depois de publicar, chama a skill [atualizar-readme](../atualizar-readme/SKILL.md) para documentar o que saiu na versão (passo 11). Sem a flag, o README não é tocado.
@@ -58,7 +58,9 @@ gh auth status
 gh run list -R Brennon-Oliveira/fullpad --workflow testes.yml --branch main --limit 1   # os testes da main estão verdes?
 ```
 
-- Árvore suja: **não publique código que não está em commit**. Com `--commit`: commite o que houver (um commit por mudança lógica, [../../rules/commits.md](../../rules/commits.md)), dê `git push origin main` e siga. Sem a flag: mostre o que falta e pergunte se é para commitar antes (e dar push) ou parar.
+- Árvore suja: **não publique código que não está em commit**. Com `--commit`: crie já a branch da versão (`git switch -c versao/v<nova>`, passo 7), commite o que houver nela (um commit por mudança lógica, [../../rules/commits.md](../../rules/commits.md)) e siga. Sem a flag: mostre o que falta e pergunte se é para commitar antes ou parar.
+
+A `main` é protegida: só muda por PR (sem push direto). Por isso a versão sobe numa PR própria (passo 7) e a tag é criada no commit que a PR deixou na `main`.
 - Testes da `main` vermelhos no último run: mostre e pergunte antes de seguir (o Action vai falhar nos mesmos testes).
 - A chave e o token ficam nos secrets do repositório, não na máquina. Se o Action reclamar de secret faltando, diga ao usuário qual criar (lista acima); **nunca gere outra chave** sem ele saber que isso quebra a atualização de quem já instalou.
 
@@ -137,17 +139,35 @@ O build e a assinatura saem no Action (passo 8), não aqui. A versão é **de pr
 
 Confira que a primeira linha `version` do `Cargo.toml` é a do `[package]`. Falhou um teste: pare, desfaça a mudança de versão e as notas (`git checkout crates/app/Cargo.toml Cargo.lock crates/app/release-notes.md crates/app/CHANGELOG.md`) e relate a saída.
 
-## 7. Commit e tag
+## 7. PR da versão, merge e tag
+
+A `main` não aceita push direto, então a versão entra por uma PR, e a tag vai no commit que ela deixar na `main`:
 
 ```sh
+git switch -c versao/v<nova>        # se o --commit ainda não criou
 git add crates/app/Cargo.toml Cargo.lock crates/app/release-notes.md crates/app/CHANGELOG.md
 git commit -m "chore(versao): <nova>" -m "<notas>"   # com as linhas de atribuição da sessão
-git tag -a v<nova> -m "Fullpad <nova>" -m "$(cat crates/app/release-notes.md)"
-git push origin main
-git push origin v<nova>          # dispara o Action de versão
+git push -u origin versao/v<nova>
+gh pr create -R Brennon-Oliveira/fullpad --base main --title "chore(versao): <nova>" --body "$(cat crates/app/release-notes.md)"
+gh pr checks <n> -R Brennon-Oliveira/fullpad --watch --fail-fast   # os testes (testes.yml) precisam passar
+gh pr merge <n> -R Brennon-Oliveira/fullpad --rebase --delete-branch
 ```
 
-A tag anotada guarda as notas: `git show v<nova>` diz o que entrou em cada versão. Dê push da `main` **antes** da tag: o Action recusa tag em commit que não está na `main`.
+- Merge com `--rebase` (não `--squash`): cada commit entra na `main` como está, então o `chore(versao)` e os commits do `--commit` continuam separados no histórico de onde saem as próximas notas.
+- Testes vermelhos na PR: pare e relate; não mescle.
+- Se o merge for recusado pela proteção da `main`, mostre o link da PR e peça ao usuário para mesclar; continue depois que ele disser que mesclou.
+
+Depois do merge, a tag vai no último commit da PR já na `main`:
+
+```sh
+git switch main && git pull --ff-only origin main
+SHA=$(gh pr view <n> -R Brennon-Oliveira/fullpad --json mergeCommit -q .mergeCommit.oid)
+git show --stat "$SHA" | head -5            # tem de ser o chore(versao): <nova>
+git tag -a v<nova> "$SHA" -m "Fullpad <nova>" -m "$(cat crates/app/release-notes.md)"
+git push origin v<nova>                     # dispara o Action de versão
+```
+
+A tag anotada guarda as notas: `git show v<nova>` diz o que entrou em cada versão. O Action recusa tag em commit que não está na `main`, por isso ela só sai depois do merge.
 
 ## 8. Acompanhar o Action
 
@@ -188,6 +208,6 @@ Chame a skill `atualizar-readme` (nunca com `--full`) **já com o contexto** (el
 - **Com `--record`**: vale mostrar em movimento: **recurso novo de peso**, um fluxo ou visual novo ou bastante mudado, algo que um GIF existente já não representa mais.
 - **Na dúvida, pergunte** ao usuário (uma pergunta curta: "isso merece GIF?"), não decida sozinho.
 
-Com `--record`, as exigências da `atualizar-readme` valem (a pessoa dá foco ao app e não mexe no mouse; o app aberto precisa ser a versão nova, que a esta altura já está publicada e foi compilada neste fluxo). O commit do README vai **depois** da tag: ele não faz parte do que foi publicado e não muda a versão. Dê `git push origin main` só se `--commit` foi passado.
+Com `--record`, as exigências da `atualizar-readme` valem (a pessoa dá foco ao app e não mexe no mouse; o app aberto precisa ser a versão nova, que a esta altura já está publicada e foi compilada neste fluxo). O commit do README vai **depois** da tag: ele não faz parte do que foi publicado e não muda a versão. Ele vai numa PR própria (a `main` não aceita push direto), aberta só se `--commit` foi passado; sem a flag, deixe o commit numa branch e diga ao usuário.
 
 Relate ao usuário a versão, o link do release, a tag, as notas e as issues fechadas, e lembre que os apps instalados oferecem a atualização ao abrir (ou em Ajuda > "Verificar atualizações…"). Com `--readme`, diga o que foi documentado e se houve gravação.
