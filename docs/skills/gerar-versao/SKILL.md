@@ -1,11 +1,22 @@
 ---
 name: gerar-versao
-description: "Gera e publica uma versão do Fullpad: lê os commits desde a última tag, usa a versão pedida (argumento ou --bug/--minor/--major) ou pergunta qual, escreve as notas, sobe a versão, gera localmente, em paralelo, o instalador de Windows e os pacotes de Linux (AppImage, deb, rpm e o pacote do Arch; a versão só sai se os dois sistemas compilarem), cria a tag no git e publica o release no repositório público de releases (de onde a atualização automática baixa). Use quando pedirem para gerar, lançar ou publicar uma versão."
+description: "Gera e publica uma versão do Fullpad: lê os commits desde a última tag, usa a versão pedida (argumento ou --bug/--minor/--major) ou pergunta qual, escreve as notas, sobe a versão, roda os testes, commita na main e cria a tag; a tag dispara o GitHub Action de versão (.github/workflows/versao.yml), que roda os testes, compila e assina o instalador de Windows e os pacotes de Linux (AppImage, deb, rpm e o pacote do Arch; a versão só sai se tudo passar) e publica o release no repositório público de releases (de onde a atualização automática baixa). Use quando pedirem para gerar, lançar ou publicar uma versão."
 ---
 
 # Gerar versão
 
 Publica uma versão nova do Fullpad. Quem já tem o app instalado recebe a versão pela atualização automática (o app lê o `latest.json` do release mais recente). Cada versão leva **Windows e Linux**: o Linux compilar e empacotar é critério para publicar (falhou, nada é publicado). Detalhes do instalador, da chave e do `scripts/release.sh`: [../../rules/build-windows.md](../../rules/build-windows.md) e [../../rules/build-linux.md](../../rules/build-linux.md).
+
+**Quem compila e publica é o GitHub Action** [`.github/workflows/versao.yml`](../../../.github/workflows/versao.yml), disparado pelo push de uma tag `vX.Y.Z`. Esta skill prepara a versão (número, notas, testes locais, commit e tag) e acompanha o Action. Mesclar na `main` **não** gera versão: o [`testes.yml`](../../../.github/workflows/testes.yml) só roda os testes em cada PR e push na `main`. O Action:
+
+1. confere a tag (igual à `version` do `crates/app/Cargo.toml`, num commit da `main`, com a seção da versão no `CHANGELOG.md`), os secrets e que a versão é maior que a publicada e ainda não existe no `fullpad-releases`;
+2. roda os testes (o mesmo `testes.yml`: tsc, vitest, build da UI, `cargo test` do core e do app, licenças);
+3. compila e assina, em paralelo, o instalador de Windows (runner Windows) e o AppImage, o `.deb`, o `.rpm` e o pacote do Arch (runner Ubuntu 22.04);
+4. publica com o próprio `scripts/release.sh` (`BUILD=0`, lendo os arquivos dos runners): `latest.json` e release `v<versão>` no `fullpad-releases`, e confere o `latest.json` publicado.
+
+Secrets do repositório (Settings > Secrets and variables > Actions): `TAURI_SIGNING_PRIVATE_KEY` (conteúdo de `~/.tauri/fullpad.key`, a mesma chave de sempre), `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (a chave atual não tem senha, então pode ficar sem) e `FULLPAD_RELEASES_TOKEN` (token fine-grained só do `fullpad-releases`, permissão Contents: Read and write). Sem eles o Action para logo no começo, sem publicar nada.
+
+**Plano B, local**: se o Action não puder rodar, a versão sai como antes, pela máquina do mantenedor (`PUBLISH=0 scripts/release.sh` e `BUILD=0 scripts/release.sh`, com a chave em `~/.tauri/fullpad.key`, `cargo-xwin`, `makensis` e as libs do Linux). Nesse caso **não** dê push da tag antes de publicar, senão o Action também tenta (e falha por já existir o release, ou publica junto).
 
 - Código: este repositório (público, aberto a contribuições). Tag `v<versão>` no commit que gerou a versão.
 - Releases: `Brennon-Oliveira/fullpad-releases` (público para ler, mas só o mantenedor publica: instaladores e `latest.json`, sem código). É de lá que o app instalado se atualiza, então ninguém além do mantenedor deve ter permissão de escrita nele.
@@ -43,15 +54,13 @@ Rode na raiz do repositório:
 git status --porcelain            # precisa estar vazio
 git branch --show-current         # main
 git fetch origin && git status -sb   # sem divergir de origin/main
-ls ~/.tauri/fullpad.key           # chave privada das atualizações
-command -v gh cargo-tauri cargo-xwin makensis
-pkg-config --exists webkit2gtk-4.1 gtk+-3.0 && echo "libs do Linux ok"   # o build nativo de Linux precisa delas
 gh auth status
+gh run list -R Brennon-Oliveira/fullpad --workflow testes.yml --branch main --limit 1   # os testes da main estão verdes?
 ```
 
 - Árvore suja: **não publique código que não está em commit**. Com `--commit`: commite o que houver (um commit por mudança lógica, [../../rules/commits.md](../../rules/commits.md)), dê `git push origin main` e siga. Sem a flag: mostre o que falta e pergunte se é para commitar antes (e dar push) ou parar.
-- Faltando `cargo-xwin`/`makensis` (Windows) **ou** as libs do Linux (`libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, ver [../../rules/build-linux.md](../../rules/build-linux.md)): pare e diga o que instalar; não publique só uma das plataformas (nem use `LINUX=0`, a não ser que o usuário peça).
-- Sem a chave: pare. Sem ela, os apps instalados recusam a versão; não gere outra chave sem o usuário saber que isso quebra a atualização de quem já instalou.
+- Testes da `main` vermelhos no último run: mostre e pergunte antes de seguir (o Action vai falhar nos mesmos testes).
+- A chave e o token ficam nos secrets do repositório, não na máquina. Se o Action reclamar de secret faltando, diga ao usuário qual criar (lista acima); **nunca gere outra chave** sem ele saber que isso quebra a atualização de quem já instalou.
 
 ## 2. Última versão e commits desde ela
 
@@ -115,19 +124,18 @@ Publicar é visível para fora (o release é público e os apps instalados vão 
 - Sem `--approve`: **espere o ok** (aprovar ou rejeitar) antes de seguir. Rejeitou: ajuste as notas como pedirem e mostre de novo.
 - Com `--approve`: não pergunte; deixe as notas no relatório e avance.
 
-## 6. Subir a versão, testar e gerar
+## 6. Subir a versão e testar
 
 ```sh
 sed -i 's/^version = ".*"/version = "<nova>"/' crates/app/Cargo.toml   # só a primeira linha `version`, do [package]
 cargo check -p fullpad -q          # atualiza o Cargo.lock
 cargo test -p fullpad-core -p fullpad
 pnpm --dir ui exec vitest run
-PUBLISH=0 scripts/release.sh       # build local, Windows e Linux em paralelo: instalador + AppImage/deb/rpm assinados + pacote do Arch (`.pkg.tar.zst`, sem assinatura) + latest.json
 ```
 
-A versão é **de produção**, nunca a de desenvolvimento ([../../rules/build-dev.md](../../rules/build-dev.md)): o `release.sh` já faz `unset TAURI_CONFIG` e não liga a feature `dev-build`, e o `tauri.conf.json` traz o identificador `dev.brennon.fullpad`, o nome "Fullpad", os ícones azuis, a pasta de dados `fullpad`, o atalho global e a atualização. Antes de publicar, confira que o instalador não traz nada de `fullpad-dev`/`icons-dev` (ex.: `strings` no `.exe` ou o nome do instalador `Fullpad_<versão>_x64-setup.exe`) e que `git status` não tem `crates/app/tauri.conf.json` alterado. Não feche nem reabra o app aqui.
+O build e a assinatura saem no Action (passo 8), não aqui. A versão é **de produção**, nunca a de desenvolvimento ([../../rules/build-dev.md](../../rules/build-dev.md)): o Action não define `TAURI_CONFIG` nem liga a feature `dev-build`. Confira que `git status` não tem `crates/app/tauri.conf.json` alterado.
 
-Confira que a primeira linha `version` do `Cargo.toml` é a do `[package]`. Falhou um teste ou o build (de Windows **ou** de Linux): pare, desfaça a mudança de versão e as notas (`git checkout crates/app/Cargo.toml Cargo.lock crates/app/release-notes.md crates/app/CHANGELOG.md`) e relate a saída.
+Confira que a primeira linha `version` do `Cargo.toml` é a do `[package]`. Falhou um teste: pare, desfaça a mudança de versão e as notas (`git checkout crates/app/Cargo.toml Cargo.lock crates/app/release-notes.md crates/app/CHANGELOG.md`) e relate a saída.
 
 ## 7. Commit e tag
 
@@ -135,18 +143,22 @@ Confira que a primeira linha `version` do `Cargo.toml` é a do `[package]`. Falh
 git add crates/app/Cargo.toml Cargo.lock crates/app/release-notes.md crates/app/CHANGELOG.md
 git commit -m "chore(versao): <nova>" -m "<notas>"   # com as linhas de atribuição da sessão
 git tag -a v<nova> -m "Fullpad <nova>" -m "$(cat crates/app/release-notes.md)"
-git push origin main v<nova>
+git push origin main
+git push origin v<nova>          # dispara o Action de versão
 ```
 
-A tag anotada guarda as notas: `git show v<nova>` diz o que entrou em cada versão.
+A tag anotada guarda as notas: `git show v<nova>` diz o que entrou em cada versão. Dê push da `main` **antes** da tag: o Action recusa tag em commit que não está na `main`.
 
-## 8. Publicar
+## 8. Acompanhar o Action
 
 ```sh
-BUILD=0 scripts/release.sh
+gh run list -R Brennon-Oliveira/fullpad --workflow versao.yml --limit 1
+gh run watch -R Brennon-Oliveira/fullpad <id> --exit-status
 ```
 
-Publica o instalador de Windows, o AppImage, o `.deb`, o `.rpm`, o pacote do Arch já gerados e o `latest.json` (com as chaves `windows-x86_64` e `linux-x86_64-appimage`/`-deb`/`-rpm`) como release `v<nova>`.
+Ele publica o instalador de Windows, o AppImage, o `.deb`, o `.rpm`, o pacote do Arch e o `latest.json` (com as chaves `windows-x86_64` e `linux-x86_64-appimage`/`-deb`/`-rpm`) como release `v<nova>`. Leva alguns minutos (dois builds completos).
+
+Falhou: leia o log (`gh run view <id> --log-failed`) e relate. Nada foi publicado se a falha veio antes do job "Publicar". Depois de corrigir, **não mova a tag**: se a correção mudou código, é outra versão (`--bug`); se foi só um secret ou uma falha passageira do runner, rode de novo os jobs que falharam (`gh run rerun <id> --failed`).
 
 ## 9. Conferir
 
@@ -154,7 +166,7 @@ Publica o instalador de Windows, o AppImage, o `.deb`, o `.rpm`, o pacote do Arc
 curl -sL "https://github.com/Brennon-Oliveira/fullpad-releases/releases/latest/download/latest.json?n=$RANDOM" | grep -E '"version"|"(windows|linux)-x86_64'
 ```
 
-Precisa mostrar a versão nova (o GitHub pode levar alguns segundos). Se a publicação falhar depois da tag, não apague a tag: corrija e rode o passo 8 de novo.
+Precisa mostrar a versão nova (o Action já confere isso no fim; aqui é a confirmação para o relatório).
 
 ## 10. Fechar as issues entregues
 
