@@ -10,7 +10,8 @@ describe("painel de equações do .tex", () => {
     const host = document.createElement("div");
     const panel = createLatexPanel(host);
     panel.show(DOC, true, 1);
-    await flush();
+    // o KaTeX chega por import() e o primeiro teste do arquivo paga a carga; um atraso fixo falha em máquina lenta
+    await vi.waitFor(() => expect(host.querySelectorAll(".tex-eq .katex")).toHaveLength(2), { timeout: 5000 });
     const cards = host.querySelectorAll(".tex-eq");
     expect(host.classList.contains("on")).toBe(true);
     expect(cards).toHaveLength(2);
