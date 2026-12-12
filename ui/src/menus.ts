@@ -38,6 +38,8 @@ export interface MenuActions {
   exit(): void;
   undo(): void;
   redo(): void;
+  /** Editar > "Lembrar o desfazer ao fechar": liga ou desliga guardar o histórico do desfazer. */
+  togglePersistUndo(): void;
   selectAll(): void;
   find(): void;
   replace(): void;
@@ -107,6 +109,8 @@ export interface MenuActions {
     canReload: boolean;
     wrap: boolean;
     lineNumbers: boolean;
+    /** "Lembrar o desfazer ao fechar" está ligado. */
+    persistUndo: boolean;
     /** A janela está com "Manter no topo". */
     onTop: boolean;
     /** A aba atual pode virar nota adesiva (texto editável, fora de um post-it). */
@@ -470,6 +474,7 @@ export function topMenus(a: MenuActions): { label: () => string; items: () => Me
       items: () => [
         { label: "Desfazer", shortcut: "Ctrl+Z", action: a.undo },
         { label: "Refazer", shortcut: "Ctrl+Y", action: a.redo },
+        { label: "Lembrar o desfazer ao fechar", checked: a.current().persistUndo, action: a.togglePersistUndo },
         "sep",
         { label: "Selecionar tudo", shortcut: "Ctrl+A", action: a.selectAll },
         "sep",

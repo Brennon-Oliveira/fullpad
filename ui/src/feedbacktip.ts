@@ -4,11 +4,14 @@ const KEY = "fullpad.feedbackTip";
 /**
  * Escurece a janela em volta de `target` e explica para que ele serve. Conta como visto ao
  * aparecer; fecha com "Entendi", Esc ou um clique em qualquer lugar. Clicar no próprio botão
- * (a área destacada) fecha e chama o botão.
+ * (a área destacada) fecha e chama o botão. A promessa termina quando o destaque fecha (na hora, se já
+ * foi visto), para quem vem depois, como as novidades, esperar a vez.
  */
-export function showFeedbackTip(target: HTMLElement): void {
-  if (localStorage.getItem(KEY)) return;
+export function showFeedbackTip(target: HTMLElement): Promise<void> {
+  if (localStorage.getItem(KEY)) return Promise.resolve();
   localStorage.setItem(KEY, "1");
+  let finished!: () => void;
+  const closed = new Promise<void>((r) => (finished = r));
 
   const layer = document.createElement("div");
   layer.className = "tip-layer";
@@ -49,6 +52,7 @@ export function showFeedbackTip(target: HTMLElement): void {
     window.removeEventListener("resize", place);
     window.removeEventListener("keydown", onKey, true);
     if (back instanceof HTMLElement) back.focus();
+    finished();
   };
   const previous = document.activeElement;
   layer.addEventListener("mousedown", (e) => e.preventDefault()); // não rouba o foco do editor
@@ -61,4 +65,5 @@ export function showFeedbackTip(target: HTMLElement): void {
   window.addEventListener("keydown", onKey, true);
   place();
   ok.focus();
+  return closed;
 }

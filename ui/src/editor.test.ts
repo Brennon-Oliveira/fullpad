@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { createState, createView, tabEffects, type TabConfig } from "./editor";
+import { undo, undoDepth } from "@codemirror/commands";
+import { clearHistory, createState, createView, tabEffects, type TabConfig } from "./editor";
 import { runFormat } from "./mdtoolbar";
 
 // o jsdom não mede texto; sem isto a medição adiada do CodeMirror estoura depois do teste
@@ -73,6 +74,22 @@ describe("somente leitura (nota de versão)", () => {
     expect(view.state.doc.toString()).toBe("texto da nota");
     view.dispatch({ effects: tabEffects(cfg({ markdown: true, mdFormat: true })) });
     expect(view.state.readOnly).toBe(false);
+    view.destroy();
+  });
+});
+
+describe("desfazer de uma aba", () => {
+  it("limpar o histórico tira os passos e mantém o desfazer funcionando", () => {
+    const parent = document.createElement("div");
+    const view = createView(parent, createState("abc", 3, () => {}));
+    view.dispatch({ changes: { from: 3, insert: "d" }, userEvent: "input.type" });
+    expect(undoDepth(view.state)).toBe(1);
+    clearHistory(view);
+    expect(undoDepth(view.state)).toBe(0);
+    expect(view.state.doc.toString()).toBe("abcd");
+    view.dispatch({ changes: { from: 4, insert: "e" }, userEvent: "input.type" });
+    undo(view);
+    expect(view.state.doc.toString()).toBe("abcd");
     view.destroy();
   });
 });

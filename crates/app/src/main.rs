@@ -339,6 +339,28 @@ fn save_note(state: State<AppState>, id: String, text: String) -> Result<(), Str
     state.store.write_note(parse_id(&id)?, &text).map_err(err)
 }
 
+/// Histórico do desfazer gravado para a aba (`None`: não há). O texto é da UI, que o confere antes de usar.
+#[tauri::command]
+fn undo_load(state: State<AppState>, id: String) -> Result<Option<String>, String> {
+    Ok(state.store.read_undo(parse_id(&id)?))
+}
+
+#[tauri::command]
+fn undo_save(state: State<AppState>, id: String, json: String) -> Result<(), String> {
+    state.store.write_undo(parse_id(&id)?, &json).map_err(err)
+}
+
+#[tauri::command]
+fn undo_discard(state: State<AppState>, id: String) -> Result<(), String> {
+    state.store.discard_undo(parse_id(&id)?).map_err(err)
+}
+
+/// Opção "Lembrar o desfazer ao fechar" desligada: apaga todo histórico guardado.
+#[tauri::command]
+fn undo_clear(state: State<AppState>) -> Result<(), String> {
+    state.store.clear_all_undo().map_err(err)
+}
+
 /// A janela envia suas abas (na ordem dela) e a ativa. Só atualiza: fechar e mover aba são comandos próprios.
 #[tauri::command]
 fn save_window(
@@ -1892,6 +1914,10 @@ fn main() {
             load_startup,
             read_note,
             save_note,
+            undo_load,
+            undo_save,
+            undo_discard,
+            undo_clear,
             save_window,
             new_note,
             close_note,
