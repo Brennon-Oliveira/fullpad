@@ -75,26 +75,78 @@ button { font: inherit; color: inherit; }
   background: var(--accent); color: var(--on-accent); border: 0; border-radius: 4px;
 }
 
-/* assistente de novidade (`novidades.ts`): pergunta no meio da tela se a pessoa quer o recurso novo */
+/* assistente de novidade (`novidades.ts`): pergunta no meio da tela se a pessoa quer o recurso novo; várias
+   pendentes viram passos na mesma janela */
 .wiz-layer {
   position: fixed; inset: 0; z-index: 210; display: flex; align-items: center; justify-content: center;
-  background: rgba(0,0,0,.55);
+  background: rgba(0,0,0,.55); animation: wiz-fade .16s ease-out;
 }
 .wiz-card {
-  width: min(420px, calc(100vw - 32px)); padding: 18px 20px 16px; text-align: left;
+  width: min(420px, calc(100vw - 32px)); padding: 18px 20px 16px; text-align: left; overflow: hidden;
   background: var(--bg); border: 1px solid var(--accent); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  animation: wiz-pop .2s ease-out;
 }
+.wiz-card.wiz-many { width: min(460px, calc(100vw - 32px)); }
+.wiz-head { display: flex; align-items: center; gap: 10px; }
 .wiz-tag {
   display: inline-block; padding: 1px 8px; font-size: 11px; letter-spacing: .04em; text-transform: uppercase;
   background: var(--accent); color: var(--on-accent); border-radius: 10px;
 }
+.wiz-dots { display: flex; gap: 5px; margin-left: auto; }
+.wiz-dots span {
+  width: 6px; height: 6px; border-radius: 3px; background: var(--border); transition: width .2s ease, background .2s ease;
+}
+.wiz-dots span.done { background: var(--accent); opacity: .5; }
+.wiz-dots span.on { width: 18px; background: var(--accent); }
+.wiz-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .wiz-title { display: block; margin: 10px 0 4px; font-size: 15px; }
 .wiz-card p { margin: 8px 0; line-height: 1.45; color: var(--muted); }
-.wiz-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.wiz-body.wiz-in-next { animation: wiz-in-next .2s ease-out; }
+.wiz-body.wiz-in-back { animation: wiz-in-back .2s ease-out; }
+
+.wiz-opts { display: grid; gap: 6px; margin: 12px 0 4px; }
+.wiz-opt {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 8px 10px; text-align: left; cursor: pointer;
+  background: transparent; border: 1px solid var(--border); border-radius: 6px;
+  transition: border-color .12s ease, background .12s ease, transform .12s ease;
+}
+.wiz-opt:hover { background: var(--tab); }
+.wiz-opt:active { transform: scale(.99); }
+.wiz-opt[aria-checked="true"] { border-color: var(--accent); background: var(--tab); }
+.wiz-radio {
+  flex: none; width: 14px; height: 14px; margin-top: 2px; border-radius: 50%; border: 2px solid var(--border);
+  transition: border-color .12s ease, border-width .12s ease;
+}
+.wiz-opt[aria-checked="true"] .wiz-radio { border: 4px solid var(--accent); }
+.wiz-opt-text { display: flex; flex-direction: column; gap: 2px; }
+.wiz-opt-name { display: flex; align-items: center; gap: 6px; }
+.wiz-opt-detail { font-size: 12px; color: var(--muted); }
+.wiz-badge {
+  padding: 0 6px; font-size: 10px; letter-spacing: .03em; text-transform: uppercase; color: var(--muted);
+  border: 1px solid var(--border); border-radius: 8px;
+}
+.wiz-preview {
+  margin-top: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.5;
+  background: var(--code-bg); border-radius: 6px; min-height: 40px;
+}
+
+.wiz-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.wiz-left { display: flex; gap: 12px; margin-right: auto; }
 .wiz-actions button { padding: 5px 14px; cursor: pointer; border-radius: 4px; }
+.wiz-actions .wiz-link { padding: 5px 0; background: none; border: 0; color: var(--muted); }
+.wiz-actions .wiz-link:hover { color: var(--fg); text-decoration: underline; }
 .wiz-no { background: transparent; color: inherit; border: 1px solid var(--border); }
 .wiz-yes { background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); }
-.wiz-actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wiz-card button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@keyframes wiz-fade { from { opacity: 0; } }
+@keyframes wiz-pop { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+@keyframes wiz-in-next { from { opacity: 0; transform: translateX(16px); } }
+@keyframes wiz-in-back { from { opacity: 0; transform: translateX(-16px); } }
+@media (prefers-reduced-motion: reduce) {
+  .wiz-layer, .wiz-card, .wiz-body.wiz-in-next, .wiz-body.wiz-in-back { animation: none; }
+  .wiz-dots span, .wiz-opt, .wiz-radio { transition: none; }
+}
 
 .menu {
   position: fixed; z-index: 100; min-width: 220px; padding: 4px 0;
