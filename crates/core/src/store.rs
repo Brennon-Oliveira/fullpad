@@ -11,6 +11,17 @@ use uuid::Uuid;
 /// Quantas posições de leitura (uma por arquivo) o app lembra.
 const MAX_REMEMBERED: usize = 2000;
 
+/// Teto do histórico do desfazer gravado por aba. A UI corta os passos mais antigos para caber em 5 MB;
+/// este é só o limite do que o Rust aceita gravar ou devolver.
+pub const MAX_UNDO_BYTES: u64 = 8 * 1024 * 1024;
+
+fn remove_if_exists(path: &Path) -> Result<()> {
+    match std::fs::remove_file(path) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(Error::Io { path: path.to_path_buf(), source: e }),
+        _ => Ok(()),
+    }
+}
+
 #[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 struct Positions {
     #[serde(default)]
@@ -55,6 +66,7 @@ pub fn sibling_layout(file: &Path) -> Option<PathBuf> {
 /// <root>/trash/<id>.md     notas fechadas (recuperáveis)
 /// <root>/layouts/<id>.json layout do diagrama de uma nota avulsa em DBML (de arquivo `.dbmlx`, fica ao lado dele)
 /// <root>/reader-positions.json   última posição de leitura por arquivo PDF/EPUB
+/// <root>/undo/<id>.json    histórico do desfazer da aba (opaco: JSON do CodeMirror; só com a opção ligada)
 /// ```
 #[derive(Debug, Clone)]
 pub struct Store {
@@ -134,6 +146,64 @@ impl Store {
 
     fn trash_meta_path(&self, id: Uuid) -> PathBuf {
         self.root.join("trash").join(format!("{id}.json"))
+    }
+
+    fn undo_path(&self, id: Uuid) -> PathBuf {
+        self.root.join("undo").join(format!("{id}.json"))
+    }
+
+    /// Na lixeira, o histórico do desfazer **não** termina em `.json`: `list_closed` lê todo `.json` de lá como aba fechada.
+    fn trash_undo_path(&self, id: Uuid) -> PathBuf {
+        self.root.join("trash").join(format!("{id}.undo"))
+    }
+
+    // ---- histórico do desfazer ----------------------------------------------
+
+    /// O histórico do desfazer gravado para a aba `id`, se há. O conteúdo é da UI (JSON do CodeMirror com
+    /// o tamanho e o hash do texto a que pertence); quem lê o confere antes de usar.
+    pub fn read_undo(&self, id: Uuid) -> Option<String> {
+        let bytes = std::fs::read(self.undo_path(id)).ok()?;
+        if bytes.len() as u64 > MAX_UNDO_BYTES {
+            return None;
+        }
+        String::from_utf8(bytes).ok()
+    }
+
+    /// Grava o histórico do desfazer da aba `id` (escrita atômica). Recusa acima de `MAX_UNDO_BYTES`, o que
+    /// não é um objeto JSON e aba sem nota em `notes/` (não deixa histórico órfão).
+    pub fn write_undo(&self, id: Uuid, json: &str) -> Result<()> {
+        if json.len() as u64 > MAX_UNDO_BYTES {
+            return Err(Error::Invalid("histórico do desfazer grande demais".into()));
+        }
+        if !matches!(serde_json::from_str::<serde_json::Value>(json), Ok(serde_json::Value::Object(_))) {
+            return Err(Error::Invalid("histórico do desfazer inválido".into()));
+        }
+        if !self.note_path(id).exists() {
+            return Err(Error::Invalid("aba não encontrada".into()));
+        }
+        write_atomic(&self.undo_path(id), json.as_bytes())
+    }
+
+    /// Apaga o histórico do desfazer da aba `id` (não havia: tudo bem).
+    pub fn discard_undo(&self, id: Uuid) -> Result<()> {
+        remove_if_exists(&self.undo_path(id))
+    }
+
+    /// Opção desligada: apaga todo histórico do desfazer guardado, das abas abertas e das fechadas.
+    pub fn clear_all_undo(&self) -> Result<()> {
+        let dir = self.root.join("undo");
+        match std::fs::remove_dir_all(&dir) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(Error::Io { path: dir, source: e }),
+            _ => {}
+        }
+        if let Ok(rd) = std::fs::read_dir(self.root.join("trash")) {
+            for e in rd.flatten() {
+                if e.path().extension().is_some_and(|x| x == "undo") {
+                    remove_if_exists(&e.path())?;
+                }
+            }
+        }
+        Ok(())
     }
 
     // ---- sessão -----------------------------------------------------------
@@ -498,6 +568,7 @@ impl Store {
             std::fs::create_dir_all(dir).at(dir)?;
         }
         let _ = std::fs::rename(self.layout_internal_path(id), self.trash_layout_path(id));
+        let _ = std::fs::rename(self.undo_path(id), self.trash_undo_path(id)); // o desfazer volta junto ao reabrir
         // alterações pendentes de um arquivo grande vão junto (nada se perde ao fechar)
         let large = self.large_dir(id);
         if large.is_dir() {
@@ -516,6 +587,7 @@ impl Store {
     pub fn close_tab(&self, tab: &TabState) -> Result<()> {
         if tab.release_notes {
             // texto embutido no app (refeito em "Ver nota de versão"): não vai para o histórico
+            let _ = remove_if_exists(&self.undo_path(tab.id));
             let path = self.note_path(tab.id);
             return match std::fs::remove_file(&path) {
                 Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(Error::Io { path, source: e }),
@@ -563,6 +635,13 @@ impl Store {
             let _ = std::fs::create_dir_all(dir);
         }
         let _ = std::fs::rename(self.trash_layout_path(id), layout);
+        if self.trash_undo_path(id).exists() {
+            let undo = self.undo_path(id);
+            if let Some(dir) = undo.parent() {
+                let _ = std::fs::create_dir_all(dir);
+            }
+            let _ = std::fs::rename(self.trash_undo_path(id), undo);
+        }
         if self.trash_large_dir(id).is_dir() {
             let dir = self.large_dir(id);
             if let Some(parent) = dir.parent() {
@@ -584,6 +663,61 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let s = Store::new(dir.path());
         (dir, s)
+    }
+
+    #[test]
+    fn undo_roundtrip_follows_the_note_to_trash_and_back() {
+        let (_d, s) = store();
+        let tab = s.create_note().unwrap();
+        assert_eq!(s.read_undo(tab.id), None);
+        s.write_undo(tab.id, r#"{"v":1,"h":{}}"#).unwrap();
+        assert_eq!(s.read_undo(tab.id).as_deref(), Some(r#"{"v":1,"h":{}}"#));
+
+        s.close_tab(&tab).unwrap();
+        assert_eq!(s.read_undo(tab.id), None);
+        assert_eq!(s.list_closed(10).len(), 1, "o desfazer na lixeira não conta como aba fechada");
+        s.restore_note(tab.id).unwrap();
+        assert_eq!(s.read_undo(tab.id).as_deref(), Some(r#"{"v":1,"h":{}}"#));
+
+        s.discard_undo(tab.id).unwrap();
+        assert_eq!(s.read_undo(tab.id), None);
+        s.discard_undo(tab.id).unwrap(); // já não havia
+    }
+
+    #[test]
+    fn undo_refuses_bad_input_and_orphans() {
+        let (_d, s) = store();
+        let tab = s.create_note().unwrap();
+        assert!(s.write_undo(tab.id, "não é json").is_err());
+        assert!(s.write_undo(tab.id, "[1,2]").is_err());
+        let big = format!(r#"{{"x":"{}"}}"#, "a".repeat(MAX_UNDO_BYTES as usize));
+        assert!(s.write_undo(tab.id, &big).is_err());
+        assert!(s.write_undo(Uuid::new_v4(), "{}").is_err(), "sem nota, sem histórico");
+    }
+
+    #[test]
+    fn clear_all_undo_removes_open_and_closed() {
+        let (_d, s) = store();
+        let a = s.create_note().unwrap();
+        let b = s.create_note().unwrap();
+        s.write_undo(a.id, "{}").unwrap();
+        s.write_undo(b.id, "{}").unwrap();
+        s.close_tab(&b).unwrap();
+        s.clear_all_undo().unwrap();
+        assert_eq!(s.read_undo(a.id), None);
+        s.restore_note(b.id).unwrap();
+        assert_eq!(s.read_undo(b.id), None);
+        s.clear_all_undo().unwrap(); // nada para apagar
+    }
+
+    #[test]
+    fn release_notes_drop_their_undo() {
+        let (_d, s) = store();
+        let (tab, _) = s.create_release_notes("1.0.0", "x").unwrap();
+        s.write_undo(tab.id, "{}").unwrap();
+        s.close_tab(&tab).unwrap();
+        assert_eq!(s.read_undo(tab.id), None);
+        assert!(!s.trash_undo_path(tab.id).exists());
     }
 
     #[test]
