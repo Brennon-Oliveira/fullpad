@@ -11,10 +11,12 @@ import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { type ImagePlan, allImages, createFileDrop, imageDropText } from "./filedrop";
 import { type FeedbackType, feedbackUrl } from "./feedback";
 import { showFeedbackTip } from "./feedbacktip";
+import { type Novidade, showNovidades } from "./novidades";
+import { restoreUndo, serializeUndo, setUndoPref, undoPref } from "./undopersist";
 import { getVersion } from "@tauri-apps/api/app";
 import { api, type ClosedTab, type Encoding, type Eol, type Language, type LargeHit, type LayoutEdit, type LayoutState, type SaveMode, type Session, type TabState, type ViewMode } from "./api";
 import { acceptsImages, insertImage, registerImageHost, startPending } from "./mdimage";
-import { createState, createView, csvHoverMarks, csvSelectionMarks, hintLines, isDark, tabEffects } from "./editor";
+import { clearHistory, createState, createView, csvHoverMarks, csvSelectionMarks, hintLines, isDark, tabEffects } from "./editor";
 import { mermaidLanguage } from "./mermaidlang";
 
 /** O que o painel da visão ao lado do código (diagrama DBML ou Mermaid, equações do .tex) oferece. */
@@ -105,6 +107,10 @@ const lockSync = () => void (syncLock = performance.now() + 300);
 let largeWrap = false; // quebra de linha das abas grandes (desligada: um segmento chega a 1 MB)
 const detected = new Map<string, Lang>(); // linguagem detectada no modo automático
 const dirtyNotes = new Set<string>();
+// "Lembrar o desfazer ao fechar" (`undopersist.ts`): abas cujo histórico mudou desde a última gravação, e as que
+// abriram com o histórico guardado e ainda não passaram pela primeira conferência do disco
+const dirtyUndo = new Set<string>();
+const restoredUndo = new Set<string>();
 let sessionDirty = false;
 let timer: number | undefined;
 let detectTimer: number | undefined;
@@ -1739,6 +1745,7 @@ function markModified(tab: TabState) {
     renderTabs();
   }
   dirtyNotes.add(tab.id);
+  dirtyUndo.add(tab.id);
   sessionDirty = true;
   scheduleSave();
 }
@@ -1840,11 +1847,70 @@ async function flush() {
     return enqueue(() => api.saveNote(id, text));
   });
   await Promise.all(writes);
+  await saveUndo();
   if (sessionDirty || ids.length) {
     sessionDirty = false;
     await enqueue(() => api.saveWindow(structuredClone(session.tabs), session.active, layoutPayload()));
   }
 }
+
+/** Aba de texto cujo desfazer pode ser guardado: nem arquivo grande, nem leitura, nem texto do app. */
+const undoable = (tab: TabState | undefined): tab is TabState => !!tab && !tab.large && !isReader(tab) && !tab.release_notes;
+
+/** Grava (depois do texto, para o hash bater com `notes/`) o histórico das abas que mudaram. */
+async function saveUndo(ids: Iterable<string> = [...dirtyUndo]) {
+  const list = [...ids];
+  for (const id of list) dirtyUndo.delete(id);
+  if (undoPref() !== true) return;
+  await Promise.all(
+    list.map((id) => {
+      const tab = session.tabs.find((t) => t.id === id);
+      const st = groupShowing(id)?.view.state ?? states.get(id);
+      if (!undoable(tab) || !st) return;
+      const json = serializeUndo(st);
+      return enqueue(() => (json ? api.undoSave(id, json) : api.undoDiscard(id))).catch(() => {});
+    }),
+  );
+}
+
+/** O histórico guardado da aba, se ele é deste texto (e a opção está ligada). */
+async function loadUndo(tab: TabState, doc: string): Promise<unknown> {
+  if (undoPref() !== true || !undoable(tab)) return undefined;
+  const h = restoreUndo(await api.undoLoad(tab.id).catch(() => null), doc);
+  if (!h) return undefined;
+  restoredUndo.add(tab.id);
+  return h;
+}
+
+/** Liga ou desliga "Lembrar o desfazer ao fechar". Desligar apaga o que estava guardado. */
+async function setPersistUndo(on: boolean) {
+  setUndoPref(on);
+  if (on) {
+    for (const g of groups.values()) snapshotGroup(g);
+    await saveUndo(session.tabs.map((t) => t.id));
+  } else {
+    dirtyUndo.clear();
+    restoredUndo.clear();
+    await enqueue(() => api.undoClear()).catch((e) => console.error("falha ao apagar o histórico do desfazer", e));
+  }
+}
+
+/** Assistentes de novidade da janela principal (`novidades.ts`), na ordem em que aparecem. */
+const novidades: Novidade[] = [
+  {
+    id: "desfazer-persistente",
+    title: "O Ctrl+Z continua depois de fechar o Fullpad",
+    text: [
+      "O Fullpad pode guardar o histórico do desfazer de cada aba. Ao abrir o app de novo, o Ctrl+Z e o Ctrl+Y continuam de onde você parou (até 100 passos por aba).",
+      "O texto que você apagou fica guardado na pasta de dados do Fullpad enquanto estiver no histórico. Dá para mudar quando quiser em Editar > Lembrar o desfazer ao fechar.",
+      "Quer usar?",
+    ],
+    yes: "Quero usar",
+    no: "Agora não",
+    padrao: false,
+    onChoice: (yes) => setPersistUndo(yes),
+  },
+];
 
 /** A grade como vai para o disco: árvore de painéis, painel com foco e a aba aberta em cada um. */
 const layoutPayload = (): unknown => ({
@@ -2285,7 +2351,7 @@ async function loadState(tab: TabState, text?: string): Promise<EditorState> {
   if (cached) return cached;
   if (tab.large) return loadLargeState(tab);
   const doc = text ?? (await api.readNote(tab.id));
-  const st = createState(doc, tab.cursor, onEditorUpdate);
+  const st = createState(doc, tab.cursor, onEditorUpdate, [], await loadUndo(tab, doc));
   states.set(tab.id, st);
   return st;
 }
@@ -2560,6 +2626,7 @@ async function closeTab(id: string, ask = true) {
     dirtyNotes.delete(id);
     await enqueue(() => api.saveNote(id, states.get(id)!.doc.toString()));
   }
+  if (dirtyUndo.has(id)) await saveUndo([id]); // vai para a lixeira junto e volta ao reabrir a aba
   closePreviewWindow(id);
   layouts.delete(id);
   layoutOpen.delete(id);
@@ -3165,6 +3232,7 @@ async function prepareToLeave(id: string): Promise<TabState | null> {
     const text = states.get(id)!.doc.toString();
     await enqueue(() => api.saveNote(id, text));
   }
+  if (dirtyUndo.has(id)) await saveUndo([id]); // a outra janela abre a aba com o mesmo Ctrl+Z
   if (tab.detached) {
     tab.detached = false; // a janela de preview pertence a esta janela; volta ao lado do código no destino
     closePreviewWindow(id);
@@ -3992,6 +4060,7 @@ async function checkDisk(tab: TabState) {
     console.error("falha ao conferir o arquivo", e);
   } finally {
     diskChecking.delete(tab.id);
+    restoredUndo.delete(tab.id); // só a primeira conferência depois de abrir julga o histórico guardado
   }
 }
 
@@ -4024,12 +4093,15 @@ async function reloadFromDisk(tab: TabState, automatic = false): Promise<boolean
   tab.encoding = r.encoding;
   tab.eol = r.eol;
   tab.disk = r.stamp;
+  // o arquivo mudou enquanto o app estava fechado: o desfazer guardado é de um texto que não existe mais
+  const dropUndo = automatic && restoredUndo.has(tab.id);
   withGroup(g, () => {
     const len = g.view.state.doc.length;
     g.view.dispatch({
       changes: { from: 0, to: len, insert: r.text },
       selection: { anchor: Math.min(g.view.state.selection.main.head, r.text.length) },
     });
+    if (dropUndo) clearHistory(g.view);
   });
   dirtyNotes.delete(tab.id); // o buffer em notas/ já é o do arquivo (o Rust o trocou)
   if (layouts.get(tab.id)?.draft) {
@@ -4047,7 +4119,7 @@ async function reloadFromDisk(tab: TabState, automatic = false): Promise<boolean
   refreshStatus(false);
   sessionDirty = true;
   scheduleSave();
-  flashDiskInfo(tab, automatic ? `"${tab.title}" foi atualizado: o arquivo mudou no disco. Ctrl+Z volta ao texto de antes.` : `"${tab.title}" recarregado do disco. Ctrl+Z volta ao texto de antes.`);
+  flashDiskInfo(tab, dropUndo ? `"${tab.title}" foi atualizado: o arquivo mudou no disco enquanto o Fullpad estava fechado.` : automatic ? `"${tab.title}" foi atualizado: o arquivo mudou no disco. Ctrl+Z volta ao texto de antes.` : `"${tab.title}" recarregado do disco. Ctrl+Z volta ao texto de antes.`);
   return true;
 }
 
@@ -4322,6 +4394,7 @@ const menuActions = {
   toggleLayoutView,
   toggleWrap,
   toggleLineNumbers,
+  togglePersistUndo: () => void setPersistUndo(undoPref() !== true),
   toggleOnTop,
   toggleOutline,
   toggleOutlinePinned,
@@ -4359,6 +4432,7 @@ const menuActions = {
       canReload: hasDiskFile(tab),
       wrap: tab.large ? largeWrap : wrap,
       lineNumbers,
+      persistUndo: undoPref() === true,
       onTop,
       canPostit: canPostit(tab),
       outline: { on: outlineOn, pinned: outlinePinned, side: outlineSide },
@@ -4661,7 +4735,7 @@ async function boot() {
       st = await loadLargeState(tab); // o arquivo grande não passa por `notes/`
     } else {
       const text = tab.id === startTab?.id ? startup.active_text : await api.readNote(tab.id);
-      st = createState(text, tab.cursor, onEditorUpdate);
+      st = createState(text, tab.cursor, onEditorUpdate, [], await loadUndo(tab, text));
       states.set(tab.id, st);
     }
     g.view.setState(st);
@@ -4732,7 +4806,8 @@ async function boot() {
     if (isMain) {
       await win.show(); // janela nasce escondida: sem flash branco
       // só depois do primeiro quadro: antes disso o editor ainda toma o foco
-      requestAnimationFrame(() => showFeedbackTip(menubarEl.querySelector<HTMLElement>(".feedbackbtn")!));
+      // e as novidades ainda não respondidas, depois do destaque do botão de feedback (se ele aparecer)
+      requestAnimationFrame(() => void showFeedbackTip(menubarEl.querySelector<HTMLElement>(".feedbackbtn")!).then(() => showNovidades(novidades)));
       // com a janela já na tela, prepara a reserva para tirar abas sem demora
       window.setTimeout(() => void api.prewarm().catch(() => {}), 1500);
     } else {

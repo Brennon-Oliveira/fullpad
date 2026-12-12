@@ -1,6 +1,6 @@
 import { isDark } from "./theme";
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
-import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
+import { defaultKeymap, history, historyField, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { searchKeymap } from "@codemirror/search";
@@ -14,6 +14,7 @@ import { dbmlLanguage } from "./dbmllang";
 import { linkExtension } from "./links";
 import { livePreview } from "./livepreview";
 
+const historyC = new Compartment(); // o desfazer: `clearHistory` o recria vazio
 const langC = new Compartment();
 const previewC = new Compartment();
 const themeC = new Compartment(); // claro/escuro: o CodeMirror ajusta o próprio tema padrão por isso
@@ -237,37 +238,51 @@ export function createState(
   onUpdate: (u: ViewUpdate) => void,
   /** Extensões só desta aba (o modo de arquivo grande acrescenta a janela de lotes). */
   extra: Extension = [],
+  /** Histórico do desfazer gravado (`undopersist.ts`, já conferido contra `doc`); inválido, a aba abre sem ele. */
+  undo?: unknown,
 ): EditorState {
-  return EditorState.create({
-    doc,
-    selection: { anchor: Math.min(cursor, doc.length) },
-    extensions: [
-      history(),
-      drawSelection(),
-      phrases,
-      langC.of([]),
-      previewC.of([]),
-      supportC.of([]),
-      bracketsC.of([]),
-      themeC.of(EditorView.darkTheme.of(isDark())),
-      wrapC.of(EditorView.lineWrapping),
-      overwriteC.of([]),
-      gutterC.of([]),
-      mdFormatC.of([]),
-      readOnlyC.of(EditorState.readOnly.of(false)),
-      hintField,
-      jsonErrorField,
-      cellSelField,
-      cellHoverField,
-      linkExtension,
-      syntaxHighlighting(highlight),
-      syntaxHighlighting(markdownSource),
-      fullpadSearch,
-      keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...searchKeymap, indentWithTab]),
-      EditorView.updateListener.of(onUpdate),
-      extra,
-    ],
-  });
+  const anchor = Math.min(cursor, doc.length);
+  const extensions: Extension = [
+    historyC.of(history()),
+    drawSelection(),
+    phrases,
+    langC.of([]),
+    previewC.of([]),
+    supportC.of([]),
+    bracketsC.of([]),
+    themeC.of(EditorView.darkTheme.of(isDark())),
+    wrapC.of(EditorView.lineWrapping),
+    overwriteC.of([]),
+    gutterC.of([]),
+    mdFormatC.of([]),
+    readOnlyC.of(EditorState.readOnly.of(false)),
+    hintField,
+    jsonErrorField,
+    cellSelField,
+    cellHoverField,
+    linkExtension,
+    syntaxHighlighting(highlight),
+    syntaxHighlighting(markdownSource),
+    fullpadSearch,
+    keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...searchKeymap, indentWithTab]),
+    EditorView.updateListener.of(onUpdate),
+    extra,
+  ];
+  if (undo) {
+    try {
+      return EditorState.fromJSON({ doc, selection: { ranges: [{ anchor, head: anchor }], main: 0 }, history: undo }, { extensions }, { history: historyField });
+    } catch {
+      // histórico de outra versão ou estragado: segue sem ele
+    }
+  }
+  return EditorState.create({ doc, selection: { anchor }, extensions });
+}
+
+/** Esvazia o desfazer e o refazer da aba (o arquivo mudou enquanto o app estava fechado: o histórico guardado
+ * é de um texto que não existe mais). Tirar o campo e pô-lo de volta o recria vazio. */
+export function clearHistory(view: EditorView): void {
+  view.dispatch({ effects: historyC.reconfigure([]) });
+  view.dispatch({ effects: historyC.reconfigure(history()) });
 }
 
 export function createView(parent: HTMLElement, state: EditorState): EditorView {

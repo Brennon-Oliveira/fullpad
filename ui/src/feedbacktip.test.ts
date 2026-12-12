@@ -46,3 +46,22 @@ describe("destaque do botão de feedback", () => {
     expect(clicks).toBe(1);
   });
 });
+
+describe("destaque do botão de feedback, ordem com outros avisos", () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => document.body.replaceChildren());
+
+  it("só termina quando o destaque fecha, e na hora se já foi visto", async () => {
+    const target = document.createElement("button");
+    document.body.append(target);
+    let closed = false;
+    const p = showFeedbackTip(target).then(() => (closed = true));
+    await Promise.resolve();
+    expect(closed).toBe(false);
+    document.querySelector<HTMLElement>(".tip-ok")!.click();
+    await p;
+    expect(closed).toBe(true);
+    await showFeedbackTip(target); // já visto: resolve sem mostrar nada
+    expect(document.querySelector(".tip-layer")).toBeNull();
+  });
+});

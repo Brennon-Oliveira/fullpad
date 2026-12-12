@@ -339,6 +339,12 @@ export const api = {
   loadStartup: () => invoke<Startup>("load_startup"),
   readNote: (id: string) => invoke<string>("read_note", { id }),
   saveNote: (id: string, text: string) => invoke<void>("save_note", { id, text }),
+  /** Histórico do desfazer gravado para a aba (`null`: não há); conferido por `undopersist.ts` antes de usar. */
+  undoLoad: (id: string) => invoke<string | null>("undo_load", { id }),
+  undoSave: (id: string, json: string) => invoke<void>("undo_save", { id, json }),
+  undoDiscard: (id: string) => invoke<void>("undo_discard", { id }),
+  /** Apaga todo histórico do desfazer guardado (opção desligada). */
+  undoClear: () => invoke<void>("undo_clear"),
   /** Envia as abas desta janela (na ordem dela) e a ativa. */
   saveWindow: (tabs: TabState[], active: string | null, layout: unknown) => invoke<void>("save_window", { tabs, active, layout }),
   listWindows: () => invoke<WindowInfo[]>("list_windows"),
