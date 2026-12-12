@@ -1907,6 +1907,7 @@ const novidades: Novidade[] = [
     ],
     yes: "Quero usar",
     no: "Agora não",
+    padrao: false,
     onChoice: (yes) => setPersistUndo(yes),
   },
 ];

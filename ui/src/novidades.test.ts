@@ -1,14 +1,34 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { answered, type Novidade, showNovidades } from "./novidades";
+import { answered, type Escolha, type Novidade, type Pergunta, showNovidades } from "./novidades";
 
 const card = () => document.querySelector(".wiz-card");
 const key = (k: string) => window.dispatchEvent(new KeyboardEvent("keydown", { key: k, cancelable: true }));
-const tick = () => new Promise((r) => setTimeout(r, 0));
 
-function novidade(id: string, out: boolean[]): Novidade {
-  return { id, title: `T ${id}`, text: ["a", "b"], yes: "Quero", no: "Não", onChoice: (v) => void out.push(v) };
+function novidade(id: string, out: boolean[]): Pergunta {
+  return { id, title: `T ${id}`, text: ["a", "b"], yes: "Quero", no: "Não", padrao: false, onChoice: (v) => void out.push(v) };
 }
+
+function escolha(id: string, out: string[]): Escolha {
+  return {
+    id,
+    title: `E ${id}`,
+    text: ["c"],
+    opcoes: [
+      { valor: "um", rotulo: "Um" },
+      { valor: "dois", rotulo: "Dois", detalhe: "o padrão" },
+      { valor: "tres", rotulo: "Três" },
+    ],
+    padrao: "dois",
+    preview: (v) => document.createTextNode(`prévia ${v}`),
+    onChoice: (v) => void out.push(v),
+  };
+}
+
+const click = (sel: string) => document.querySelector<HTMLElement>(sel)!.click();
+const title = () => card()?.querySelector(".wiz-title")?.textContent;
+const checked = () => document.querySelector<HTMLElement>('.wiz-opt[aria-checked="true"]')?.dataset.valor;
+const preview = () => document.querySelector(".wiz-preview")?.textContent;
 
 describe("aviso de novidade", () => {
   beforeEach(() => localStorage.clear());
@@ -55,18 +75,100 @@ describe("aviso de novidade", () => {
     expect(typed).toBe(0);
   });
 
-  it("várias pendentes aparecem uma depois da outra", async () => {
+  it("várias pendentes ficam empilhadas na mesma janela, com o passo atual", async () => {
     const out: boolean[] = [];
     localStorage.setItem("fullpad.novidade.b", "sim");
     const run = showNovidades([novidade("a", out), novidade("b", out), novidade("c", out)]);
     expect(document.querySelectorAll(".wiz-card")).toHaveLength(1);
-    expect(card()?.querySelector(".wiz-title")?.textContent).toBe("T a");
-    document.querySelector<HTMLElement>(".wiz-yes")!.click();
-    await tick();
-    expect(card()?.querySelector(".wiz-title")?.textContent).toBe("T c");
-    document.querySelector<HTMLElement>(".wiz-no")!.click();
+    expect(card()?.classList.contains("wiz-many")).toBe(true);
+    expect(card()?.querySelector(".wiz-count")?.textContent).toBe("1 de 2");
+    expect(card()?.querySelectorAll(".wiz-dots span")).toHaveLength(2);
+    expect(document.querySelector(".wiz-back")).toBeNull();
+    expect(title()).toBe("T a");
+    click(".wiz-yes");
+    expect(document.querySelectorAll(".wiz-card")).toHaveLength(1);
+    expect(title()).toBe("T c");
+    expect(card()?.querySelector(".wiz-count")?.textContent).toBe("2 de 2");
+    expect(card()?.querySelector(".wiz-dots .done")).not.toBeNull();
+    expect(document.querySelector(".wiz-skipall")).toBeNull(); // no último não há o que pular
+    expect(out).toEqual([]); // as escolhas valem só no fim
+    click(".wiz-no");
     await run;
     expect(out).toEqual([true, false]);
+    expect(answered("a") && answered("c")).toBe(true);
+  });
+
+  it("Voltar mostra a anterior com a resposta dada e deixa mudar", async () => {
+    const out: boolean[] = [];
+    const run = showNovidades([novidade("a", out), novidade("b", out)]);
+    click(".wiz-no");
+    click(".wiz-back");
+    expect(title()).toBe("T a");
+    expect(document.activeElement?.className).toBe("wiz-no");
+    click(".wiz-yes");
+    click(".wiz-yes");
+    await run;
+    expect(out).toEqual([true, true]);
+  });
+
+  it("Pular tudo e Esc deixam o padrão nas que faltam", async () => {
+    const out: (boolean | string)[] = [];
+    const yesDefault = { ...novidade("b", out as boolean[]), padrao: true };
+    let run = showNovidades([novidade("a", out as boolean[]), yesDefault, escolha("c", out as string[])]);
+    click(".wiz-yes");
+    click(".wiz-skipall");
+    await run;
+    expect(out).toEqual([true, true, "dois"]);
+    expect(localStorage.getItem("fullpad.novidade.c")).toBe("dois");
+    out.length = 0;
+    run = showNovidades([novidade("d", out as boolean[]), escolha("e", out as string[])]);
+    key("Escape");
+    await run;
+    expect(out).toEqual([false, "dois"]);
+  });
+
+  it("escolha: vem no padrão, as setas trocam a opção e a prévia, Próximo grava", async () => {
+    const out: string[] = [];
+    const flags: boolean[] = [];
+    const run = showNovidades([escolha("x", out), novidade("y", flags)]);
+    expect(checked()).toBe("dois");
+    expect(preview()).toBe("prévia dois");
+    expect(document.querySelector(".wiz-badge")?.closest<HTMLElement>(".wiz-opt")?.dataset.valor).toBe("dois");
+    expect((document.activeElement as HTMLElement).dataset.valor).toBe("dois");
+    key("ArrowDown");
+    expect(checked()).toBe("tres");
+    expect(preview()).toBe("prévia tres");
+    key("ArrowDown");
+    expect(checked()).toBe("um");
+    document.querySelector(".wiz-opt")!.dispatchEvent(new MouseEvent("mouseenter"));
+    expect(preview()).toBe("prévia um");
+    expect(document.querySelector(".wiz-yes")?.textContent).toBe("Próximo");
+    key("Enter"); // na opção, Enter confirma
+    expect(title()).toBe("T y");
+    click(".wiz-back");
+    expect(checked()).toBe("um");
+    click(".wiz-actions .wiz-yes");
+    click(".wiz-yes");
+    await run;
+    expect(out).toEqual(["um"]);
+    expect(flags).toEqual([true]);
+  });
+
+  it("escolha sozinha: Pular deixa o padrão, Concluir fecha", async () => {
+    const out: string[] = [];
+    let run = showNovidades([escolha("p", out)]);
+    expect(card()?.querySelector(".wiz-dots")).toBeNull();
+    expect(document.querySelector(".wiz-skipall")).toBeNull();
+    click('.wiz-opt[data-valor="um"]');
+    click(".wiz-no");
+    await run;
+    expect(out).toEqual(["dois"]);
+    run = showNovidades([escolha("q", out)]);
+    expect(document.querySelector(".wiz-yes")?.textContent).toBe("Concluir");
+    click('.wiz-opt[data-valor="tres"]');
+    click(".wiz-yes");
+    await run;
+    expect(out).toEqual(["dois", "tres"]);
   });
 
   it("um erro ao aplicar a escolha não trava as próximas", async () => {
@@ -76,14 +178,13 @@ describe("aviso de novidade", () => {
     console.error = () => {};
     try {
       const run = showNovidades([bad, novidade("f", out)]);
-      document.querySelector<HTMLElement>(".wiz-yes")!.click();
-      await tick();
-      document.querySelector<HTMLElement>(".wiz-yes")!.click();
+      click(".wiz-yes");
+      click(".wiz-yes");
       await run;
     } finally {
       console.error = err;
     }
     expect(out).toEqual([true]);
-    expect(answered("e")).toBe(true);
+    expect(answered("e") && answered("f")).toBe(true);
   });
 });
