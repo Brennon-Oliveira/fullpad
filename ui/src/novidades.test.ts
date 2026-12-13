@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { answered, type Escolha, type Novidade, type Pergunta, showNovidades } from "./novidades";
+import { ABERTURAS_ATE_VOLTAR, answered, type Escolha, type Novidade, type Pergunta, settle, showNovidades } from "./novidades";
 
 const card = () => document.querySelector(".wiz-card");
 const key = (k: string) => window.dispatchEvent(new KeyboardEvent("keydown", { key: k, cancelable: true }));
@@ -42,7 +42,7 @@ describe("aviso de novidade", () => {
     expect(card()?.querySelectorAll("p")).toHaveLength(2);
     expect(box().checked).toBe(false);
     expect(document.activeElement).toBe(box());
-    expect(document.querySelector(".wiz-no")).toBeNull(); // sozinha, só Salvar
+    expect(document.querySelector(".wiz-no")?.textContent).toBe("Agora não");
     expect(document.querySelector(".wiz-yes")?.textContent).toBe("Salvar");
     box().click();
     click(".wiz-yes");
@@ -55,7 +55,37 @@ describe("aviso de novidade", () => {
     expect(out).toEqual([true]);
   });
 
-  it("Esc fica no padrão, mesmo com a caixa mexida; clicar fora não fecha", async () => {
+  it("Agora não não aplica nada e a novidade volta na 3ª abertura seguinte", async () => {
+    const out: boolean[] = [];
+    const n = { ...novidade("w", out), padrao: true };
+    const run = showNovidades([n]);
+    click(".wiz-no");
+    await run;
+    expect(out).toEqual([]);
+    expect(answered("w")).toBe(false);
+    for (let i = 1; i < ABERTURAS_ATE_VOLTAR; i++) {
+      await showNovidades([n]);
+      expect(card()).toBeNull();
+    }
+    const again = showNovidades([n]);
+    expect(card()).not.toBeNull();
+    click(".wiz-yes");
+    await again;
+    expect(out).toEqual([true]);
+  });
+
+  it("decidir pelo menu encerra a pergunta, mesmo adiada", async () => {
+    const out: boolean[] = [];
+    const run = showNovidades([novidade("m", out)]);
+    click(".wiz-no");
+    await run;
+    settle("m", true);
+    for (let i = 0; i <= ABERTURAS_ATE_VOLTAR; i++) await showNovidades([novidade("m", out)]);
+    expect(card()).toBeNull();
+    expect(out).toEqual([]);
+  });
+
+  it("Esc adia, mesmo com a caixa mexida; clicar fora não fecha", async () => {
     const out: boolean[] = [];
     const run = showNovidades([novidade("y", out)]);
     box().click();
@@ -63,8 +93,9 @@ describe("aviso de novidade", () => {
     expect(card()).not.toBeNull();
     key("Escape");
     await run;
-    expect(out).toEqual([false]);
-    expect(localStorage.getItem("fullpad.novidade.y")).toBe("nao");
+    expect(out).toEqual([]);
+    expect(answered("y")).toBe(false);
+    expect(localStorage.getItem("fullpad.novidade.y.adiada")).toBe("3");
   });
 
   it("Espaço marca, Enter salva, Tab anda, e a digitação não passa para trás", async () => {
@@ -75,6 +106,8 @@ describe("aviso de novidade", () => {
     expect(key("a")).toBe(false); // bloqueada
     key(" ");
     expect(box().checked).toBe(true);
+    key("Tab");
+    expect(document.activeElement?.className).toBe("wiz-no");
     key("Tab");
     expect(document.activeElement?.className).toBe("wiz-yes");
     key("Tab");
@@ -126,7 +159,7 @@ describe("aviso de novidade", () => {
     expect(out).toEqual([false, true]);
   });
 
-  it("Pular tudo e Esc deixam o padrão nas que faltam", async () => {
+  it("Pular tudo e Esc adiam as que faltam e aplicam as respondidas", async () => {
     const out: (boolean | string)[] = [];
     const onByDefault = { ...novidade("b", out as boolean[]), padrao: true };
     let run = showNovidades([novidade("a", out as boolean[]), onByDefault, escolha("c", out as string[])]);
@@ -134,13 +167,13 @@ describe("aviso de novidade", () => {
     click(".wiz-yes");
     click(".wiz-skipall");
     await run;
-    expect(out).toEqual([true, true, "dois"]);
-    expect(localStorage.getItem("fullpad.novidade.c")).toBe("dois");
+    expect(out).toEqual([true]);
+    expect(answered("b") || answered("c")).toBe(false);
     out.length = 0;
     run = showNovidades([novidade("d", out as boolean[]), escolha("e", out as string[])]);
     key("Escape");
     await run;
-    expect(out).toEqual([false, "dois"]);
+    expect(out).toEqual([]);
   });
 
   it("escolha: vem no padrão, as setas trocam a opção e a prévia, Próximo grava", async () => {
@@ -171,22 +204,21 @@ describe("aviso de novidade", () => {
     expect(flags).toEqual([true]);
   });
 
-  it("escolha sozinha: Esc deixa o padrão, Salvar grava", async () => {
+  it("escolha sozinha: Agora não adia, Salvar grava", async () => {
     const out: string[] = [];
     let run = showNovidades([escolha("p", out)]);
     expect(card()?.querySelector(".wiz-dots")).toBeNull();
     expect(document.querySelector(".wiz-skipall")).toBeNull();
     click('.wiz-opt[data-valor="um"]');
-    expect(document.querySelector(".wiz-no")).toBeNull();
-    key("Escape");
+    click(".wiz-no");
     await run;
-    expect(out).toEqual(["dois"]);
+    expect(out).toEqual([]);
     run = showNovidades([escolha("q", out)]);
     expect(document.querySelector(".wiz-yes")?.textContent).toBe("Salvar");
     click('.wiz-opt[data-valor="tres"]');
     click(".wiz-yes");
     await run;
-    expect(out).toEqual(["dois", "tres"]);
+    expect(out).toEqual(["tres"]);
   });
 
   it("um erro ao aplicar a escolha não trava as próximas", async () => {

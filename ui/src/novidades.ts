@@ -1,12 +1,13 @@
 /**
  * Assistentes de novidade: na primeira abertura em que um recurso novo ainda não foi apresentado, uma janela
- * no meio da tela explica o que ele faz e pergunta se a pessoa quer ativá-lo (ou como quer usá-lo). Cada
- * novidade aparece uma vez só (`localStorage` `fullpad.novidade.<id>`, gravado quando a pessoa termina;
- * fechar o app no meio pergunta de novo na próxima abertura).
+ * no meio da tela explica o que ele faz e pergunta se a pessoa quer ativá-lo (ou como quer usá-lo). Salvar
+ * responde de vez (`localStorage` `fullpad.novidade.<id>`). "Agora não" não responde nada: a mesma novidade
+ * volta na 3ª abertura seguinte do app (`fullpad.novidade.<id>.adiada` conta quantas faltam). Fechar o app
+ * no meio pergunta de novo na próxima abertura.
  *
- * Uma pendente: a janela simples, com a caixa de marcar (ou as opções) e Salvar. Várias: as mesmas telas empilhadas numa
- * janela só, com o passo atual ("1 de 3"), Voltar, Pular (fica o padrão daquela) e Pular tudo (fica o padrão
- * de todas as que faltam). Esc é Pular tudo. As escolhas valem quando a pessoa chega ao fim.
+ * Uma pendente: a janela simples, com a caixa de marcar (ou as opções), Agora não e Salvar. Várias: as mesmas
+ * telas empilhadas numa janela só, com o passo atual ("1 de 3"), Voltar e Pular tudo (adia as que faltam).
+ * Esc é Pular tudo. As escolhas valem quando a pessoa chega ao fim.
  *
  * Para um recurso novo, é só mais uma entrada na lista que a janela principal passa a `showNovidades`:
  * uma `Pergunta` (liga ou não, numa caixa de marcar) ou uma `Escolha` (opções, com prévia opcional).
@@ -24,7 +25,7 @@ interface Base {
 export interface Pergunta extends Base {
   /** Rótulo da caixa. */
   opcao: string;
-  /** O que fica quando a pessoa pula (Esc, Pular tudo). */
+  /** Como a caixa vem ao abrir. */
   padrao: boolean;
   onChoice(yes: boolean): void | Promise<void>;
 }
@@ -39,7 +40,7 @@ export interface Opcao {
 /** Uma entre várias opções: um mini assistente de configuração. */
 export interface Escolha extends Base {
   opcoes: Opcao[];
-  /** O `valor` que fica quando a pessoa pula; vem marcado ao abrir. */
+  /** O `valor` que vem marcado ao abrir. */
   padrao: string;
   /** Mostra como fica com a opção; atualiza ao passar o mouse ou mudar a seleção. */
   preview?(valor: string): Node;
@@ -50,19 +51,44 @@ export type Novidade = Pergunta | Escolha;
 
 type Valor = boolean | string;
 
+/** Na qual abertura, contando a partir do "Agora não", a novidade volta. */
+export const ABERTURAS_ATE_VOLTAR = 3;
+
 const key = (id: string) => `fullpad.novidade.${id}`;
+const deferKey = (id: string) => `${key(id)}.adiada`;
 const isEscolha = (n: Novidade): n is Escolha => "opcoes" in n;
 
 export const answered = (id: string): boolean => localStorage.getItem(key(id)) !== null;
 
-/** Mostra as novidades ainda não respondidas, numa janela só. Termina quando a pessoa conclui ou pula. */
+/** Marca como respondida: também quando a pessoa decide pelo menu, sem passar pela janela. */
+export function settle(id: string, value: Valor): void {
+  localStorage.setItem(key(id), typeof value === "boolean" ? (value ? "sim" : "nao") : value);
+  localStorage.removeItem(deferKey(id));
+}
+
+/** Conta esta abertura para uma novidade adiada e diz se ela ainda espera. */
+function waiting(id: string): boolean {
+  const left = Number(localStorage.getItem(deferKey(id)));
+  if (left > 1) {
+    localStorage.setItem(deferKey(id), String(left - 1));
+    return true;
+  }
+  localStorage.removeItem(deferKey(id));
+  return false;
+}
+
+/** Mostra as novidades sem resposta e não adiadas, numa janela só. Chamar uma vez por abertura do app. */
 export async function showNovidades(list: Novidade[]): Promise<void> {
-  const pending = list.filter((n) => !answered(n.id));
+  const pending = list.filter((n) => !answered(n.id) && !waiting(n.id));
   if (!pending.length) return;
   const answers = await wizard(pending);
   for (const [i, n] of pending.entries()) {
     const v = answers[i];
-    localStorage.setItem(key(n.id), typeof v === "boolean" ? (v ? "sim" : "nao") : v);
+    if (v === null) {
+      localStorage.setItem(deferKey(n.id), String(ABERTURAS_ATE_VOLTAR));
+      continue;
+    }
+    settle(n.id, v);
     try {
       await (isEscolha(n) ? n.onChoice(String(v)) : n.onChoice(v === true));
     } catch (e) {
@@ -80,11 +106,11 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 
 const reduceMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** A janela. Devolve uma resposta por novidade, na mesma ordem. */
-function wizard(list: Novidade[]): Promise<Valor[]> {
+/** A janela. Devolve uma resposta por novidade, na mesma ordem (`null`: ficou para depois). */
+function wizard(list: Novidade[]): Promise<(Valor | null)[]> {
   return new Promise((resolve) => {
     const many = list.length > 1;
-    const answers: (Valor | undefined)[] = list.map(() => undefined);
+    const answers: (Valor | null | undefined)[] = list.map(() => undefined);
     let step = 0;
 
     const layer = el("div", "wiz-layer");
@@ -108,12 +134,12 @@ function wizard(list: Novidade[]): Promise<Valor[]> {
     document.body.append(layer);
 
     const previous = document.activeElement;
-    /** Termina: as que ficaram sem resposta (Esc, Pular tudo) levam o padrão. */
+    /** Termina: as que ficaram sem resposta (Esc, Pular tudo) ficam para depois. */
     const finish = () => {
       layer.remove();
       window.removeEventListener("keydown", onKey, true);
       if (previous instanceof HTMLElement) previous.focus();
-      resolve(list.map((n, i) => answers[i] ?? n.padrao));
+      resolve(list.map((_, i) => answers[i] ?? null));
     };
     const go = (to: number) => {
       if (to >= list.length) return finish();
@@ -121,7 +147,7 @@ function wizard(list: Novidade[]): Promise<Valor[]> {
       step = to;
       render(dir);
     };
-    const answer = (v: Valor) => {
+    const answer = (v: Valor | null) => {
       answers[step] = v;
       go(step + 1);
     };
@@ -155,7 +181,7 @@ function wizard(list: Novidade[]): Promise<Valor[]> {
       }
       if (many && !last) {
         const all = el("button", "wiz-link wiz-skipall", "Pular tudo");
-        all.title = "Fica o padrão de cada novidade que falta (Esc)";
+        all.title = "As novidades que faltam voltam depois (Esc)";
         all.addEventListener("click", finish);
         left.append(all);
       }
@@ -164,14 +190,12 @@ function wizard(list: Novidade[]): Promise<Valor[]> {
       (isEscolha(n) ? renderEscolha(n, last) : renderPergunta(n, last)).focus();
     }
 
-    /** Pular (só entre várias; sozinha, Esc já deixa o padrão) e o botão que guarda a resposta do passo. */
-    function actions(n: Novidade, last: boolean, value: () => Valor) {
-      if (many) {
-        const skip = el("button", "wiz-no", "Pular");
-        skip.title = "Fica o padrão";
-        skip.addEventListener("click", () => answer(n.padrao));
-        row.append(skip);
-      }
+    /** "Agora não" (a novidade volta depois) e o botão que guarda a resposta do passo. */
+    function actions(last: boolean, value: () => Valor) {
+      const later = el("button", "wiz-no", "Agora não");
+      later.title = "Pergunta de novo daqui a algumas aberturas";
+      later.addEventListener("click", () => answer(null));
+      row.append(later);
       const ok = el("button", "wiz-yes", last ? "Salvar" : "Próximo");
       ok.addEventListener("click", () => answer(value()));
       row.append(ok);
@@ -184,7 +208,7 @@ function wizard(list: Novidade[]): Promise<Valor[]> {
       box.checked = typeof answers[step] === "boolean" ? (answers[step] as boolean) : n.padrao;
       label.append(box, el("span", undefined, n.opcao));
       body.append(label);
-      actions(n, last, () => box.checked);
+      actions(last, () => box.checked);
       return box;
     }
 
@@ -235,7 +259,7 @@ function wizard(list: Novidade[]): Promise<Valor[]> {
       body.append(group);
       if (box) body.append(box);
 
-      actions(n, last, () => chosen);
+      actions(last, () => chosen);
       select(chosen);
       return cards.find((c) => c.dataset.valor === chosen)!;
     }
