@@ -6,7 +6,7 @@ const card = () => document.querySelector(".wiz-card");
 const key = (k: string) => window.dispatchEvent(new KeyboardEvent("keydown", { key: k, cancelable: true }));
 
 function novidade(id: string, out: boolean[]): Pergunta {
-  return { id, title: `T ${id}`, text: ["a", "b"], yes: "Quero", no: "Não", padrao: false, onChoice: (v) => void out.push(v) };
+  return { id, title: `T ${id}`, text: ["a", "b"], opcao: "Ativar", padrao: false, onChoice: (v) => void out.push(v) };
 }
 
 function escolha(id: string, out: string[]): Escolha {
@@ -26,6 +26,7 @@ function escolha(id: string, out: string[]): Escolha {
 }
 
 const click = (sel: string) => document.querySelector<HTMLElement>(sel)!.click();
+const box = () => document.querySelector<HTMLInputElement>(".wiz-check input")!;
 const title = () => card()?.querySelector(".wiz-title")?.textContent;
 const checked = () => document.querySelector<HTMLElement>('.wiz-opt[aria-checked="true"]')?.dataset.valor;
 const preview = () => document.querySelector(".wiz-preview")?.textContent;
@@ -34,13 +35,17 @@ describe("aviso de novidade", () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => document.body.replaceChildren());
 
-  it("pergunta uma vez e guarda a resposta", async () => {
+  it("pergunta uma vez: caixa desmarcada, marcar e Salvar", async () => {
     const out: boolean[] = [];
     const run = showNovidades([novidade("x", out)]);
-    expect(card()?.querySelector(".wiz-title")?.textContent).toBe("T x");
+    expect(title()).toBe("T x");
     expect(card()?.querySelectorAll("p")).toHaveLength(2);
-    expect(document.activeElement?.className).toBe("wiz-yes");
-    document.querySelector<HTMLElement>(".wiz-yes")!.click();
+    expect(box().checked).toBe(false);
+    expect(document.activeElement).toBe(box());
+    expect(document.querySelector(".wiz-no")).toBeNull(); // sozinha, só Salvar
+    expect(document.querySelector(".wiz-yes")?.textContent).toBe("Salvar");
+    box().click();
+    click(".wiz-yes");
     await run;
     expect(out).toEqual([true]);
     expect(card()).toBeNull();
@@ -50,9 +55,10 @@ describe("aviso de novidade", () => {
     expect(out).toEqual([true]);
   });
 
-  it("Esc conta como não; clicar fora não fecha", async () => {
+  it("Esc fica no padrão, mesmo com a caixa mexida; clicar fora não fecha", async () => {
     const out: boolean[] = [];
     const run = showNovidades([novidade("y", out)]);
+    box().click();
     document.querySelector<HTMLElement>(".wiz-layer")!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
     expect(card()).not.toBeNull();
     key("Escape");
@@ -61,17 +67,21 @@ describe("aviso de novidade", () => {
     expect(localStorage.getItem("fullpad.novidade.y")).toBe("nao");
   });
 
-  it("Tab troca de botão, Enter escolhe, e a digitação não passa para trás", async () => {
+  it("Espaço marca, Enter salva, Tab anda, e a digitação não passa para trás", async () => {
     const out: boolean[] = [];
     let typed = 0;
     window.addEventListener("keydown", () => typed++);
     const run = showNovidades([novidade("z", out)]);
     expect(key("a")).toBe(false); // bloqueada
+    key(" ");
+    expect(box().checked).toBe(true);
     key("Tab");
-    expect(document.activeElement?.className).toBe("wiz-no");
+    expect(document.activeElement?.className).toBe("wiz-yes");
+    key("Tab");
+    expect(document.activeElement).toBe(box());
     key("Enter");
     await run;
-    expect(out).toEqual([false]);
+    expect(out).toEqual([true]);
     expect(typed).toBe(0);
   });
 
@@ -85,6 +95,8 @@ describe("aviso de novidade", () => {
     expect(card()?.querySelectorAll(".wiz-dots span")).toHaveLength(2);
     expect(document.querySelector(".wiz-back")).toBeNull();
     expect(title()).toBe("T a");
+    expect(document.querySelector(".wiz-yes")?.textContent).toBe("Próximo");
+    box().click();
     click(".wiz-yes");
     expect(document.querySelectorAll(".wiz-card")).toHaveLength(1);
     expect(title()).toBe("T c");
@@ -92,29 +104,33 @@ describe("aviso de novidade", () => {
     expect(card()?.querySelector(".wiz-dots .done")).not.toBeNull();
     expect(document.querySelector(".wiz-skipall")).toBeNull(); // no último não há o que pular
     expect(out).toEqual([]); // as escolhas valem só no fim
-    click(".wiz-no");
+    click(".wiz-yes");
     await run;
     expect(out).toEqual([true, false]);
     expect(answered("a") && answered("c")).toBe(true);
   });
 
-  it("Voltar mostra a anterior com a resposta dada e deixa mudar", async () => {
+  it("Voltar mostra a anterior como foi deixada e deixa mudar", async () => {
     const out: boolean[] = [];
     const run = showNovidades([novidade("a", out), novidade("b", out)]);
-    click(".wiz-no");
+    box().click();
+    click(".wiz-yes");
     click(".wiz-back");
     expect(title()).toBe("T a");
-    expect(document.activeElement?.className).toBe("wiz-no");
+    expect(box().checked).toBe(true);
+    box().click();
     click(".wiz-yes");
+    box().click();
     click(".wiz-yes");
     await run;
-    expect(out).toEqual([true, true]);
+    expect(out).toEqual([false, true]);
   });
 
   it("Pular tudo e Esc deixam o padrão nas que faltam", async () => {
     const out: (boolean | string)[] = [];
-    const yesDefault = { ...novidade("b", out as boolean[]), padrao: true };
-    let run = showNovidades([novidade("a", out as boolean[]), yesDefault, escolha("c", out as string[])]);
+    const onByDefault = { ...novidade("b", out as boolean[]), padrao: true };
+    let run = showNovidades([novidade("a", out as boolean[]), onByDefault, escolha("c", out as string[])]);
+    box().click();
     click(".wiz-yes");
     click(".wiz-skipall");
     await run;
@@ -148,23 +164,25 @@ describe("aviso de novidade", () => {
     click(".wiz-back");
     expect(checked()).toBe("um");
     click(".wiz-actions .wiz-yes");
+    box().click();
     click(".wiz-yes");
     await run;
     expect(out).toEqual(["um"]);
     expect(flags).toEqual([true]);
   });
 
-  it("escolha sozinha: Pular deixa o padrão, Concluir fecha", async () => {
+  it("escolha sozinha: Esc deixa o padrão, Salvar grava", async () => {
     const out: string[] = [];
     let run = showNovidades([escolha("p", out)]);
     expect(card()?.querySelector(".wiz-dots")).toBeNull();
     expect(document.querySelector(".wiz-skipall")).toBeNull();
     click('.wiz-opt[data-valor="um"]');
-    click(".wiz-no");
+    expect(document.querySelector(".wiz-no")).toBeNull();
+    key("Escape");
     await run;
     expect(out).toEqual(["dois"]);
     run = showNovidades([escolha("q", out)]);
-    expect(document.querySelector(".wiz-yes")?.textContent).toBe("Concluir");
+    expect(document.querySelector(".wiz-yes")?.textContent).toBe("Salvar");
     click('.wiz-opt[data-valor="tres"]');
     click(".wiz-yes");
     await run;
@@ -178,7 +196,9 @@ describe("aviso de novidade", () => {
     console.error = () => {};
     try {
       const run = showNovidades([bad, novidade("f", out)]);
+      box().click();
       click(".wiz-yes");
+      box().click();
       click(".wiz-yes");
       await run;
     } finally {

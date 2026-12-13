@@ -1,15 +1,15 @@
 /**
  * Assistentes de novidade: na primeira abertura em que um recurso novo ainda não foi apresentado, uma janela
- * no meio da tela explica o que ele faz e pergunta se a pessoa quer usá-lo (ou como quer usá-lo). Cada
+ * no meio da tela explica o que ele faz e pergunta se a pessoa quer ativá-lo (ou como quer usá-lo). Cada
  * novidade aparece uma vez só (`localStorage` `fullpad.novidade.<id>`, gravado quando a pessoa termina;
  * fechar o app no meio pergunta de novo na próxima abertura).
  *
- * Uma pendente: a janela simples, com a pergunta e dois botões. Várias: as mesmas telas empilhadas numa
+ * Uma pendente: a janela simples, com a caixa de marcar (ou as opções) e Salvar. Várias: as mesmas telas empilhadas numa
  * janela só, com o passo atual ("1 de 3"), Voltar, Pular (fica o padrão daquela) e Pular tudo (fica o padrão
  * de todas as que faltam). Esc é Pular tudo. As escolhas valem quando a pessoa chega ao fim.
  *
  * Para um recurso novo, é só mais uma entrada na lista que a janela principal passa a `showNovidades`:
- * uma `Pergunta` (sim ou não) ou uma `Escolha` (opções, com prévia opcional).
+ * uma `Pergunta` (liga ou não, numa caixa de marcar) ou uma `Escolha` (opções, com prévia opcional).
  */
 
 interface Base {
@@ -20,10 +20,10 @@ interface Base {
   text: string[];
 }
 
-/** Sim ou não. */
+/** Ligar ou não: uma caixa de marcar. */
 export interface Pergunta extends Base {
-  yes: string;
-  no: string;
+  /** Rótulo da caixa. */
+  opcao: string;
   /** O que fica quando a pessoa pula (Esc, Pular tudo). */
   padrao: boolean;
   onChoice(yes: boolean): void | Promise<void>;
@@ -161,18 +161,31 @@ function wizard(list: Novidade[]): Promise<Valor[]> {
       }
       row.append(left);
 
-      let first: HTMLElement;
-      if (isEscolha(n)) {
-        first = renderEscolha(n, last);
-      } else {
-        const no = el("button", "wiz-no", n.no);
-        const yes = el("button", "wiz-yes", n.yes);
-        no.addEventListener("click", () => answer(false));
-        yes.addEventListener("click", () => answer(true));
-        row.append(no, yes);
-        first = answers[step] === false ? no : yes;
+      (isEscolha(n) ? renderEscolha(n, last) : renderPergunta(n, last)).focus();
+    }
+
+    /** Pular (só entre várias; sozinha, Esc já deixa o padrão) e o botão que guarda a resposta do passo. */
+    function actions(n: Novidade, last: boolean, value: () => Valor) {
+      if (many) {
+        const skip = el("button", "wiz-no", "Pular");
+        skip.title = "Fica o padrão";
+        skip.addEventListener("click", () => answer(n.padrao));
+        row.append(skip);
       }
-      first.focus();
+      const ok = el("button", "wiz-yes", last ? "Salvar" : "Próximo");
+      ok.addEventListener("click", () => answer(value()));
+      row.append(ok);
+    }
+
+    function renderPergunta(n: Pergunta, last: boolean): HTMLElement {
+      const label = el("label", "wiz-check");
+      const box = el("input");
+      box.type = "checkbox";
+      box.checked = typeof answers[step] === "boolean" ? (answers[step] as boolean) : n.padrao;
+      label.append(box, el("span", undefined, n.opcao));
+      body.append(label);
+      actions(n, last, () => box.checked);
+      return box;
     }
 
     function renderEscolha(n: Escolha, last: boolean): HTMLElement {
@@ -222,12 +235,7 @@ function wizard(list: Novidade[]): Promise<Valor[]> {
       body.append(group);
       if (box) body.append(box);
 
-      const skip = el("button", "wiz-no", "Pular");
-      skip.title = "Fica o padrão";
-      skip.addEventListener("click", () => answer(n.padrao));
-      const ok = el("button", "wiz-yes", last ? "Concluir" : "Próximo");
-      ok.addEventListener("click", () => answer(chosen));
-      row.append(skip, ok);
+      actions(n, last, () => chosen);
       select(chosen);
       return cards.find((c) => c.dataset.valor === chosen)!;
     }
@@ -249,14 +257,14 @@ function wizard(list: Novidade[]): Promise<Valor[]> {
       } else if (e.key === "Tab" || e.key === "ArrowLeft" || e.key === "ArrowRight") {
         e.preventDefault();
         // o foco fica preso na janela; as setas andam pelos botões como o Tab
-        const stops = [...card.querySelectorAll<HTMLElement>("button")].filter((b) => b.tabIndex >= 0);
+        const stops = [...card.querySelectorAll<HTMLElement>("button, input")].filter((b) => b.tabIndex >= 0);
         const back = e.key === "ArrowLeft" || (e.key === "Tab" && e.shiftKey);
         const i = inside ? stops.indexOf(inside) : -1;
         stops[(i + (back ? -1 : 1) + stops.length) % stops.length]?.focus();
       } else if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        // Enter numa opção confirma (Próximo/Concluir); Espaço só marca
-        if (radio && e.key === "Enter") card.querySelector<HTMLElement>(".wiz-actions .wiz-yes")?.click();
+        // Enter numa opção ou na caixa confirma (Próximo/Salvar); Espaço só marca
+        if ((radio || inside instanceof HTMLInputElement) && e.key === "Enter") card.querySelector<HTMLElement>(".wiz-actions .wiz-yes")?.click();
         else inside?.click();
       } else if (!e.ctrlKey && !e.altKey && !e.metaKey) {
         e.preventDefault(); // atalhos do sistema (Alt+F4) seguem valendo

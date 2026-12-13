@@ -1903,10 +1903,8 @@ const novidades: Novidade[] = [
     text: [
       "O Fullpad pode guardar o histórico do desfazer de cada aba. Ao abrir o app de novo, o Ctrl+Z e o Ctrl+Y continuam de onde você parou (até 100 passos por aba).",
       "O texto que você apagou fica guardado na pasta de dados do Fullpad enquanto estiver no histórico. Dá para mudar quando quiser em Editar > Lembrar o desfazer ao fechar.",
-      "Quer usar?",
     ],
-    yes: "Quero usar",
-    no: "Agora não",
+    opcao: "Lembrar o desfazer ao fechar",
     padrao: false,
     onChoice: (yes) => setPersistUndo(yes),
   },
