@@ -1905,7 +1905,7 @@ const novidades: Novidade[] = [
       "O texto que você apagou fica guardado na pasta de dados do Fullpad enquanto estiver no histórico. Dá para mudar quando quiser em Editar > Lembrar o desfazer ao fechar.",
     ],
     opcao: "Lembrar o desfazer ao fechar",
-    padrao: false,
+    padrao: true,
     onChoice: (yes) => setPersistUndo(yes),
   },
 ];
