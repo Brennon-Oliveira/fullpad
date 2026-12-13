@@ -3,7 +3,7 @@ import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { ensureSyntaxTree } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { livePreview } from "./livepreview";
 import { maskedText } from "./mathpreview";
 
@@ -28,8 +28,8 @@ describe("equações no live preview", () => {
   it("troca $...$ pela equação quando o cursor está fora, sem mexer no texto", async () => {
     const view = make(DOC, DOC.length);
     expect(count(view)).toBe(1);
-    await flush();
-    expect(view.dom.querySelector(".cm-md-math .katex")).not.toBeNull();
+    // a primeira equação importa o KaTeX: numa máquina lenta passa de 30 ms, então espera ela aparecer
+    await vi.waitFor(() => expect(view.dom.querySelector(".cm-md-math .katex")).not.toBeNull(), { timeout: 5000 });
     expect(view.dom.textContent).not.toContain("$E");
     expect(view.state.doc.toString()).toBe(DOC);
     view.destroy();
