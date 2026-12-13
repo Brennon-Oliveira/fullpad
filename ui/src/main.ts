@@ -11,7 +11,7 @@ import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { type ImagePlan, allImages, createFileDrop, imageDropText } from "./filedrop";
 import { type FeedbackType, feedbackUrl } from "./feedback";
 import { showFeedbackTip } from "./feedbacktip";
-import { type Novidade, showNovidades } from "./novidades";
+import { type Novidade, settle, showNovidades } from "./novidades";
 import { restoreUndo, serializeUndo, setUndoPref, undoPref } from "./undopersist";
 import { getVersion } from "@tauri-apps/api/app";
 import { api, type ClosedTab, type Encoding, type Eol, type Language, type LargeHit, type LayoutEdit, type LayoutState, type SaveMode, type Session, type TabState, type ViewMode } from "./api";
@@ -4392,7 +4392,11 @@ const menuActions = {
   toggleLayoutView,
   toggleWrap,
   toggleLineNumbers,
-  togglePersistUndo: () => void setPersistUndo(undoPref() !== true),
+  togglePersistUndo: () => {
+    const on = undoPref() !== true;
+    settle("desfazer-persistente", on); // decidiu pelo menu: o aviso não volta a perguntar
+    void setPersistUndo(on);
+  },
   toggleOnTop,
   toggleOutline,
   toggleOutlinePinned,
