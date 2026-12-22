@@ -3787,7 +3787,10 @@ async function saveEverything() {
 
 let updating = false;
 
-/** Procura versão nova; `manual` (menu Ajuda) também avisa quando não há ou quando falha. */
+/**
+ * Procura versão nova. Na busca automática só acende o botão "Atualizar para X" na barra de menus, sem
+ * interromper; `manual` (menu Ajuda ou o próprio botão) abre a confirmação e avisa quando não há ou falha.
+ */
 async function checkUpdates(manual: boolean) {
   if (updating) return;
   updating = true;
@@ -3799,6 +3802,8 @@ async function checkUpdates(manual: boolean) {
       if (manual) await message(String(e), { title: "Não foi possível verificar atualizações", kind: "error" });
       return;
     }
+    menubar?.setUpdate(info?.version ?? null);
+    if (info && !manual) return;
     if (!info) {
       if (manual) await message(`Você já está na versão mais recente (${await getVersion()}).`, { title: "Fullpad" });
       return;
