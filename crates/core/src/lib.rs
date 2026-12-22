@@ -19,6 +19,7 @@ pub mod large;
 pub mod model;
 pub mod picture;
 pub mod reader;
+pub mod rename;
 pub mod search;
 pub mod sheet;
 pub mod structured;

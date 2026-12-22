@@ -9,6 +9,8 @@ export interface RenameBoxOptions {
   y: number;
   width?: number;
   value: string;
+  /** Seleciona só até aqui (o nome sem a extensão); sem isso, tudo. */
+  selectEnd?: number;
   /** Rótulo pequeno acima do campo ("Renomear coluna"). */
   title: string;
   /** Devolve `null` se aceitou (a caixa fecha) ou o motivo da recusa. */
@@ -89,4 +91,5 @@ export function promptRename(o: RenameBoxOptions): void {
   });
   input.focus();
   input.select();
+  if (o.selectEnd) input.setSelectionRange(0, o.selectEnd);
 }
