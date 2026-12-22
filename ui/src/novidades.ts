@@ -1,16 +1,17 @@
 /**
- * Assistentes de novidade: na primeira abertura em que um recurso novo ainda não foi apresentado, uma janela
- * no meio da tela explica o que ele faz e pergunta se a pessoa quer ativá-lo (ou como quer usá-lo). Salvar
- * responde de vez (`localStorage` `fullpad.novidade.<id>`). "Agora não" não responde nada: a mesma novidade
- * volta na 3ª abertura seguinte do app (`fullpad.novidade.<id>.adiada` conta quantas faltam). Fechar o app
- * no meio pergunta de novo na próxima abertura.
+ * Painel de novidades: na primeira abertura em que um recurso novo ainda não foi apresentado, ele é mostrado
+ * de um de dois jeitos: uma janela no meio da tela, que explica e pergunta se a pessoa quer ativá-lo (ou como
+ * quer usá-lo), ou um **destaque**, que escurece a janela em volta do lugar onde o recurso fica e ensina a
+ * usá-lo. Responder encerra de vez (`localStorage` `fullpad.novidade.<id>`). "Agora não" (ou Esc) não responde
+ * nada: a mesma novidade volta na 3ª abertura seguinte do app (`fullpad.novidade.<id>.adiada` conta quantas
+ * faltam). Fechar o app no meio mostra de novo na próxima abertura.
  *
- * Uma pendente: a janela simples, com a caixa de marcar (ou as opções), Agora não e Salvar. Várias: as mesmas
- * telas empilhadas numa janela só, com o passo atual ("1 de 3"), Voltar e Pular tudo (adia as que faltam).
- * Esc é Pular tudo. As escolhas valem quando a pessoa chega ao fim.
+ * Várias pendentes, de qualquer tipo, ficam empilhadas numa sequência só, com o passo atual ("1 de 3"),
+ * Voltar e Pular tudo (adia as que faltam). Esc é Pular tudo. As escolhas valem quando a pessoa chega ao fim.
  *
  * Para um recurso novo, é só mais uma entrada na lista que a janela principal passa a `showNovidades`:
- * uma `Pergunta` (liga ou não, numa caixa de marcar) ou uma `Escolha` (opções, com prévia opcional).
+ * uma `Pergunta` (liga ou não, numa caixa de marcar), uma `Escolha` (opções, com prévia opcional) ou um
+ * `Destaque` (aponta um lugar da janela).
  */
 
 interface Base {
@@ -19,6 +20,8 @@ interface Base {
   title: string;
   /** Um parágrafo por item. */
   text: string[];
+  /** Chave antiga de "já vista" (de antes de a novidade entrar no painel): quem a tem não vê de novo. */
+  legacyKey?: string;
 }
 
 /** Ligar ou não: uma caixa de marcar. */
@@ -47,7 +50,15 @@ export interface Escolha extends Base {
   onChoice(valor: string): void | Promise<void>;
 }
 
-export type Novidade = Pergunta | Escolha;
+/** Aponta um lugar da janela e ensina o recurso; não pergunta nada. */
+export interface Destaque extends Base {
+  /** O elemento destacado; `null` quando ele não existe agora (a novidade fica para outra abertura). */
+  target(): HTMLElement | null;
+  /** Clicar na área destacada no último passo, além de encerrar, faz isto. */
+  onTarget?(target: HTMLElement): void;
+}
+
+export type Novidade = Pergunta | Escolha | Destaque;
 
 type Valor = boolean | string;
 
@@ -57,8 +68,10 @@ export const ABERTURAS_ATE_VOLTAR = 3;
 const key = (id: string) => `fullpad.novidade.${id}`;
 const deferKey = (id: string) => `${key(id)}.adiada`;
 const isEscolha = (n: Novidade): n is Escolha => "opcoes" in n;
+const isDestaque = (n: Novidade): n is Destaque => "target" in n;
 
 export const answered = (id: string): boolean => localStorage.getItem(key(id)) !== null;
+const seen = (n: Novidade) => answered(n.id) || (!!n.legacyKey && localStorage.getItem(n.legacyKey) !== null);
 
 /** Marca como respondida: também quando a pessoa decide pelo menu, sem passar pela janela. */
 export function settle(id: string, value: Valor): void {
@@ -79,9 +92,9 @@ function waiting(id: string): boolean {
 
 /** Mostra as novidades sem resposta e não adiadas, numa janela só. Chamar uma vez por abertura do app. */
 export async function showNovidades(list: Novidade[]): Promise<void> {
-  const pending = list.filter((n) => !answered(n.id) && !waiting(n.id));
+  const pending = list.filter((n) => !seen(n) && !waiting(n.id) && (!isDestaque(n) || n.target() !== null));
   if (!pending.length) return;
-  const answers = await wizard(pending);
+  const { answers, clicked } = await wizard(pending);
   for (const [i, n] of pending.entries()) {
     const v = answers[i];
     if (v === null) {
@@ -90,11 +103,15 @@ export async function showNovidades(list: Novidade[]): Promise<void> {
     }
     settle(n.id, v);
     try {
+      if (isDestaque(n)) continue;
       await (isEscolha(n) ? n.onChoice(String(v)) : n.onChoice(v === true));
     } catch (e) {
       console.error("novidade", n.id, e);
     }
   }
+  // por último, para o que o clique abre (um menu) não ficar por baixo de nada
+  const target = clicked?.target();
+  if (target) clicked!.onTarget?.(target);
 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
@@ -106,12 +123,20 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 
 const reduceMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** A janela. Devolve uma resposta por novidade, na mesma ordem (`null`: ficou para depois). */
-function wizard(list: Novidade[]): Promise<(Valor | null)[]> {
+interface Resultado {
+  /** Uma resposta por novidade, na mesma ordem (`null`: ficou para depois). */
+  answers: (Valor | null)[];
+  /** O destaque cuja área foi clicada no último passo. */
+  clicked: Destaque | null;
+}
+
+/** A janela (ou o destaque), passo a passo. */
+function wizard(list: Novidade[]): Promise<Resultado> {
   return new Promise((resolve) => {
     const many = list.length > 1;
     const answers: (Valor | null | undefined)[] = list.map(() => undefined);
     let step = 0;
+    let clicked: Destaque | null = null;
 
     const layer = el("div", "wiz-layer");
     const card = el("div", many ? "wiz-card wiz-many" : "wiz-card");
@@ -130,6 +155,7 @@ function wizard(list: Novidade[]): Promise<(Valor | null)[]> {
     const body = el("div", "wiz-body");
     const row = el("div", "wiz-actions");
     card.append(head, body, row);
+    const spot = el("div", "tip-spot");
     layer.append(card);
     document.body.append(layer);
 
@@ -138,8 +164,9 @@ function wizard(list: Novidade[]): Promise<(Valor | null)[]> {
     const finish = () => {
       layer.remove();
       window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("resize", place);
       if (previous instanceof HTMLElement) previous.focus();
-      resolve(list.map((_, i) => answers[i] ?? null));
+      resolve({ answers: list.map((_, i) => answers[i] ?? null), clicked });
     };
     const go = (to: number) => {
       if (to >= list.length) return finish();
@@ -151,6 +178,27 @@ function wizard(list: Novidade[]): Promise<(Valor | null)[]> {
       answers[step] = v;
       go(step + 1);
     };
+
+    /** Num destaque, o recorte vai sobre o alvo e o cartão logo abaixo dele; nas demais, tudo no centro. */
+    function place() {
+      const n = list[step];
+      const target = isDestaque(n) ? n.target() : null;
+      layer.classList.toggle("wiz-pointing", !!target);
+      card.style.left = card.style.top = "";
+      if (!target) return spot.remove();
+      layer.prepend(spot);
+      const r = target.getBoundingClientRect();
+      Object.assign(spot.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+      const width = card.offsetWidth || 320;
+      card.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - width - 8))}px`;
+      card.style.top = `${r.bottom + 10}px`;
+    }
+
+    spot.addEventListener("click", () => {
+      const n = list[step];
+      if (isDestaque(n) && step === list.length - 1) clicked = n;
+      answer(true);
+    });
 
     function render(dir?: "next" | "back") {
       const n = list[step];
@@ -187,7 +235,8 @@ function wizard(list: Novidade[]): Promise<(Valor | null)[]> {
       }
       row.append(left);
 
-      (isEscolha(n) ? renderEscolha(n, last) : renderPergunta(n, last)).focus();
+      place();
+      (isDestaque(n) ? renderDestaque() : isEscolha(n) ? renderEscolha(n, last) : renderPergunta(n, last)).focus();
     }
 
     /** "Agora não" (a novidade volta depois) e o botão que guarda a resposta do passo. */
@@ -199,6 +248,13 @@ function wizard(list: Novidade[]): Promise<(Valor | null)[]> {
       const ok = el("button", "wiz-yes", last ? "Salvar" : "Próximo");
       ok.addEventListener("click", () => answer(value()));
       row.append(ok);
+    }
+
+    function renderDestaque(): HTMLElement {
+      const ok = el("button", "wiz-yes", "Entendi");
+      ok.addEventListener("click", () => answer(true));
+      row.append(ok);
+      return ok;
     }
 
     function renderPergunta(n: Pergunta, last: boolean): HTMLElement {
@@ -298,6 +354,7 @@ function wizard(list: Novidade[]): Promise<(Valor | null)[]> {
       if (e.target === layer) e.preventDefault(); // clicar fora não fecha nem tira o foco do botão
     });
     window.addEventListener("keydown", onKey, true);
+    window.addEventListener("resize", place);
     render();
   });
 }

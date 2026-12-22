@@ -10,7 +10,6 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { type ImagePlan, allImages, createFileDrop, imageDropText } from "./filedrop";
 import { type FeedbackType, feedbackUrl } from "./feedback";
-import { showFeedbackTip } from "./feedbacktip";
 import { type Novidade, settle, showNovidades } from "./novidades";
 import { restoreUndo, serializeUndo, setUndoPref, undoPref } from "./undopersist";
 import { getVersion } from "@tauri-apps/api/app";
@@ -1898,6 +1897,14 @@ async function setPersistUndo(on: boolean) {
 /** Assistentes de novidade da janela principal (`novidades.ts`), na ordem em que aparecem. */
 const novidades: Novidade[] = [
   {
+    id: "feedback",
+    legacyKey: "fullpad.feedbackTip",
+    title: "Peça recursos por aqui",
+    text: ["Sentiu falta de alguma coisa ou algo não funcionou? Use este botão para sugerir uma melhoria ou relatar um bug."],
+    target: () => menubarEl.querySelector<HTMLElement>(".feedbackbtn"),
+    onTarget: (button) => button.click(),
+  },
+  {
     id: "desfazer-persistente",
     title: "O Ctrl+Z continua depois de fechar o Fullpad",
     text: [
@@ -1908,7 +1915,24 @@ const novidades: Novidade[] = [
     padrao: true,
     onChoice: (yes) => setPersistUndo(yes),
   },
+  {
+    id: "renomear-aba",
+    title: "Renomeie o arquivo pela aba",
+    text: ["Clique com o botão direito na aba e escolha Renomear… para trocar o nome do arquivo sem sair do Fullpad."],
+    target: () => renameTipTab(),
+    onTarget: (el) => {
+      const tab = session.tabs.find((t) => t.id === el.dataset.id);
+      if (tab) void openTabMenu(tab, el);
+    },
+  },
 ];
+
+/** A aba que o destaque do "Renomear" aponta: a aberta, se der para renomeá-la; senão a primeira que der. */
+function renameTipTab(): HTMLElement | null {
+  const tabs = [...document.querySelectorAll<HTMLElement>(".tab[data-id]")];
+  const able = tabs.filter((el) => canRename(session.tabs.find((t) => t.id === el.dataset.id)));
+  return able.find((el) => el.dataset.id === session.active) ?? able[0] ?? null;
+}
 
 /** A grade como vai para o disco: árvore de painéis, painel com foco e a aba aberta em cada um. */
 const layoutPayload = (): unknown => ({
@@ -4880,8 +4904,8 @@ async function boot() {
     if (isMain) {
       await win.show(); // janela nasce escondida: sem flash branco
       // só depois do primeiro quadro: antes disso o editor ainda toma o foco
-      // e as novidades ainda não respondidas, depois do destaque do botão de feedback (se ele aparecer)
-      requestAnimationFrame(() => void showFeedbackTip(menubarEl.querySelector<HTMLElement>(".feedbackbtn")!).then(() => showNovidades(novidades)));
+      // e as novidades ainda não vistas (destaques e perguntas, numa fila só)
+      requestAnimationFrame(() => void showNovidades(novidades));
       // com a janela já na tela, prepara a reserva para tirar abas sem demora
       window.setTimeout(() => void api.prewarm().catch(() => {}), 1500);
     } else {

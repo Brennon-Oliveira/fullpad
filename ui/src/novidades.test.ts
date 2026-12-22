@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ABERTURAS_ATE_VOLTAR, answered, type Escolha, type Novidade, type Pergunta, settle, showNovidades } from "./novidades";
+import { ABERTURAS_ATE_VOLTAR, answered, type Destaque, type Escolha, type Novidade, type Pergunta, settle, showNovidades } from "./novidades";
 
 const card = () => document.querySelector(".wiz-card");
 const key = (k: string) => window.dispatchEvent(new KeyboardEvent("keydown", { key: k, cancelable: true }));
@@ -238,5 +238,78 @@ describe("aviso de novidade", () => {
     }
     expect(out).toEqual([true]);
     expect(answered("e") && answered("f")).toBe(true);
+  });
+});
+
+describe("destaque", () => {
+  let target: HTMLButtonElement;
+  let clicks: number;
+  const destaque = (id = "d"): Destaque => ({ id, title: `D ${id}`, text: ["veja"], target: () => (target.isConnected ? target : null), onTarget: (el) => el.click() });
+
+  beforeEach(() => {
+    localStorage.clear();
+    clicks = 0;
+    target = document.createElement("button");
+    target.addEventListener("click", () => clicks++);
+    document.body.append(target);
+  });
+  afterEach(() => document.body.replaceChildren());
+
+  it("aponta o alvo, aparece uma vez e Entendi não clica nele", async () => {
+    const run = showNovidades([destaque()]);
+    expect(document.querySelector(".tip-spot")).not.toBeNull();
+    expect(document.querySelector(".wiz-yes")?.textContent).toBe("Entendi");
+    expect(document.querySelector(".wiz-no")).toBeNull();
+    click(".wiz-yes");
+    await run;
+    expect(clicks).toBe(0);
+    await showNovidades([destaque()]);
+    expect(card()).toBeNull();
+  });
+
+  it("clicar na área destacada no último passo encerra e aciona o alvo", async () => {
+    const run = showNovidades([destaque()]);
+    click(".tip-spot");
+    await run;
+    expect(clicks).toBe(1);
+    expect(answered("d")).toBe(true);
+  });
+
+  it("empilha com as perguntas; no meio da fila, clicar no alvo só avança", async () => {
+    const out: boolean[] = [];
+    const run = showNovidades([destaque(), novidade("p", out)]);
+    expect(card()?.querySelector(".wiz-count")?.textContent).toBe("1 de 2");
+    click(".tip-spot");
+    expect(title()).toBe("T p");
+    expect(document.querySelector(".tip-spot")).toBeNull();
+    click(".wiz-back");
+    expect(document.querySelector(".tip-spot")).not.toBeNull();
+    click(".wiz-yes");
+    click(".wiz-yes");
+    await run;
+    expect(clicks).toBe(0);
+    expect(out).toEqual([false]);
+  });
+
+  it("Esc adia; sem alvo, fica para depois sem marcar nada", async () => {
+    let run = showNovidades([destaque()]);
+    key("Escape");
+    await run;
+    expect(answered("d")).toBe(false);
+    target.remove();
+    await showNovidades([destaque("e")]);
+    expect(card()).toBeNull();
+    expect(answered("e")).toBe(false);
+    document.body.append(target);
+    run = showNovidades([destaque("e")]);
+    expect(card()).not.toBeNull();
+    click(".wiz-yes");
+    await run;
+  });
+
+  it("quem já viu pela chave antiga não vê de novo", async () => {
+    localStorage.setItem("fullpad.feedbackTip", "1");
+    await showNovidades([{ ...destaque("feedback"), legacyKey: "fullpad.feedbackTip" }]);
+    expect(card()).toBeNull();
   });
 });
