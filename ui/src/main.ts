@@ -3504,6 +3504,77 @@ async function revealTabFile(tab: TabState) {
   }
 }
 
+/** Só abas ligadas a um arquivo (o título da nota solta vem da primeira linha) e que não são grandes. */
+const canRename = (tab: TabState | undefined): boolean => !!tab?.path && !tab.large && !tab.release_notes;
+
+/** O que o app lembra por caminho acompanha o arquivo renomeado. */
+function movePathMemory(from: string, to: string) {
+  const delim = rememberedDelim(from);
+  if (delim) {
+    rememberDelim(from, "auto");
+    rememberDelim(to, delim);
+  }
+  let roots = loadRoots();
+  if (Object.entries(roots).some(([child, root]) => child === from || root === from)) {
+    roots = Object.fromEntries(Object.entries(roots).map(([child, root]) => [child === from ? to : child, root === from ? to : root]));
+    writeString(DBML_ROOTS_KEY, JSON.stringify(roots));
+  }
+  try {
+    localStorage.setItem(RECENTS_KEY, JSON.stringify(loadRecents().map((p) => (p === from ? to : p))));
+  } catch {
+    /* sem armazenamento: só os recentes da paleta ficam com o nome antigo */
+  }
+}
+
+/** "Renomear…": a caixinha sob a aba, com o nome sem a extensão selecionado. */
+async function renameTabFile(tab: TabState) {
+  settle("renomear-aba", true); // já achou o recurso: o destaque não precisa aparecer
+  await activate(tab.id); // a linguagem pode mudar com a extensão: a aba precisa ser a do painel atual
+  const el = document.querySelector<HTMLElement>(`.tab[data-id="${tab.id}"]`);
+  if (!el || !tab.path) return;
+  const g = cur;
+  const name = baseName(tab.path);
+  const dot = name.lastIndexOf(".");
+  const rect = el.getBoundingClientRect();
+  const { promptRename } = await import("./renamebox");
+  promptRename({
+    x: rect.left,
+    y: rect.bottom + 4,
+    value: name,
+    selectEnd: dot > 0 ? dot : undefined,
+    title: "Renomear arquivo",
+    onClose: () => g.view.focus(),
+    submit: async (value) => {
+      const from = tab.path!;
+      try {
+        await flush(); // nada pendente pode voltar a gravar a sessão com o caminho antigo
+        const next = await enqueue(() => api.renameFile(tab.id, value));
+        tab.path = next.path;
+        tab.title = next.title;
+      } catch (e) {
+        return String(e);
+      }
+      if (tab.path === from) return null;
+      movePathMemory(from, tab.path!);
+      layouts.delete(tab.id);
+      diskIssue.delete(tab.id);
+      diskDismissed.delete(tab.id);
+      redetect(tab);
+      if (tab.id === session.active) applyTabConfig();
+      renderTabs();
+      refreshStatus(false);
+      const shown = groupShowing(tab.id);
+      if (shown) {
+        renderDiskBar(shown);
+        if (isReader(tab)) shown.reader?.show(tab);
+      }
+      sessionDirty = true;
+      scheduleSave();
+      return null;
+    },
+  });
+}
+
 /** Menu de contexto da aba: copiar o arquivo/caminho/nome, dividir, mover para outra janela, fechar. */
 async function openTabMenu(tab: TabState, anchor: HTMLElement) {
   const others = (await api.listWindows()).filter((w) => w.label !== winLabel);
@@ -3524,6 +3595,7 @@ async function openTabMenu(tab: TabState, anchor: HTMLElement) {
         { label: "Copiar nome", action: () => copyTabText(tab, fileNameOf(tab.path!), "Nome copiado") },
       ],
     },
+    { label: "Renomear…", disabled: !canRename(tab), action: () => void renameTabFile(tab) },
     { label: "Mostrar no Explorer", disabled: !tab.path, action: () => void revealTabFile(tab) },
     "sep",
     split("Dividir à direita", "right"),

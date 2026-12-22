@@ -1152,6 +1152,19 @@ fn reader_relocate(state: State<AppState>, id: String, path: PathBuf) -> Result<
     Ok(updated)
 }
 
+/// "Renomear…" do menu da aba: renomeia o arquivo na mesma pasta, sem sobrescrever outro. A UI manda
+/// só o nome; o caminho é o que a sessão tem para a aba.
+#[tauri::command]
+fn rename_file(state: State<AppState>, id: String, name: String) -> Result<TabState, String> {
+    let id = parse_id(&id)?;
+    let _g = state.session_lock.lock().unwrap();
+    let tab = state.store.rename_file(id, &name).map_err(err)?;
+    if let (Some(book), Some(path)) = (state.epubs.lock().unwrap().get_mut(&id), &tab.path) {
+        book.set_path(path.clone());
+    }
+    Ok(tab)
+}
+
 /// Grava o arquivo da aba. Sem `force`, recusa (erro que começa por `conflito:`) se o arquivo mudou
 /// no disco depois de aberto; a UI pergunta e, se a pessoa mandar, repete com `force`. Devolve o
 /// carimbo do arquivo gravado, que também fica na sessão.
@@ -2019,7 +2032,8 @@ fn main() {
             dbml_include_path,
             open_url,
             copy_file,
-            reveal_file
+            reveal_file,
+            rename_file
         ])
         .run(tauri::generate_context!())
         .expect("erro ao executar o Fullpad");

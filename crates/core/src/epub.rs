@@ -81,6 +81,13 @@ pub struct Epub {
     index_by_path: Arc<HashMap<String, usize>>,
 }
 
+impl Epub {
+    /// O arquivo foi renomeado: os próximos capítulos vêm do caminho novo.
+    pub fn set_path(&mut self, path: PathBuf) {
+        self.path = path;
+    }
+}
+
 fn invalid(msg: impl Into<String>) -> Error {
     Error::Invalid(msg.into())
 }
