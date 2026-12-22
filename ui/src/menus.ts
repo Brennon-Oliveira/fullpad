@@ -575,8 +575,21 @@ export function mountMenuBar(root: HTMLElement, a: MenuActions) {
     ]);
   });
   root.replaceChildren(...buttons, feedback);
+
+  // Aviso discreto de versão nova, antes do "Bug ou sugestão": só abre a confirmação se a pessoa clicar.
+  const update = document.createElement("button");
+  update.className = "menubtn updatebtn";
+  update.title = "Há uma versão nova: clique para ver o que mudou e atualizar";
+  update.addEventListener("mousedown", (e) => e.preventDefault());
+  update.addEventListener("click", () => a.checkUpdates());
   /** Reescreve os nomes (o menu do tipo de arquivo muda com a aba ativa). */
   return {
+    /** Mostra o botão "Atualizar para X" (`null` o tira). */
+    setUpdate(version: string | null) {
+      if (!version) return update.remove();
+      update.textContent = `Atualizar para ${version}`;
+      root.insertBefore(update, feedback);
+    },
     refresh() {
       menus.forEach((m, i) => {
         const t = m.label();
