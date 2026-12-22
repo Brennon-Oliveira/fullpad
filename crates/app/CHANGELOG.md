@@ -2,6 +2,21 @@
 
 Uma seção por versão, da mais nova para a mais antiga. A skill `gerar-versao` acrescenta a versão nova no topo; o app embute este arquivo (Ajuda > "Histórico de versões…"). As versões até a 2.0.0 foram reconstruídas das mensagens das tags.
 
+## 4.12.0 · 2026-12-22
+
+### Novidades
+
+- Renomeie o arquivo direto pela aba: botão direito > "Renomear…". Nunca sobrescreve outro arquivo.
+- Um destaque na tela mostra onde fica o renomear a quem ainda não conhece.
+
+### Melhorias
+
+- O aviso de versão nova não aparece mais no meio da tela: surge o botão "Atualizar para X" na barra de menus, e você atualiza quando quiser.
+
+### Correções
+
+- Os botões da barra de menus não quebram mais o texto em janelas estreitas.
+
 ## 4.11.0 · 2026-12-13
 
 ### Novidades
