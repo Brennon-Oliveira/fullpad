@@ -2,6 +2,13 @@
 
 Uma seção por versão, da mais nova para a mais antiga. A skill `gerar-versao` acrescenta a versão nova no topo; o app embute este arquivo (Ajuda > "Histórico de versões…"). As versões até a 2.0.0 foram reconstruídas das mensagens das tags.
 
+## 4.13.0 · 2026-12-25
+
+### Novidades
+
+- Blocos de código no Markdown ganharam um botão de copiar: passe o mouse sobre o bloco e clique no ícone no canto de cima. Copia só o código, sem as crases.
+- O código em linha também tem o botão: ele aparece acima do trecho ao passar o mouse.
+
 ## 4.12.0 · 2026-12-22
 
 ### Novidades
