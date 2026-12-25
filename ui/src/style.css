@@ -379,10 +379,21 @@ button { font: inherit; color: inherit; }
 .cm-md-check { margin: 0 6px 0 0; vertical-align: middle; cursor: pointer; accent-color: var(--accent); }
 /* sem margem vertical: o CodeMirror não a conta no mapa de alturas e o clique erra a linha */
 .cm-md-hr { display: inline-block; width: 100%; height: 1.4em; vertical-align: middle; background: linear-gradient(var(--border), var(--border)) center / 100% 1px no-repeat; }
-.cm-md-codeblock { background: var(--code-bg); font-family: var(--mono); font-size: .92em; padding: 0 12px !important; }
+.cm-md-codeblock { position: relative; background: var(--code-bg); font-family: var(--mono); font-size: .92em; padding: 0 12px !important; }
 .cm-md-codefirst { border-radius: 6px 6px 0 0; padding-top: 4px !important; }
 .cm-md-codelast { border-radius: 0 0 6px 6px; padding-bottom: 4px !important; }
 .cm-md-fence { color: var(--muted); }
+/* botão de copiar o código: absoluto, sem ocupar espaço (nada de margem vertical no preview) */
+.cm-md-copywrap { position: absolute; z-index: 2; }
+.cm-md-copywrap.block { top: 4px; right: 8px; }
+.cm-md-copywrap.inline { display: inline-block; position: relative; width: 0; height: 0; vertical-align: top; }
+.cm-md-copywrap.inline .cm-md-copy { position: absolute; right: 0; bottom: 0; display: none; }
+.cm-md-code:hover .cm-md-copywrap.inline .cm-md-copy,
+.cm-md-copywrap.inline:hover .cm-md-copy { display: block; }
+.cm-md-copy { font: 12px/1.4 var(--sans); padding: 1px 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--muted); cursor: pointer; white-space: nowrap; }
+.cm-md-copywrap.block .cm-md-copy { opacity: .55; }
+.cm-md-codefirst:hover .cm-md-copy, .cm-md-copy:hover, .cm-md-copy:focus-visible { opacity: 1; color: var(--fg, inherit); }
+.cm-md-copy.done { color: var(--accent); border-color: var(--accent); }
 
 /* ---- arrastar abas ---- */
 .tab.dragging { background: var(--bg); box-shadow: 0 4px 14px rgba(0,0,0,.4); position: relative; z-index: 2; }
