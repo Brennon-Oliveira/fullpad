@@ -387,12 +387,13 @@ button { font: inherit; color: inherit; }
 .cm-md-copywrap { position: absolute; z-index: 2; }
 .cm-md-copywrap.block { top: 4px; right: 8px; }
 .cm-md-copywrap.inline { display: inline-block; position: relative; width: 0; height: 0; vertical-align: top; }
-.cm-md-copywrap.inline .cm-md-copy { position: absolute; right: 0; bottom: 0; display: none; }
+.cm-md-copywrap.inline .cm-md-copy { position: absolute; right: 0; bottom: 0; display: none; width: 24px; height: 22px; }
 .cm-md-code:hover .cm-md-copywrap.inline .cm-md-copy,
-.cm-md-copywrap.inline:hover .cm-md-copy { display: block; }
-.cm-md-copy { font: 12px/1.4 var(--sans); padding: 1px 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--muted); cursor: pointer; white-space: nowrap; }
-.cm-md-copywrap.block .cm-md-copy { opacity: .55; }
-.cm-md-codefirst:hover .cm-md-copy, .cm-md-copy:hover, .cm-md-copy:focus-visible { opacity: 1; color: var(--fg, inherit); }
+.cm-md-copywrap.inline:hover .cm-md-copy { display: inline-flex; }
+.cm-md-copy { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 24px; padding: 0; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--muted); cursor: pointer; white-space: nowrap; }
+.cm-md-copywrap.block .cm-md-copy { opacity: 0; transition: opacity .12s; }
+.cm-md-hoverblock .cm-md-copywrap.block .cm-md-copy, .cm-md-copywrap.block .cm-md-copy:focus-visible { opacity: 1; }
+.cm-md-copy:hover { color: var(--fg); }
 .cm-md-copy.done { color: var(--accent); border-color: var(--accent); }
 
 /* ---- arrastar abas ---- */
