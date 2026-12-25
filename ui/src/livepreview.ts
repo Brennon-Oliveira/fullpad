@@ -66,6 +66,81 @@ class CheckWidget extends WidgetType {
   }
 }
 
+/** Copia `text` para a área de transferência; com a API recusada, cai no `execCommand`. */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.cssText = "position:fixed;opacity:0";
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  }
+}
+
+/** Botão "copiar" do código: `block` no canto de cima à direita do bloco, `inline` logo acima do trecho. */
+class CopyWidget extends WidgetType {
+  constructor(
+    readonly text: string,
+    readonly kind: "block" | "inline",
+  ) {
+    super();
+  }
+  eq(other: WidgetType) {
+    return other instanceof CopyWidget && other.text === this.text && other.kind === this.kind;
+  }
+  toDOM() {
+    const wrap = document.createElement("span");
+    wrap.className = `cm-md-copywrap ${this.kind}`;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cm-md-copy";
+    btn.textContent = "Copiar";
+    btn.title = "Copiar o código";
+    btn.setAttribute("aria-label", "Copiar o código");
+    // não deixa o clique levar o cursor nem tirar o foco do editor
+    btn.addEventListener("mousedown", (e) => e.preventDefault());
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      void copyText(this.text).then((ok) => {
+        btn.textContent = ok ? "Copiado" : "Falhou";
+        btn.classList.toggle("done", ok);
+        setTimeout(() => {
+          btn.textContent = "Copiar";
+          btn.classList.remove("done");
+        }, 1500);
+      });
+    });
+    wrap.append(btn);
+    return wrap;
+  }
+  ignoreEvent() {
+    return true;
+  }
+}
+
+/** O texto de um bloco de código (cercado ou indentado), sem as cercas. */
+export function codeBlockText(state: EditorState, node: SyntaxNode): string {
+  if (node.name === "CodeBlock") {
+    // indentado: cada linha leva 4 espaços (ou um tab) de recuo, que não fazem parte do código
+    return state
+      .sliceDoc(node.from, node.to)
+      .split("\n")
+      .map((l) => l.replace(/^( {4}|\t)/, ""))
+      .join("\n");
+  }
+  return node
+    .getChildren("CodeText")
+    .map((t) => state.sliceDoc(t.from, t.to))
+    .join("\n");
+}
+
 type SyntaxNode = ReturnType<typeof syntaxTree>["topNode"];
 
 /** Um bloco ```mermaid fechado: as linhas inteiras dele e o código do diagrama. */
@@ -237,6 +312,16 @@ export function buildPreview(
             return;
           case "InlineCode": {
             all.push(Decoration.mark({ class: "cm-md-code" }).range(node.from, node.to));
+            const marks = node.node.getChildren("CodeMark");
+            if (marks.length >= 2) {
+              const code = doc.sliceString(marks[0].to, marks[marks.length - 1].from).trim();
+              if (code) {
+                all.push(
+                  // no fim do texto, antes da crase de fechar: assim fica dentro do trecho e o hover o alcança
+                  Decoration.widget({ widget: new CopyWidget(code, "inline"), side: -1 }).range(marks[marks.length - 1].from),
+                );
+              }
+            }
             if (!touches(node.from, node.to)) {
               for (const m of node.node.getChildren("CodeMark")) hide(m.from, m.to);
             }
@@ -310,6 +395,14 @@ export function buildPreview(
               const cls =
                 "cm-md-codeblock" + (n === first ? " cm-md-codefirst" : "") + (n === last ? " cm-md-codelast" : "");
               all.push(Decoration.line({ class: cls }).range(doc.line(n).from));
+            }
+            const code = codeBlockText(state, node.node);
+            if (code) {
+              all.push(
+                Decoration.widget({ widget: new CopyWidget(code, "block"), side: 1 }).range(
+                  doc.line(first).to,
+                ),
+              );
             }
             if (name === "FencedCode") {
               for (const m of [...node.node.getChildren("CodeMark"), ...node.node.getChildren("CodeInfo")]) {
