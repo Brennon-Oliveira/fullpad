@@ -83,6 +83,11 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
+const ICON_COPY =
+  '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.5"/></svg>';
+const ICON_OK =
+  '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+
 /** Botão "copiar" do código: `block` no canto de cima à direita do bloco, `inline` logo acima do trecho. */
 class CopyWidget extends WidgetType {
   constructor(
@@ -100,7 +105,7 @@ class CopyWidget extends WidgetType {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "cm-md-copy";
-    btn.textContent = "Copiar";
+    btn.innerHTML = ICON_COPY; // constante do app, sem texto de fora
     btn.title = "Copiar o código";
     btn.setAttribute("aria-label", "Copiar o código");
     // não deixa o clique levar o cursor nem tirar o foco do editor
@@ -109,10 +114,12 @@ class CopyWidget extends WidgetType {
       e.preventDefault();
       e.stopPropagation();
       void copyText(this.text).then((ok) => {
-        btn.textContent = ok ? "Copiado" : "Falhou";
+        btn.innerHTML = ok ? ICON_OK : ICON_COPY;
+        btn.title = ok ? "Copiado" : "Não foi possível copiar";
         btn.classList.toggle("done", ok);
         setTimeout(() => {
-          btn.textContent = "Copiar";
+          btn.innerHTML = ICON_COPY;
+          btn.title = "Copiar o código";
           btn.classList.remove("done");
         }, 1500);
       });
@@ -461,12 +468,32 @@ function makePlugin(fixed: boolean) {
 const previewPlugin = makePlugin(false);
 const fixedPlugin = makePlugin(true);
 
+/**
+ * O botão do bloco só aparece com o mouse sobre o bloco. O CSS só enxerga uma linha de cada vez,
+ * então aqui se acha a primeira linha do bloco sob o ponteiro e se marca nela `cm-md-hoverblock`.
+ */
+const hoverBlock = EditorView.domEventHandlers({
+  mousemove(e, view) {
+    const mark = (first: Element | null) => {
+      for (const el of view.dom.querySelectorAll(".cm-md-hoverblock")) if (el !== first) el.classList.remove("cm-md-hoverblock");
+      first?.classList.add("cm-md-hoverblock");
+    };
+    let line = (e.target as Element | null)?.closest?.(".cm-line.cm-md-codeblock") ?? null;
+    while (line && !line.classList.contains("cm-md-codefirst")) line = line.previousElementSibling;
+    mark(line);
+  },
+  mouseleave(_e, view) {
+    for (const el of view.dom.querySelectorAll(".cm-md-hoverblock")) el.classList.remove("cm-md-hoverblock");
+  },
+});
+
 export function livePreview(opts: { fixed?: boolean } = {}): Extension {
   return [
     opts.fixed ? fixedPlugin : previewPlugin,
     opts.fixed ? fixedMermaidField : mermaidField,
     opts.fixed ? fixedMathField : mathField,
     opts.fixed ? fixedTableField : tableField,
+    hoverBlock,
     EditorView.editorAttributes.of({ class: "cm-preview" }),
   ];
 }
