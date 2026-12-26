@@ -1,4 +1,3 @@
 ## Novidades
 
-- Blocos de código no Markdown ganharam um botão de copiar: passe o mouse sobre o bloco e clique no ícone no canto de cima. Copia só o código, sem as crases.
-- O código em linha também tem o botão: ele aparece acima do trecho ao passar o mouse.
+- "Abrir com Fullpad" no botão direito de qualquer arquivo, como o "Abrir com Code". No Windows 11 ele fica em "Mostrar mais opções". É uma opção do instalador, marcada por padrão, e some ao desinstalar.
