@@ -2,6 +2,12 @@
 
 Uma seção por versão, da mais nova para a mais antiga. A skill `gerar-versao` acrescenta a versão nova no topo; o app embute este arquivo (Ajuda > "Histórico de versões…"). As versões até a 2.0.0 foram reconstruídas das mensagens das tags.
 
+## 4.14.0 · 2026-12-26
+
+### Novidades
+
+- "Abrir com Fullpad" no botão direito de qualquer arquivo, como o "Abrir com Code". No Windows 11 ele fica em "Mostrar mais opções". É uma opção do instalador, marcada por padrão, e some ao desinstalar.
+
 ## 4.13.0 · 2026-12-25
 
 ### Novidades
