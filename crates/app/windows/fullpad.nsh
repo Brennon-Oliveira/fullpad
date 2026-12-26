@@ -6,6 +6,7 @@
 ;
 ;   AssocDefault  .md/.markdown/.dbml/.dbmlx abrem no Fullpad por padrão.
 ;   AssocOpenWith o Fullpad aparece em "Abrir com" nos arquivos de texto em geral.
+;   AssocContext  "Abrir com Fullpad" no botão direito de qualquer arquivo (como o "Abrir com Code").
 ;
 ; O Windows não deixa um instalador passar por cima do programa que o usuário já escolheu
 ; (UserChoice). Nesse caso o instalador oferece abrir as Configurações na página do Fullpad.
@@ -18,11 +19,14 @@
 !define FP_APP "${FP_CLASSES}\Applications\${MAINBINARYNAME}.exe"
 !define FP_ICON "$\"$INSTDIR\${MAINBINARYNAME}.exe$\",0"
 !define FP_OPEN "$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%1$\""
+!define FP_CONTEXT "${FP_CLASSES}\*\shell\Fullpad"
 !define FP_FILEEXTS "Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts"
 
 Var FpDefault     ; 1: abrir markdown/DBML por padrão
 Var FpOpenWith    ; 1: "Abrir com" nos arquivos de texto
+Var FpContext     ; 1: "Abrir com Fullpad" no botão direito de qualquer arquivo
 Var FpChkDefault
+Var FpChkContext
 Var FpChkOpenWith
 Var FpNeedsChoice ; 1: outro programa já é a escolha do usuário para algum tipo nosso
 
@@ -200,6 +204,7 @@ Var FpNeedsChoice ; 1: outro programa já é a escolha do usuário para algum ti
   DeleteRegKey HKCU "${FP_CLASSES}\Fullpad.docx"
   DeleteRegKey HKCU "${FP_CLASSES}\Fullpad.sheet"
   DeleteRegKey HKCU "${FP_APP}"
+  DeleteRegKey HKCU "${FP_CONTEXT}"
   DeleteRegKey HKCU "${FP_CLASSES}\SystemFileAssociations\text\OpenWithList\${MAINBINARYNAME}.exe"
   DeleteRegValue HKCU "Software\RegisteredApplications" "Fullpad"
   DeleteRegKey HKCU "${FP_KEY}\Capabilities"
@@ -216,6 +221,11 @@ Var FpNeedsChoice ; 1: outro programa já é a escolha do usuário para algum ti
 Function FpLoadChoices
   StrCpy $FpDefault 1
   StrCpy $FpOpenWith 1
+  StrCpy $FpContext 1
+  ReadRegStr $0 HKCU "${FP_KEY}" "AssocContext"
+  ${If} $0 == "0"
+    StrCpy $FpContext 0
+  ${EndIf}
   ReadRegStr $0 HKCU "${FP_KEY}" "AssocDefault"
   ${If} $0 == "0"
     StrCpy $FpDefault 0
@@ -247,6 +257,14 @@ Function FpPage
   ${NSD_CreateLabel} 12u 66u 286u 28u "Texto em geral (.txt, .log, .json, .csv, .xml, .yaml, código...) ganha a opção no menu $\"Abrir com$\", sem mudar o programa que abre esses arquivos hoje."
   Pop $0
 
+  ${NSD_CreateCheckbox} 0 104u 100% 12u "Adicionar $\"Abrir com Fullpad$\" ao botão direito de qualquer arquivo"
+  Pop $FpChkContext
+  ${NSD_CreateLabel} 12u 118u 286u 28u "O item aparece no menu de contexto do Explorer, como o $\"Abrir com Code$\". No Windows 11 ele fica em $\"Mostrar mais opções$\" (Shift+F10)."
+  Pop $0
+
+  ${If} $FpContext = 1
+    ${NSD_Check} $FpChkContext
+  ${EndIf}
   ${If} $FpDefault = 1
     ${NSD_Check} $FpChkDefault
   ${EndIf}
@@ -259,6 +277,7 @@ FunctionEnd
 Function FpPageLeave
   ${NSD_GetState} $FpChkDefault $FpDefault
   ${NSD_GetState} $FpChkOpenWith $FpOpenWith
+  ${NSD_GetState} $FpChkContext $FpContext
 FunctionEnd
 
 ; ---- ganchos do Tauri ---------------------------------------------------------
@@ -294,6 +313,13 @@ FunctionEnd
     WriteRegStr HKCU "${FP_CLASSES}\SystemFileAssociations\text\OpenWithList\${MAINBINARYNAME}.exe" "" ""
   ${EndIf}
 
+  ${If} $FpContext = 1
+    WriteRegStr HKCU "${FP_CONTEXT}" "" "Abrir com Fullpad"
+    WriteRegStr HKCU "${FP_CONTEXT}" "Icon" "${FP_ICON}"
+    WriteRegStr HKCU "${FP_CONTEXT}\command" "" "${FP_OPEN}"
+  ${EndIf}
+
+  WriteRegStr HKCU "${FP_KEY}" "AssocContext" "$FpContext"
   WriteRegStr HKCU "${FP_KEY}" "AssocDefault" "$FpDefault"
   WriteRegStr HKCU "${FP_KEY}" "AssocOpenWith" "$FpOpenWith"
   !insertmacro FP_NOTIFY_SHELL
