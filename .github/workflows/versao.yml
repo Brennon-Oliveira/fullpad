@@ -101,6 +101,8 @@ jobs:
           fi
           echo "versão anterior: ${atual:-nenhuma}; nova: $TAG"
 
+  # Os testes rodam ao mesmo tempo que as compilações (não antes delas): a publicação espera todos,
+  # então nada sai se um teste falhar, mas a versão não paga os minutos dos testes em fila.
   testes:
     needs: conferir
     if: needs.conferir.outputs.publicar == 'true'
@@ -108,7 +110,7 @@ jobs:
 
   windows:
     name: Instalador de Windows
-    needs: [conferir, testes]
+    needs: conferir
     runs-on: windows-latest
     env:
       VERSION: ${{ needs.conferir.outputs.version }}
@@ -153,7 +155,7 @@ jobs:
 
   linux:
     name: Pacotes de Linux
-    needs: [conferir, testes]
+    needs: conferir
     # 22.04: a glibc mais antiga entre os runners, para o AppImage rodar em mais distribuições
     runs-on: ubuntu-22.04
     env:
@@ -212,7 +214,7 @@ jobs:
 
   publicar:
     name: Publicar no fullpad-releases
-    needs: [conferir, windows, linux]
+    needs: [conferir, testes, windows, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write   # só para criar a tag vX.Y.Z neste repositório
