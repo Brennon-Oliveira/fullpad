@@ -8,7 +8,7 @@
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="https://fullpad.branaos.com.br/">
 <meta name="theme-color" content="#0e0f14">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <meta name="application-name" content="Fullpad">
 <meta name="apple-mobile-web-app-title" content="Fullpad">
 <meta name="format-detection" content="telephone=no">
@@ -38,6 +38,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="labs-site.css">
 <link rel="stylesheet" href="style.css">
+<script src="labs-site.js"></script>
 </head>
 <body>
 <div class="fp">
@@ -47,7 +48,7 @@
 <div class="lb-wrap">
 <a class="lb-brand" href="#topo" aria-label="FullPad, início"><img class="lb-mk" src="favicon.svg" width="28" height="28" alt=""><span>FullPad</span><i class="lb-caret" aria-hidden="true"></i></a>
 <nav class="lb-nav" aria-label="Seções"><a href="#formatos">Formatos</a><a href="#markdown">Markdown</a><a href="#grandes">Arquivos grandes</a><a href="#teclado">Atalhos</a><a href="#bancada">Como foi feito</a></nav>
-<div class="lb-act"><a class="lb-btn" href="#baixar" id="dlNav">Baixar</a><button class="lb-burger" id="lb-burger" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="lb-drawer"><span></span><span></span><span></span></button></div>
+<div class="lb-act"><div class="lb-theme"><button class="lb-theme-btn" id="lb-theme-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lb-pop" aria-label="Tema da página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><div class="lb-pop" id="lb-pop" role="menu" hidden><button type="button" role="menuitemradio" aria-checked="true" data-t="labs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></svg>Labs (escuro)</button><button type="button" role="menuitemradio" aria-checked="false" data-t="papel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Papel (claro)</button><button type="button" role="menuitemradio" aria-checked="false" data-t="hc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>Alto contraste</button></div></div><a class="lb-btn" href="#baixar" id="dlNav">Baixar</a><button class="lb-burger" id="lb-burger" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="lb-drawer"><span></span><span></span><span></span></button></div>
 </div>
 <div class="lb-drawer" id="lb-drawer"><a href="#formatos">Formatos</a><a href="#markdown">Markdown</a><a href="#grandes">Arquivos grandes</a><a href="#teclado">Atalhos</a><a href="#bancada">Como foi feito</a><a href="#baixar" id="dlNav">Baixar</a></div>
 </header>
@@ -97,7 +98,7 @@
 </section>
 
 <!-- FORMATOS -->
-<section id="formatos" class="sec" style="background: linear-gradient(180deg, #0e0f14 0%, #101218 50%, #0e0f14 100%);">
+<section id="formatos" class="sec" style="background: linear-gradient(180deg, var(--surface) 0%, var(--band) 50%, var(--surface) 100%);">
 <div class="wrap">
 <div class="rv">
 <p class="label"><b>01</b> · formatos</p>
@@ -155,7 +156,7 @@
 </section>
 
 <!-- GRANDES -->
-<section id="grandes" class="sec" style="background: radial-gradient(ellipse 60% 50% at 70% 50%, rgba(200,242,90,.05), transparent 70%), #0c0d11;">
+<section id="grandes" class="sec" style="background: radial-gradient(ellipse 60% 50% at 70% 50%, rgba(200,242,90,.05), transparent 70%), var(--band);">
 <div class="wrap">
 <div class="giant">
 <div class="rv">
@@ -236,7 +237,7 @@
 </section>
 
 <!-- TECLADO -->
-<section id="teclado" class="sec" style="background: linear-gradient(180deg, #0e0f14, #111319 40%, #0e0f14);">
+<section id="teclado" class="sec" style="background: linear-gradient(180deg, var(--surface), var(--band2) 40%, var(--surface));">
 <div class="wrap">
 <div class="rv">
 <p class="label"><b>05</b> · teclado</p>
@@ -245,7 +246,7 @@
 </div>
 <div class="two" style="margin-top: 56px; align-items: start;">
 <div class="win pal rv2" style="position: relative;">
-<svg class="srch" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a3a7b5" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<svg class="srch" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
 <label for="palq" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Buscar comando</label>
 <input id="palq" type="text" placeholder="Digite um comando" autocomplete="off">
 <ul id="cmdlist"></ul>
@@ -308,7 +309,7 @@
 </section>
 
 <!-- BAIXAR -->
-<section id="baixar" class="sec" style="background: radial-gradient(ellipse 50% 60% at 50% 100%, rgba(200,242,90,.07), transparent 70%), #0e0f14;">
+<section id="baixar" class="sec" style="background: radial-gradient(ellipse 50% 60% at 50% 100%, rgba(200,242,90,.07), transparent 70%), var(--surface);">
 <div class="wrap" style="text-align: center;">
 <div class="rv" style="display: flex; flex-direction: column; align-items: center;">
 <p class="label"><b>07</b> · baixar</p>
@@ -339,7 +340,6 @@
 </footer>
 
 </div>
-<script src="labs-site.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
