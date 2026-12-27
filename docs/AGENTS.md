@@ -127,6 +127,12 @@ Os testes rodam no GitHub Actions em todo PR e push na `main` (`.github/workflow
 - Bugs, melhorias e novidades: issues do GitHub, no padrão de [rules/issues.md](rules/issues.md); skills [criar-issue](skills/criar-issue/SKILL.md) (`--bug`, `--improvement`, `--feature`, `--draft`), [editar-issue](skills/editar-issue/SKILL.md) (`--label=+x,-y`, `--priority=`, `--refinar`) e [implementar-issue](skills/implementar-issue/SKILL.md) (`--approve`, `--commit`; os commits levam `Refs #n` e a `gerar-versao` fecha a issue).
 - Ao terminar qualquer ajuste (testes e commit feitos), rode `scripts/dev-windows.sh`: gera o build de **desenvolvimento** de Windows, fecha o DEV aberto e abre o novo, e reporte o resultado e a hora: [rules/build-dev.md](rules/build-dev.md) (outro `.exe`, outra pasta de dados `fullpad-dev`, ícone vermelho e marca "DEV": convive com o app instalado, que **nunca** deve ser fechado nem tocado) e [rules/build-windows.md](rules/build-windows.md). A versão de produção só sai pela skill `gerar-versao`, sem nada de desenvolvimento. Linux (nativo, pacotes AppImage/deb/rpm, Wayland/X11, atualização): [rules/build-linux.md](rules/build-linux.md); `cargo check -p fullpad` basta para conferir que o ajuste compila lá.
 
+## Contexto no Cortex (BranaOS Labs)
+
+O detalhe deste app (estado, decisões, releases, chamados, sites, onde ficam as chaves) mora no Cortex, no contexto `branaos-labs`, na nota `app-fullpad`. Antes de trabalhar, leia essa nota pelo conector do Cortex (`entrar_contexto` e `ler_nota`, passando `contexto=["branaos-labs"]`).
+
+**Mantenha-a em dia:** quando a ferramenta evoluir (recurso novo, decisão, versão publicada, mudança de fluxo, de infraestrutura ou de site), atualize a nota no mesmo trabalho. Dado que depende do código fica no `/docs` deste repositório; no Cortex vai o porquê, o estado e as decisões. Nunca grave segredo, senha ou chave nas notas, só onde ficam.
+
 ## Segurança
 
 - Sem segredos no repositório. Caminhos de arquivo vindos da UI são tratados como entrada do usuário: o app só lê/grava o que o usuário abriu ou salvou explicitamente.
