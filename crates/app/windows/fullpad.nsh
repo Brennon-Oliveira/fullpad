@@ -7,12 +7,17 @@
 ;   AssocDefault  .md/.markdown/.dbml/.dbmlx abrem no Fullpad por padrão.
 ;   AssocOpenWith o Fullpad aparece em "Abrir com" nos arquivos de texto em geral.
 ;   AssocContext  "Abrir com Fullpad" no botão direito de qualquer arquivo (como o "Abrir com Code").
+;   AddToPath     a pasta do Fullpad entra no PATH do usuário: `fullpad arquivo.md` no terminal.
 ;
 ; O Windows não deixa um instalador passar por cima do programa que o usuário já escolheu
 ; (UserChoice). Nesse caso o instalador oferece abrir as Configurações na página do Fullpad.
 
 !include nsDialogs.nsh
 !include LogicLib.nsh
+!include StrFunc.nsh
+${StrStr}
+${StrRep}
+${UnStrRep}
 
 !define FP_KEY "Software\Fullpad"
 !define FP_CLASSES "Software\Classes"
@@ -28,6 +33,8 @@ Var FpContext     ; 1: "Abrir com Fullpad" no botão direito de qualquer arquivo
 Var FpChkDefault
 Var FpChkContext
 Var FpChkOpenWith
+Var FpPath        ; 1: pasta do Fullpad no PATH do usuário
+Var FpChkPath
 Var FpNeedsChoice ; 1: outro programa já é a escolha do usuário para algum tipo nosso
 
 ; ---- listas de tipos --------------------------------------------------------
@@ -214,6 +221,57 @@ Var FpNeedsChoice ; 1: outro programa já é a escolha do usuário para algum ti
   System::Call 'shell32::SHChangeNotify(i ${SHCNE_ASSOCCHANGED}, i 0, p 0, p 0)'
 !macroend
 
+; ---- PATH do usuário (comando `fullpad` no terminal) -----------------------------
+
+!macro FP_BROADCAST_ENV
+  System::Call 'user32::SendMessageTimeoutW(p 0xffff, i 0x1A, p 0, t "Environment", i 2, i 5000, *p .r9)'
+!macroend
+
+; Acrescenta $INSTDIR ao PATH do usuário (HKCU\Environment), sem repetir.
+!macro FP_PATH_ADD
+  ReadRegStr $1 HKCU "Environment" "Path"
+  ${StrStr} $2 ";$1;" ";$INSTDIR;"
+  ${If} $2 == ""
+    ${If} $1 == ""
+      WriteRegExpandStr HKCU "Environment" "Path" "$INSTDIR"
+    ${Else}
+      WriteRegExpandStr HKCU "Environment" "Path" "$1;$INSTDIR"
+    ${EndIf}
+    !insertmacro FP_BROADCAST_ENV
+  ${EndIf}
+!macroend
+
+; Tira $INSTDIR do PATH do usuário (no instalador, quando a pessoa desmarca a opção).
+!macro FP_PATH_REMOVE
+  ReadRegStr $1 HKCU "Environment" "Path"
+  ${StrStr} $2 ";$1;" ";$INSTDIR;"
+  ${If} $2 != ""
+    ${StrRep} $3 ";$1;" ";$INSTDIR;" ";"
+    StrCpy $3 $3 -1 1 ; tira os ';' que foram postos nas pontas
+    ${If} $3 == ""
+      DeleteRegValue HKCU "Environment" "Path"
+    ${Else}
+      WriteRegExpandStr HKCU "Environment" "Path" "$3"
+    ${EndIf}
+    !insertmacro FP_BROADCAST_ENV
+  ${EndIf}
+!macroend
+
+; O mesmo, no desinstalador (as funções de texto têm outro nome lá).
+!macro FP_PATH_REMOVE_UN
+  ReadRegStr $1 HKCU "Environment" "Path"
+  ${UnStrRep} $3 ";$1;" ";$INSTDIR;" ";"
+  ${If} $3 != ";$1;"
+    StrCpy $3 $3 -1 1
+    ${If} $3 == ""
+      DeleteRegValue HKCU "Environment" "Path"
+    ${Else}
+      WriteRegExpandStr HKCU "Environment" "Path" "$3"
+    ${EndIf}
+    !insertmacro FP_BROADCAST_ENV
+  ${EndIf}
+!macroend
+
 ; ---- escolhas ---------------------------------------------------------------
 
 ; Padrão: as duas marcadas. Uma instalação anterior (ou a atualização automática, que não mostra
@@ -222,6 +280,11 @@ Function FpLoadChoices
   StrCpy $FpDefault 1
   StrCpy $FpOpenWith 1
   StrCpy $FpContext 1
+  StrCpy $FpPath 1
+  ReadRegStr $0 HKCU "${FP_KEY}" "AddToPath"
+  ${If} $0 == "0"
+    StrCpy $FpPath 0
+  ${EndIf}
   ReadRegStr $0 HKCU "${FP_KEY}" "AssocContext"
   ${If} $0 == "0"
     StrCpy $FpContext 0
@@ -249,19 +312,27 @@ Function FpPage
 
   ${NSD_CreateCheckbox} 0 0 100% 12u "Abrir arquivos Markdown e DBML com o Fullpad por padrão"
   Pop $FpChkDefault
-  ${NSD_CreateLabel} 12u 14u 286u 28u "Arquivos .md, .markdown, .dbml e .dbmlx abrem no Fullpad com dois cliques. Se você já escolheu outro programa para eles, o Windows pede a sua confirmação nas Configurações."
+  ${NSD_CreateLabel} 12u 14u 286u 22u "Arquivos .md, .markdown, .dbml e .dbmlx abrem no Fullpad com dois cliques. Se você já escolheu outro programa para eles, o Windows pede a sua confirmação nas Configurações."
   Pop $0
 
-  ${NSD_CreateCheckbox} 0 52u 100% 12u "Mostrar o Fullpad em $\"Abrir com$\" nos arquivos de texto"
+  ${NSD_CreateCheckbox} 0 40u 100% 12u "Mostrar o Fullpad em $\"Abrir com$\" nos arquivos de texto"
   Pop $FpChkOpenWith
-  ${NSD_CreateLabel} 12u 66u 286u 28u "Texto em geral (.txt, .log, .json, .csv, .xml, .yaml, código...) ganha a opção no menu $\"Abrir com$\", sem mudar o programa que abre esses arquivos hoje."
+  ${NSD_CreateLabel} 12u 54u 286u 22u "Texto em geral (.txt, .log, .json, .csv, .xml, .yaml, código...) ganha a opção no menu $\"Abrir com$\", sem mudar o programa que abre esses arquivos hoje."
   Pop $0
 
-  ${NSD_CreateCheckbox} 0 104u 100% 12u "Adicionar $\"Abrir com Fullpad$\" ao botão direito de qualquer arquivo"
+  ${NSD_CreateCheckbox} 0 80u 100% 12u "Adicionar $\"Abrir com Fullpad$\" ao botão direito de qualquer arquivo"
   Pop $FpChkContext
-  ${NSD_CreateLabel} 12u 118u 286u 28u "O item aparece no menu de contexto do Explorer, como o $\"Abrir com Code$\". No Windows 11 ele fica em $\"Mostrar mais opções$\" (Shift+F10)."
+  ${NSD_CreateLabel} 12u 94u 286u 22u "O item aparece no menu de contexto do Explorer, como o $\"Abrir com Code$\". No Windows 11 ele fica em $\"Mostrar mais opções$\" (Shift+F10)."
   Pop $0
 
+  ${NSD_CreateCheckbox} 0 120u 100% 12u "Usar o comando $\"fullpad$\" no terminal"
+  Pop $FpChkPath
+  ${NSD_CreateLabel} 12u 134u 286u 22u "Adiciona a pasta do Fullpad ao PATH do seu usuário: $\"fullpad arquivo.md$\" abre o arquivo no Fullpad. Vale em terminais abertos depois da instalação."
+  Pop $0
+
+  ${If} $FpPath = 1
+    ${NSD_Check} $FpChkPath
+  ${EndIf}
   ${If} $FpContext = 1
     ${NSD_Check} $FpChkContext
   ${EndIf}
@@ -278,6 +349,7 @@ Function FpPageLeave
   ${NSD_GetState} $FpChkDefault $FpDefault
   ${NSD_GetState} $FpChkOpenWith $FpOpenWith
   ${NSD_GetState} $FpChkContext $FpContext
+  ${NSD_GetState} $FpChkPath $FpPath
 FunctionEnd
 
 ; ---- ganchos do Tauri ---------------------------------------------------------
@@ -319,6 +391,15 @@ FunctionEnd
     WriteRegStr HKCU "${FP_CONTEXT}\command" "" "${FP_OPEN}"
   ${EndIf}
 
+  ; o build de desenvolvimento (Fullpad Dev) não mexe no PATH: o comando `fullpad` é o instalado
+  ${If} "${MAINBINARYNAME}" == "fullpad"
+    ${If} $FpPath = 1
+      !insertmacro FP_PATH_ADD
+    ${Else}
+      !insertmacro FP_PATH_REMOVE
+    ${EndIf}
+  ${EndIf}
+  WriteRegStr HKCU "${FP_KEY}" "AddToPath" "$FpPath"
   WriteRegStr HKCU "${FP_KEY}" "AssocContext" "$FpContext"
   WriteRegStr HKCU "${FP_KEY}" "AssocDefault" "$FpDefault"
   WriteRegStr HKCU "${FP_KEY}" "AssocOpenWith" "$FpOpenWith"
@@ -338,6 +419,7 @@ FunctionEnd
   ; a atualização reinstala por cima: a integração e as escolhas ficam
   ${If} $UpdateMode <> 1
     !insertmacro FP_CLEANUP
+    !insertmacro FP_PATH_REMOVE_UN
     DeleteRegKey HKCU "${FP_KEY}"
     !insertmacro FP_NOTIFY_SHELL
   ${EndIf}
