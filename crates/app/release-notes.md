@@ -1,3 +1,3 @@
 ## Novidades
 
-- "Abrir com Fullpad" no botão direito de qualquer arquivo, como o "Abrir com Code". No Windows 11 ele fica em "Mostrar mais opções". É uma opção do instalador, marcada por padrão, e some ao desinstalar.
+- Abrir arquivos pelo terminal: depois de instalar, `fullpad arquivo.md` abre o arquivo no Fullpad (se ele já estiver aberto, usa a mesma janela). É uma opção do instalador no Windows, marcada por padrão: ela adiciona o Fullpad ao PATH do seu usuário, e vale em terminais abertos depois da instalação.

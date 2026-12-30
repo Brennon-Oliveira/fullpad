@@ -2,6 +2,12 @@
 
 Uma seção por versão, da mais nova para a mais antiga. A skill `gerar-versao` acrescenta a versão nova no topo; o app embute este arquivo (Ajuda > "Histórico de versões…"). As versões até a 2.0.0 foram reconstruídas das mensagens das tags.
 
+## 4.15.0 · 2026-12-30
+
+### Novidades
+
+- Abrir arquivos pelo terminal: depois de instalar, `fullpad arquivo.md` abre o arquivo no Fullpad (se ele já estiver aberto, usa a mesma janela). É uma opção do instalador no Windows, marcada por padrão: ela adiciona o Fullpad ao PATH do seu usuário, e vale em terminais abertos depois da instalação.
+
 ## 4.14.0 · 2026-12-26
 
 ### Novidades
